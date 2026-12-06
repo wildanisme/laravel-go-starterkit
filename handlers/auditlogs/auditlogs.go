@@ -40,7 +40,7 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	query := model.Query[models.AuditLog]().With("user").
+	query := model.Query[models.AuditLog]().With("user", "impersonator").
 		When(filters.User != 0, func(q *model.Builder[models.AuditLog]) *model.Builder[models.AuditLog] {
 			return q.WhereEq("user_id", filters.User)
 		}).
@@ -77,7 +77,7 @@ func Index(r *web.Request) *web.Response {
 }
 
 func Show(r *web.Request) *web.Response {
-	log, err := model.Query[models.AuditLog]().With("user").FromRoute(r, "auditLog")
+	log, err := model.Query[models.AuditLog]().With("user", "impersonator").FromRoute(r, "auditLog")
 	if err != nil {
 		return web.Fail(err)
 	}

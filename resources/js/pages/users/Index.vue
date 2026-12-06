@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { admin } from '@/composables/useAdmin';
-import { Link, router } from '@inertiajs/vue3';
-import { ArchiveRestore, Pencil, Plus, Trash2 } from 'lucide-vue-next';
-import { reactive, ref, watch } from 'vue';
+import { Link, router, usePage } from '@inertiajs/vue3';
+import { ArchiveRestore, Pencil, Plus, Trash2, UserRoundSearch } from 'lucide-vue-next';
+import { computed, reactive, ref, watch } from 'vue';
 
 import Badge from '@/components/ui/Badge.vue';
 import Button from '@/components/ui/Button.vue';
@@ -14,7 +14,7 @@ import Select from '@/components/ui/Select.vue';
 import { useCan } from '@/composables/useCan';
 import { useToasts } from '@/composables/useToasts';
 import AppLayout from '@/layouts/AppLayout.vue';
-import type { Column, Paginated, Role, UserWithRoles } from '@/types';
+import type { Column, Paginated, Role, SharedProps, UserWithRoles } from '@/types';
 
 const props = defineProps<{
     users: Paginated<UserWithRoles>;
@@ -46,11 +46,23 @@ const columns: Column[] = [
     { key: 'actions', label: '', class: 'text-right' },
 ];
 
-type Pending = { user: UserWithRoles; action: 'trash' | 'restore' | 'delete' };
+type Pending = { user: UserWithRoles; action: 'trash' | 'restore' | 'delete' | 'impersonate' };
 const pending = ref<Pending | null>(null);
 const processing = ref(false);
 
-const confirmText = {
+const auth = computed(() => usePage<SharedProps>().props.auth);
+
+function canImpersonate(user: UserWithRoles): boolean {
+    return (
+        auth.value.isSuperAdmin &&
+        !auth.value.impersonator &&
+        user.id !== auth.value.user?.id &&
+        user.is_active &&
+        !user.roles?.some((role) => role.name === 'super-admin')
+    );
+}
+
+const confirmText = computed(() => ({
     trash: {
         title: 'Move user to trash?',
         confirm: 'Move to trash',
@@ -62,7 +74,13 @@ const confirmText = {
         description: 'They will be able to log in again if their account is active.',
     },
     delete: { title: 'Delete user permanently?', confirm: 'Delete permanently', description: 'This cannot be undone.' },
-};
+    impersonate: {
+        title: `Sign in as ${pending.value?.user.name ?? 'this user'}?`,
+        confirm: 'Impersonate',
+        description:
+            'You’ll see the panel exactly as they do. Anything you change is recorded under their name and yours. Stop from the bar at the top of every page.',
+    },
+}));
 
 function confirm() {
     if (!pending.value) return;
@@ -80,6 +98,7 @@ function confirm() {
     if (action === 'trash') router.delete(admin(`/users/${user.id}`), options);
     if (action === 'restore') router.put(admin(`/trashed-users/${user.id}`), {}, options);
     if (action === 'delete') router.delete(admin(`/trashed-users/${user.id}`), options);
+    if (action === 'impersonate') router.post(admin(`/users/${user.id}/impersonation`), {}, options);
 }
 
 function tabClass(active: boolean): string {
@@ -172,6 +191,15 @@ function tabClass(active: boolean): string {
                     </template>
                     <template v-else>
                         <Button
+                            v-if="canImpersonate(row)"
+                            variant="ghost"
+                            size="sm"
+                            @click="pending = { user: row, action: 'impersonate' }"
+                        >
+                            <UserRoundSearch class="size-4" aria-hidden="true" />
+                            Impersonate
+                        </Button>
+                        <Button
                             v-if="can('users.update')"
                             variant="ghost"
                             size="sm"
@@ -202,7 +230,7 @@ function tabClass(active: boolean): string {
             :title="pending ? confirmText[pending.action].title : ''"
             :description="pending ? confirmText[pending.action].description : ''"
             :confirm-label="pending ? confirmText[pending.action].confirm : ''"
-            :tone="pending?.action === 'restore' ? 'primary' : 'danger'"
+            :tone="pending?.action === 'restore' || pending?.action === 'impersonate' ? 'primary' : 'danger'"
             :processing="processing"
             @confirm="confirm"
             @cancel="pending = null"

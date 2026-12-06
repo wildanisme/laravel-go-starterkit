@@ -62,6 +62,16 @@ function show(value: unknown): string {
                     <dt class="text-muted">User</dt>
                     <dd class="mt-1">{{ log.user ? `${log.user.name} (${log.user.email})` : 'System' }}</dd>
                 </div>
+                <div v-if="log.impersonator_id">
+                    <dt class="text-muted">Impersonated by</dt>
+                    <dd class="mt-1">
+                        {{
+                            log.impersonator
+                                ? `${log.impersonator.name} (${log.impersonator.email})`
+                                : 'A deleted account'
+                        }}
+                    </dd>
+                </div>
                 <div>
                     <dt class="text-muted">IP address</dt>
                     <dd class="mt-1 measured text-xs">{{ log.ip_address ?? 'Not recorded' }}</dd>

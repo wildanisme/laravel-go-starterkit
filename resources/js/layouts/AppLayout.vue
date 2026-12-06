@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Link, router } from '@inertiajs/vue3';
-import { Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-vue-next';
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { Link, router, usePage } from '@inertiajs/vue3';
+import { LogOut, Menu, PanelLeftClose, PanelLeftOpen, UserRoundSearch, X } from 'lucide-vue-next';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
 import AppLogo from '@/components/AppLogo.vue';
 import SidebarNav from '@/components/SidebarNav.vue';
@@ -9,10 +9,12 @@ import ToastStack from '@/components/ToastStack.vue';
 import UserMenu from '@/components/UserMenu.vue';
 import { admin } from '@/composables/useAdmin';
 import { useSidebar } from '@/composables/useSidebar';
+import type { SharedProps } from '@/types';
 
 defineProps<{ title: string }>();
 
 const { rail, start, toggleRail } = useSidebar();
+const auth = computed(() => usePage<SharedProps>().props.auth);
 const drawer = ref<HTMLDialogElement | null>(null);
 
 function openDrawer() {
@@ -77,6 +79,27 @@ const iconButton =
             </div>
             <div class="px-3 pt-2 pb-6"><SidebarNav /></div>
         </dialog>
+
+        <div
+            v-if="auth.impersonator"
+            role="status"
+            class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-accent/40 bg-accent-soft px-4 py-2 text-sm text-ink nav:px-6"
+        >
+            <UserRoundSearch class="size-4 shrink-0 text-accent" aria-hidden="true" />
+            <p class="min-w-0 flex-1">
+                You’re signed in as <strong class="font-medium">{{ auth.user?.name }}</strong>. Your own account is
+                {{ auth.impersonator.name }}.
+            </p>
+            <Link
+                :href="admin('/impersonation')"
+                method="delete"
+                as="button"
+                class="inline-flex h-8 shrink-0 items-center gap-2 rounded-pill bg-accent px-3 font-medium whitespace-nowrap text-accent-ink transition-colors duration-(--dur-micro) hover:bg-accent/88 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            >
+                <LogOut class="size-4" aria-hidden="true" />
+                Stop impersonating
+            </Link>
+        </div>
 
         <header
             class="sticky top-0 z-(--z-sticky) flex h-14 items-center gap-2 border-b border-rule bg-paper px-4 nav:px-6"

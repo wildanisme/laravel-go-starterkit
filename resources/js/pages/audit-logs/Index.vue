@@ -84,7 +84,10 @@ const columns: Column[] = [
                 }}</time>
             </template>
             <template #user="{ row }">
-                <span v-if="row.user">{{ row.user.name }}</span>
+                <template v-if="row.user">
+                    <p>{{ row.user.name }}</p>
+                    <p v-if="row.impersonator" class="text-xs text-muted">by {{ row.impersonator.name }}</p>
+                </template>
                 <span v-else class="text-muted">System</span>
             </template>
             <template #event="{ row }">

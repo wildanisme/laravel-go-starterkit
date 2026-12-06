@@ -13,6 +13,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import type { SharedProps } from '@/types';
 
 const user = usePage<SharedProps>().props.auth.user!;
+const impersonating = Boolean(usePage<SharedProps>().props.auth.impersonator);
 
 const profile = useForm({ name: user.name, email: user.email });
 
@@ -79,7 +80,22 @@ function deleteAccount() {
                 </form>
             </Card>
 
-            <Card title="Password" description="Changing your password logs you out on every other device.">
+            <Card
+                v-if="impersonating"
+                title="Password and account"
+                description="Only the account’s owner can change these."
+            >
+                <p class="text-muted">
+                    Changing the password, logging out other devices and deleting the account are hidden while you
+                    impersonate. Stop impersonating to return to your own account.
+                </p>
+            </Card>
+
+            <Card
+                v-if="!impersonating"
+                title="Password"
+                description="Changing your password logs you out on every other device."
+            >
                 <form class="grid max-w-md gap-4" @submit.prevent="updatePassword">
                     <Field label="Current password" for="current_password" :error="password.errors.current_password">
                         <Input
@@ -123,6 +139,7 @@ function deleteAccount() {
             </Card>
 
             <Card
+                v-if="!impersonating"
                 title="Other devices"
                 description="If you stayed logged in somewhere else, such as a shared computer, log out there from here."
             >
@@ -146,6 +163,7 @@ function deleteAccount() {
             </Card>
 
             <Card
+                v-if="!impersonating"
                 title="Delete account"
                 description="Your account is deactivated right away. An administrator can still restore it from the trash."
                 tone="danger"

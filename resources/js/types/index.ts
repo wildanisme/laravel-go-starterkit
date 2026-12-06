@@ -17,6 +17,7 @@ export interface SharedProps {
         roles: string[];
         permissions: string[];
         isSuperAdmin: boolean;
+        impersonator: { id: number; name: string } | null;
     };
     navigation: NavItem[];
     adminPath: string;
@@ -105,6 +106,8 @@ export interface AuditLog {
     user_agent: string | null;
     created_at: string;
     user?: User | null;
+    impersonator_id: number | null;
+    impersonator?: User | null;
 }
 
 export interface Option {
