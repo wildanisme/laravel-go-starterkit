@@ -24,9 +24,7 @@ defineProps<{ form: InertiaForm<MenuFormData>; parents: Menu[]; editing?: boolea
 </script>
 
 <template>
-    <div
-        class="grid gap-4 rounded-xl border border-zinc-200 bg-white p-6 sm:grid-cols-2 dark:border-zinc-800 dark:bg-zinc-900"
-    >
+    <div class="grid gap-4 rounded-card border border-rule bg-paper-2 p-6 sm:grid-cols-2">
         <Field label="Title" for="title" :error="form.errors.title">
             <Input id="title" v-model="form.title" required :invalid="!!form.errors.title" />
         </Field>
@@ -40,7 +38,7 @@ defineProps<{ form: InertiaForm<MenuFormData>; parents: Menu[]; editing?: boolea
                 :invalid="!!form.errors.key"
             />
             <template #hint>
-                <span class="text-xs text-zinc-500">{{
+                <span class="text-xs text-muted">{{
                     editing ? 'Fixed: permissions use it' : 'Prefixes permissions'
                 }}</span>
             </template>
@@ -54,16 +52,14 @@ defineProps<{ form: InertiaForm<MenuFormData>; parents: Menu[]; editing?: boolea
         <Field label="Path" for="path" :error="form.errors.path">
             <Input id="path" v-model="form.path" placeholder="/reports" :invalid="!!form.errors.path" />
             <template #hint>
-                <span class="text-xs text-zinc-500">{{
+                <span class="text-xs text-muted">{{
                     form.parent_id ? 'Required inside a group' : 'Blank makes a group'
                 }}</span>
             </template>
         </Field>
         <Field label="Icon" for="icon" :error="form.errors.icon">
             <div class="flex items-center gap-2">
-                <span
-                    class="grid size-10 shrink-0 place-items-center rounded-md border border-zinc-300 dark:border-zinc-700"
-                >
+                <span class="grid size-10 shrink-0 place-items-center rounded-pill border border-rule-2">
                     <NavIcon :name="form.icon || null" class="size-4" />
                 </span>
                 <Select id="icon" v-model="form.icon">
@@ -78,15 +74,15 @@ defineProps<{ form: InertiaForm<MenuFormData>; parents: Menu[]; editing?: boolea
         <div class="grid gap-1 sm:col-span-2">
             <label class="flex items-center gap-2 text-sm">
                 <Checkbox v-model="form.is_active" />
-                Active — inactive menus are hidden and their permissions stop working
+                Active (inactive menus are hidden and their permissions stop working)
             </label>
             <InputError :message="form.errors.is_active" />
         </div>
         <label v-if="!editing && form.path" class="flex items-start gap-2 text-sm sm:col-span-2">
             <Checkbox v-model="form.create_view_permission" class="mt-0.5" />
             <span>
-                Create the <code class="font-mono text-xs">{{ form.key || 'key' }}.view</code> permission
-                <span class="block text-xs text-zinc-500 dark:text-zinc-400">
+                Create the <code class="measured text-xs">{{ form.key || 'key' }}.view</code> permission
+                <span class="block text-xs text-muted">
                     A page shows in the sidebar only for roles holding its view permission. Add other permissions from
                     the Permissions page.
                 </span>

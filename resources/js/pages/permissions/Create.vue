@@ -42,15 +42,13 @@ watch(
 <template>
     <AppLayout title="New permission">
         <form class="grid max-w-2xl gap-6" @submit.prevent="form.post(admin('/permissions'))">
-            <div
-                class="grid gap-4 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900"
-            >
+            <div class="grid gap-4 rounded-card border border-rule bg-paper-2 p-6">
                 <Field label="Menu" for="menu_id" :error="form.errors.menu_id">
                     <Select id="menu_id" v-model="form.menu_id" required :invalid="!!form.errors.menu_id">
                         <option :value="null" disabled>Pick a page menu…</option>
                         <option v-for="item in menus" :key="item.id" :value="item.id">{{ menuTitle(item) }}</option>
                     </Select>
-                    <template #hint><span class="text-xs text-zinc-500">Groups have no permissions</span></template>
+                    <template #hint><span class="text-xs text-muted">Groups have no permissions</span></template>
                 </Field>
                 <Field label="Action" for="action" :error="form.errors.action">
                     <Input
@@ -66,7 +64,7 @@ watch(
                         v-for="action in suggestions"
                         :key="action"
                         type="button"
-                        class="rounded-md border border-zinc-200 px-2 py-0.5 font-mono text-xs hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                        class="rounded-chip border border-rule px-2 py-0.5 measured text-xs text-cool hover:bg-paper-3 focus-visible:outline-2 focus-visible:outline-focus"
                         @click="form.action = action"
                     >
                         {{ action }}
@@ -81,10 +79,10 @@ watch(
                         @input="labelTouched = true"
                     />
                 </Field>
-                <p class="rounded-md bg-zinc-50 px-3 py-2 text-sm dark:bg-zinc-800/50">
+                <p class="rounded-pill bg-paper-3 px-3 py-2 text-sm">
                     Permission name:
-                    <code class="font-mono font-medium">{{ menu?.key ?? 'menu' }}.{{ form.action || 'action' }}</code>
-                    <span class="block text-xs text-zinc-500 dark:text-zinc-400">
+                    <code class="measured font-medium">{{ menu?.key ?? 'menu' }}.{{ form.action || 'action' }}</code>
+                    <span class="block text-xs text-muted">
                         The menu and action can't change later, because routes check this name.
                     </span>
                 </p>

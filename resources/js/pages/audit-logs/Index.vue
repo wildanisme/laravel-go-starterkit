@@ -72,34 +72,32 @@ const columns: Column[] = [
             <Input v-model="filters.to" type="date" aria-label="To date" />
         </div>
         <div v-if="Object.values(filters).some((value) => value !== '')" class="-mt-2 mb-4">
-            <button
-                type="button"
-                class="text-sm text-zinc-500 underline underline-offset-4 hover:text-zinc-900 dark:hover:text-white"
-                @click="reset"
-            >
+            <button type="button" class="text-sm text-muted underline underline-offset-4 hover:text-ink" @click="reset">
                 Clear filters
             </button>
         </div>
 
         <DataTable :columns="columns" :rows="logs.data" empty="No audit entries match these filters.">
             <template #created_at="{ row }">
-                <span class="whitespace-nowrap">{{ formatDateTime(row.created_at) }}</span>
+                <time class="measured text-xs whitespace-nowrap text-ink-2" :datetime="row.created_at">{{
+                    formatDateTime(row.created_at)
+                }}</time>
             </template>
             <template #user="{ row }">
                 <span v-if="row.user">{{ row.user.name }}</span>
-                <span v-else class="text-zinc-400">System</span>
+                <span v-else class="text-muted">System</span>
             </template>
             <template #event="{ row }">
                 <Badge :tone="eventTone(row.event)">{{ row.event }}</Badge>
             </template>
             <template #subject="{ row }">
-                <span v-if="row.auditable_type" class="font-mono text-xs"
+                <span v-if="row.auditable_type" class="measured text-xs"
                     >{{ row.auditable_type }} #{{ row.auditable_id }}</span
                 >
-                <span v-else class="text-zinc-400">—</span>
+                <span v-else class="text-muted">None</span>
             </template>
             <template #ip_address="{ row }">
-                <span class="font-mono text-xs">{{ row.ip_address ?? '—' }}</span>
+                <span class="measured text-xs">{{ row.ip_address ?? 'None' }}</span>
             </template>
             <template #actions="{ row }">
                 <Button variant="ghost" size="sm" :href="admin(`/audit-logs/${row.id}`)">

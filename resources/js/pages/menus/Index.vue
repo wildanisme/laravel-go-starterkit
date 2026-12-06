@@ -86,9 +86,7 @@ function move(menu: Menu, direction: 'up' | 'down') {
 }
 
 function tabClass(active: boolean): string {
-    return active
-        ? 'border-zinc-900 text-zinc-900 dark:border-white dark:text-white'
-        : 'border-transparent text-zinc-500 hover:text-zinc-900 dark:hover:text-white';
+    return active ? 'border-accent font-medium text-ink' : 'border-transparent text-muted hover:text-ink';
 }
 </script>
 
@@ -101,70 +99,72 @@ function tabClass(active: boolean): string {
             </Button>
         </template>
 
-        <div class="mb-4 flex gap-6 border-b border-zinc-200 text-sm font-medium dark:border-zinc-800">
-            <Link :href="admin('/menus')" class="-mb-px border-b-2 pb-2" :class="tabClass(!filters.trashed)"
+        <div class="mb-6 flex gap-6 border-b border-rule text-sm">
+            <Link
+                :href="admin('/menus')"
+                class="-mb-px rounded-t-chip border-b-2 pb-2.5 transition-colors duration-(--dur-micro) focus-visible:outline-2 focus-visible:outline-focus"
+                :class="tabClass(!filters.trashed)"
                 >Menus</Link
             >
             <Link
                 v-if="can('menus.restore') || can('menus.delete')"
                 :href="admin('/menus?trashed=1')"
-                class="-mb-px border-b-2 pb-2"
+                class="-mb-px rounded-t-chip border-b-2 pb-2.5 transition-colors duration-(--dur-micro) focus-visible:outline-2 focus-visible:outline-focus"
                 :class="tabClass(filters.trashed)"
             >
                 Trash
             </Link>
         </div>
 
-        <div class="overflow-x-auto rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+        <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
-                <thead
-                    class="border-b border-zinc-200 text-xs text-zinc-500 uppercase dark:border-zinc-800 dark:text-zinc-400"
-                >
+                <thead class="border-b border-rule-2 text-sm text-muted">
                     <tr>
-                        <th scope="col" class="px-4 py-3 font-medium">Menu</th>
-                        <th scope="col" class="px-4 py-3 font-medium">Path</th>
-                        <th scope="col" class="px-4 py-3 font-medium">Permissions</th>
-                        <th scope="col" class="px-4 py-3 font-medium">Status</th>
-                        <th scope="col" class="px-4 py-3" />
+                        <th scope="col" class="px-3 py-3 font-medium">Menu</th>
+                        <th scope="col" class="px-3 py-3 font-medium">Path</th>
+                        <th scope="col" class="px-3 py-3 font-medium">Permissions</th>
+                        <th scope="col" class="px-3 py-3 font-medium">Status</th>
+                        <th scope="col" class="px-3 py-3" />
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800">
+                <tbody class="divide-y divide-rule">
                     <tr v-for="{ menu, depth, first, last } in rows" :key="menu.id">
-                        <td class="px-4 py-3">
+                        <td class="px-3 py-3">
                             <div class="flex items-center gap-2" :style="{ paddingLeft: `${depth * 1.5}rem` }">
-                                <span v-if="depth" class="text-zinc-300 dark:text-zinc-600" aria-hidden="true">└</span>
-                                <NavIcon :name="menu.icon" class="size-4 text-zinc-500" />
+                                <span v-if="depth" class="text-rule-2" aria-hidden="true">└</span>
+                                <NavIcon :name="menu.icon" class="size-4 text-muted" />
                                 <div>
                                     <p class="font-medium">{{ menu.title }}</p>
-                                    <p class="font-mono text-xs text-zinc-500 dark:text-zinc-400">{{ menu.key }}</p>
+                                    <p class="measured text-xs text-muted">{{ menu.key }}</p>
                                 </div>
                             </div>
                         </td>
-                        <td class="px-4 py-3 font-mono text-xs">{{ menu.path ?? '—' }}</td>
-                        <td class="px-4 py-3">
-                            <span v-if="!menu.path" class="text-xs text-zinc-400">Group</span>
+                        <td class="px-3 py-3">
+                            <span v-if="menu.path" class="measured text-xs">{{ menu.path }}</span>
+                            <span v-else class="text-muted">Group</span>
+                        </td>
+                        <td class="px-3 py-3">
+                            <span v-if="!menu.path" class="text-xs text-muted">Group</span>
                             <div v-else class="flex flex-wrap items-center gap-1">
                                 <Badge v-for="permission in menu.permissions" :key="permission.id">{{
                                     permission.action
                                 }}</Badge>
-                                <span v-if="!menu.permissions?.length" class="text-xs text-amber-600"
-                                    >No permissions</span
-                                >
+                                <span v-if="!menu.permissions?.length" class="text-xs text-accent">No permissions</span>
                                 <Link
                                     v-if="can('permissions.view') && !menu.deleted_at"
                                     :href="admin(`/permissions?menu=${menu.id}`)"
-                                    class="ml-1 text-xs text-zinc-500 underline underline-offset-4 hover:text-zinc-900 dark:hover:text-white"
+                                    class="ml-1 text-xs text-muted underline underline-offset-4 hover:text-ink"
                                 >
                                     Manage
                                 </Link>
                             </div>
                         </td>
-                        <td class="px-4 py-3">
+                        <td class="px-3 py-3">
                             <Badge v-if="menu.deleted_at" tone="danger">Trashed</Badge>
                             <Badge v-else-if="menu.is_active" tone="success">Active</Badge>
-                            <Badge v-else tone="warning">Inactive</Badge>
+                            <Badge v-else>Inactive</Badge>
                         </td>
-                        <td class="px-4 py-3">
+                        <td class="px-3 py-3">
                             <div class="flex justify-end gap-1">
                                 <template v-if="menu.deleted_at">
                                     <Button
@@ -180,7 +180,7 @@ function tabClass(active: boolean): string {
                                         v-if="can('menus.delete')"
                                         variant="ghost"
                                         size="sm"
-                                        class="text-red-600"
+                                        class="text-bad"
                                         @click="pending = { menu, action: 'delete' }"
                                     >
                                         <Trash2 class="size-4" aria-hidden="true" />
@@ -216,7 +216,7 @@ function tabClass(active: boolean): string {
                                         v-if="can('menus.soft-delete') && menu.key !== 'menus'"
                                         variant="ghost"
                                         size="sm"
-                                        class="text-red-600"
+                                        class="text-bad"
                                         @click="pending = { menu, action: 'trash' }"
                                     >
                                         <Trash2 class="size-4" aria-hidden="true" />
@@ -227,7 +227,7 @@ function tabClass(active: boolean): string {
                         </td>
                     </tr>
                     <tr v-if="rows.length === 0">
-                        <td colspan="5" class="px-4 py-12 text-center text-zinc-500 dark:text-zinc-400">
+                        <td colspan="5" class="px-4 py-12 text-center text-muted">
                             {{ filters.trashed ? 'Trash is empty.' : 'No menus yet.' }}
                         </td>
                     </tr>

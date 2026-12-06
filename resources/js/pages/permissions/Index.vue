@@ -89,13 +89,13 @@ function deleteDescription(permission: Permission | null): string {
 
         <DataTable :columns="columns" :rows="permissions.data" empty="No permissions match these filters.">
             <template #name="{ row }">
-                <p class="font-mono text-xs font-medium">{{ row.name }}</p>
-                <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ row.label }}</p>
+                <p class="measured text-xs font-medium text-cool">{{ row.name }}</p>
+                <p class="text-xs text-muted">{{ row.label }}</p>
             </template>
             <template #menu="{ row }">
                 <span>{{ menuTitle(row.menu) }}</span>
                 <Badge v-if="row.menu?.deleted_at" tone="danger" class="ml-2">Trashed</Badge>
-                <Badge v-else-if="row.menu && !row.menu.is_active" tone="warning" class="ml-2">Inactive</Badge>
+                <Badge v-else-if="row.menu && !row.menu.is_active" class="ml-2">Inactive</Badge>
             </template>
             <template #actions="{ row }">
                 <div class="flex justify-end gap-1">
@@ -112,7 +112,7 @@ function deleteDescription(permission: Permission | null): string {
                         v-if="can('permissions.delete')"
                         variant="ghost"
                         size="sm"
-                        class="text-red-600"
+                        class="text-bad"
                         @click="deleting = row"
                     >
                         <Trash2 class="size-4" aria-hidden="true" />

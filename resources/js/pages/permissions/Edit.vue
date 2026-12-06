@@ -17,20 +17,18 @@ const form = useForm({ label: props.permission.label });
 <template>
     <AppLayout :title="`Edit ${permission.name}`">
         <form class="grid max-w-2xl gap-6" @submit.prevent="form.put(admin(`/permissions/${permission.id}`))">
-            <div
-                class="grid gap-4 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900"
-            >
+            <div class="grid gap-4 rounded-card border border-rule bg-paper-2 p-6">
                 <dl class="grid gap-4 text-sm sm:grid-cols-3">
                     <div>
-                        <dt class="text-zinc-500 dark:text-zinc-400">Name</dt>
-                        <dd class="mt-1 font-mono text-xs font-medium">{{ permission.name }}</dd>
+                        <dt class="text-muted">Name</dt>
+                        <dd class="mt-1 measured text-xs font-medium">{{ permission.name }}</dd>
                     </div>
                     <div>
-                        <dt class="text-zinc-500 dark:text-zinc-400">Menu</dt>
+                        <dt class="text-muted">Menu</dt>
                         <dd class="mt-1">{{ menuTitle(permission.menu) }}</dd>
                     </div>
                     <div>
-                        <dt class="text-zinc-500 dark:text-zinc-400">Roles</dt>
+                        <dt class="text-muted">Roles</dt>
                         <dd class="mt-1">{{ permission.roles_count ?? 0 }}</dd>
                     </div>
                 </dl>

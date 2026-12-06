@@ -41,76 +41,66 @@ function show(value: unknown): string {
         </template>
 
         <div class="grid max-w-5xl gap-6">
-            <dl
-                class="grid gap-4 rounded-xl border border-zinc-200 bg-white p-6 text-sm sm:grid-cols-3 dark:border-zinc-800 dark:bg-zinc-900"
-            >
+            <dl class="grid gap-4 rounded-card border border-rule bg-paper-2 p-6 text-sm sm:grid-cols-3">
                 <div>
-                    <dt class="text-zinc-500 dark:text-zinc-400">Event</dt>
+                    <dt class="text-muted">Event</dt>
                     <dd class="mt-1"><Badge :tone="eventTone(log.event)">{{ log.event }}</Badge></dd>
                 </div>
                 <div>
-                    <dt class="text-zinc-500 dark:text-zinc-400">Subject</dt>
-                    <dd class="mt-1 font-mono text-xs">
-                        {{ log.auditable_type ? `${log.auditable_type} #${log.auditable_id}` : '—' }}
+                    <dt class="text-muted">Subject</dt>
+                    <dd class="mt-1 measured text-xs">
+                        {{ log.auditable_type ? `${log.auditable_type} #${log.auditable_id}` : 'None' }}
                     </dd>
                 </div>
                 <div>
-                    <dt class="text-zinc-500 dark:text-zinc-400">When</dt>
-                    <dd class="mt-1">{{ formatDateTime(log.created_at) }}</dd>
+                    <dt class="text-muted">When</dt>
+                    <dd class="measured mt-1 text-xs">
+                        <time :datetime="log.created_at">{{ formatDateTime(log.created_at) }}</time>
+                    </dd>
                 </div>
                 <div>
-                    <dt class="text-zinc-500 dark:text-zinc-400">User</dt>
+                    <dt class="text-muted">User</dt>
                     <dd class="mt-1">{{ log.user ? `${log.user.name} (${log.user.email})` : 'System' }}</dd>
                 </div>
                 <div>
-                    <dt class="text-zinc-500 dark:text-zinc-400">IP address</dt>
-                    <dd class="mt-1 font-mono text-xs">{{ log.ip_address ?? '—' }}</dd>
+                    <dt class="text-muted">IP address</dt>
+                    <dd class="mt-1 measured text-xs">{{ log.ip_address ?? 'Not recorded' }}</dd>
                 </div>
                 <div>
-                    <dt class="text-zinc-500 dark:text-zinc-400">User agent</dt>
-                    <dd class="mt-1 text-xs break-words text-zinc-600 dark:text-zinc-400">
-                        {{ log.user_agent ?? '—' }}
+                    <dt class="text-muted">User agent</dt>
+                    <dd class="mt-1 text-xs break-words text-muted">
+                        {{ log.user_agent ?? 'Not recorded' }}
                     </dd>
                 </div>
             </dl>
 
-            <div
-                class="overflow-x-auto rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
-            >
+            <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
-                    <thead
-                        class="border-b border-zinc-200 text-xs text-zinc-500 uppercase dark:border-zinc-800 dark:text-zinc-400"
-                    >
+                    <thead class="border-b border-rule-2 text-sm text-muted">
                         <tr>
-                            <th scope="col" class="px-4 py-3 font-medium">Field</th>
-                            <th scope="col" class="px-4 py-3 font-medium">Before</th>
-                            <th scope="col" class="px-4 py-3 font-medium">After</th>
+                            <th scope="col" class="px-3 py-3 font-medium">Field</th>
+                            <th scope="col" class="px-3 py-3 font-medium">Before</th>
+                            <th scope="col" class="px-3 py-3 font-medium">After</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-zinc-100 font-mono text-xs dark:divide-zinc-800">
+                    <tbody class="divide-y divide-rule measured text-xs">
                         <tr v-for="change in changes" :key="change.key">
-                            <th scope="row" class="px-4 py-3 font-medium">{{ change.key }}</th>
-                            <td class="px-4 py-3 break-all">
-                                <span
-                                    v-if="change.before !== null"
-                                    class="rounded bg-red-50 px-1 text-red-700 dark:bg-red-950 dark:text-red-300"
-                                >
+                            <th scope="row" class="px-3 py-3 font-medium">{{ change.key }}</th>
+                            <td class="px-3 py-3 break-all">
+                                <span v-if="change.before !== null" class="rounded-chip bg-bad-soft px-1 text-bad">
                                     {{ change.before }}
                                 </span>
-                                <span v-else class="text-zinc-400">—</span>
+                                <span v-else class="font-sans text-muted">Empty</span>
                             </td>
-                            <td class="px-4 py-3 break-all">
-                                <span
-                                    v-if="change.after !== null"
-                                    class="rounded bg-emerald-50 px-1 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
-                                >
+                            <td class="px-3 py-3 break-all">
+                                <span v-if="change.after !== null" class="rounded-chip bg-ok-soft px-1 text-ok">
                                     {{ change.after }}
                                 </span>
-                                <span v-else class="text-zinc-400">—</span>
+                                <span v-else class="font-sans text-muted">Empty</span>
                             </td>
                         </tr>
                         <tr v-if="changes.length === 0">
-                            <td colspan="3" class="px-4 py-8 text-center font-sans text-zinc-500">
+                            <td colspan="3" class="px-3 py-10 text-center font-sans text-sm text-muted">
                                 This event recorded no field values.
                             </td>
                         </tr>
