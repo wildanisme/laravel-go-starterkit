@@ -15,8 +15,8 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 4 | Dynamic menu | 6 | 6 |
 | 5 | CRUD admin | 20 | 20 |
 | 6 | Profil & polish | 10 | 10 |
-| 7 | Menu & Permission terpisah | 6 | 5 |
-| **Total** | | **85** | **84 (99%)** |
+| 7 | Menu & Permission terpisah | 6 | 6 |
+| **Total** | | **85** | **85 (100%)** |
 
 ---
 
@@ -147,4 +147,4 @@ Permission tetap wajib terikat ke menu halaman (yang punya path); grup tidak pun
 - [x] 7.3 CRUD Permission: wajib pilih menu halaman, nama otomatis `<key>.<aksi>`, edit hanya label, hapus permanen dengan jumlah role terdampak, filter per menu + pencarian
 - [x] 7.4 Form Role: matriks dikelompokkan per grup; checkbox grup otomatis tercentang/setengah dari anaknya dan mencentang semua anak saat diklik
 - [x] 7.5 Test Menus & Permissions diperbarui (test Menus di 7.2, Permissions di 7.3, matriks Role di sini)
-- [ ] 7.6 README: alur baru menambah menu dan permission
+- [x] 7.6 README: alur baru menambah menu dan permission
