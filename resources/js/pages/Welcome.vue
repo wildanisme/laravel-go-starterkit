@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
+
+import type { SharedProps } from '@/types';
 
 import laravel from '../../images/laravel.svg';
 import sky from '../../images/sky.webp';
@@ -9,6 +12,7 @@ defineProps<{
 }>();
 
 const docs = 'https://laravel.com/go/docs';
+const user = computed(() => usePage<SharedProps>().props.auth?.user);
 
 const canvas = ref<HTMLCanvasElement | null>(null);
 const rendering = ref(false);
@@ -42,6 +46,24 @@ onUnmounted(() => {
             :style="{ backgroundImage: `url(${sky})` }"
         />
         <canvas ref="canvas" aria-hidden="true" class="pointer-events-none absolute inset-0 size-full" />
+
+        <nav class="absolute top-6 right-6 z-10 flex items-center gap-2 text-sm font-medium">
+            <Link
+                v-if="user"
+                href="/dashboard"
+                class="rounded-md bg-zinc-900 px-4 py-2 text-white transition hover:bg-zinc-700"
+            >
+                Dashboard
+            </Link>
+            <template v-else>
+                <Link href="/login" class="rounded-md px-4 py-2 text-zinc-700 transition hover:bg-zinc-900/5"
+                    >Log in</Link
+                >
+                <Link href="/register" class="rounded-md bg-zinc-900 px-4 py-2 text-white transition hover:bg-zinc-700">
+                    Register
+                </Link>
+            </template>
+        </nav>
 
         <footer class="absolute inset-x-0 bottom-6 flex items-center justify-center gap-4">
             <img
