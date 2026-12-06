@@ -10,12 +10,12 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 |---|---|---|---|
 | 0 | Keputusan desain | 6 | 6 |
 | 1 | Fondasi data, blameable, audit | 14 | 14 |
-| 2 | Autentikasi | 13 | 0 |
+| 2 | Autentikasi | 13 | 1 |
 | 3 | RBAC (permission per menu) | 10 | 0 |
 | 4 | Dynamic menu | 6 | 0 |
 | 5 | CRUD admin | 20 | 0 |
 | 6 | Profil & polish | 10 | 0 |
-| **Total** | | **79** | **20 (25%)** |
+| **Total** | | **79** | **21 (27%)** |
 
 ---
 
@@ -56,7 +56,7 @@ Audit log
 
 ## Fase 2 — Autentikasi
 
-- [ ] 2.1 Instal `lucide-vue-next`, buat komponen UI dasar (`Button`, `Input`, `Label`, `Checkbox`, `InputError`)
+- [x] 2.1 Instal `lucide-vue-next`, buat komponen UI dasar (`Button`, `Input`, `Label`, `Checkbox`, `InputError`)
 - [ ] 2.2 `GuestLayout` untuk halaman auth
 - [ ] 2.3 Login (`sessions.Create/Store`), remember me
 - [ ] 2.4 Rate limit login: 5x/menit per email+IP, hanya untuk percobaan gagal
