@@ -4,6 +4,7 @@ import (
 	"slices"
 	"testing"
 
+	"go.laravel.com/auth"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 
@@ -100,5 +101,18 @@ func TestSuperAdminsCanDoEverything(t *testing.T) {
 	}
 	if !access.IsSuperAdmin() || !access.Can("anything.at-all") {
 		t.Errorf("expected a super admin to pass every check, got %+v", access)
+	}
+}
+
+func TestThePermissionAbilityFollowsTheUsersAccess(t *testing.T) {
+	client := tests.New(t)
+	user := userWithPermissions(t, client, "users.view")
+	ctx := auth.WithUser(client.Context(), &user)
+
+	if err := auth.Authorize(ctx, models.HasPermission("users.view")); err != nil {
+		t.Errorf("expected users.view to be allowed, got %v", err)
+	}
+	if err := auth.Authorize(ctx, models.HasPermission("users.delete")); err == nil {
+		t.Error("expected users.delete to be denied")
 	}
 }

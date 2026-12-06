@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	laravel "go.laravel.com"
+	"go.laravel.com/auth"
 	"go.laravel.com/db"
 )
 
@@ -67,4 +68,15 @@ func LoadAccess(ctx context.Context, userID int64) (Access, error) {
 	}
 
 	return Access{Roles: roles, Permissions: permissions}, nil
+}
+
+func HasPermission(name string) auth.Ability[User] {
+	return func(ctx context.Context, user *User) error {
+		access, err := AccessFor(ctx, user.ID)
+		if err != nil {
+			return err
+		}
+
+		return auth.Allow(access.Can(name))
+	}
 }
