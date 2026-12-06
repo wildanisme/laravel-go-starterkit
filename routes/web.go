@@ -13,8 +13,11 @@ import (
 	"app/handlers/dashboard"
 	"app/handlers/menupositions"
 	"app/handlers/menus"
+	"app/handlers/othersessions"
 	"app/handlers/passwordresetlinks"
 	"app/handlers/passwordresets"
+	"app/handlers/passwords"
+	"app/handlers/profile"
 	"app/handlers/registrations"
 	"app/handlers/roles"
 	"app/handlers/sessions"
@@ -47,6 +50,14 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Get("/dashboard", dashboard.Show).Name("dashboard")
 		route.Delete("/logout", sessions.Destroy).Name("logout")
+
+		route.Get("/profile", profile.Edit).Name("profile.edit")
+		route.Put("/profile", profile.Update).Name("profile.update")
+		route.Delete("/profile", profile.Destroy).Name("profile.destroy")
+		route.Put("/profile/password", passwords.Update).Name("password.update").
+			Middleware(middleware.ThrottlePerMinute(6).WithBucket("password-updates"))
+		route.Delete("/profile/other-sessions", othersessions.Destroy).Name("other-sessions.destroy").
+			Middleware(middleware.ThrottlePerMinute(6).WithBucket("other-sessions"))
 
 		route.Get("/users", users.Index).Name("users.index").Middleware(appmiddleware.Can("users.view"))
 		route.Get("/users/create", users.Create).Name("users.create").Middleware(appmiddleware.Can("users.create"))

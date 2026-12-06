@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { ChevronDown, LogOut, UserRound } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
+import AppearanceToggle from '@/components/AppearanceToggle.vue';
 import type { SharedProps } from '@/types';
 
 const user = computed(() => usePage<SharedProps>().props.auth.user);
@@ -48,11 +49,14 @@ onBeforeUnmount(() => {
         <div
             v-show="open"
             role="menu"
-            class="absolute right-0 z-30 mt-2 w-56 rounded-lg border border-zinc-200 bg-white p-1 shadow-lg dark:border-zinc-800 dark:bg-zinc-900"
+            class="absolute right-0 z-30 mt-2 w-64 rounded-lg border border-zinc-200 bg-white p-1 shadow-lg dark:border-zinc-800 dark:bg-zinc-900"
         >
             <div class="px-3 py-2">
                 <p class="truncate text-sm font-medium">{{ user.name }}</p>
                 <p class="truncate text-xs text-zinc-500 dark:text-zinc-400">{{ user.email }}</p>
+            </div>
+            <div class="px-3 pb-2">
+                <AppearanceToggle />
             </div>
             <div class="my-1 h-px bg-zinc-100 dark:bg-zinc-800" />
             <Link

@@ -14,8 +14,8 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 3 | RBAC (permission per menu) | 10 | 10 |
 | 4 | Dynamic menu | 6 | 6 |
 | 5 | CRUD admin | 20 | 20 |
-| 6 | Profil & polish | 10 | 0 |
-| **Total** | | **79** | **69 (87%)** |
+| 6 | Profil & polish | 10 | 6 |
+| **Total** | | **79** | **75 (95%)** |
 
 ---
 
@@ -126,13 +126,13 @@ Audit Logs
 
 ## Fase 6 — Profil & polish
 
-- [ ] 6.1 Profil: ubah nama/email
-- [ ] 6.2 Ganti password (`auth.UpdatePassword`)
-- [ ] 6.3 Logout dari perangkat lain
-- [ ] 6.4 Hapus akun sendiri (konfirmasi password)
-- [ ] 6.5 Dark mode (toggle + tersimpan)
+- [x] 6.1 Profil: ubah nama/email
+- [x] 6.2 Ganti password (`auth.UpdatePassword`)
+- [x] 6.3 Logout dari perangkat lain
+- [x] 6.4 Hapus akun sendiri (konfirmasi password)
+- [x] 6.5 Dark mode (toggle + tersimpan)
 - [ ] 6.6 Halaman error 403/404/419/500 dengan layout yang selaras
 - [ ] 6.7 Halaman Welcome: link ke Login/Register/Dashboard
-- [ ] 6.8 Test profil
+- [x] 6.8 Test profil
 - [ ] 6.9 README: instalasi, `.env` Postgres, migrate, seed, akun default, cara menambah menu dan permission baru
 - [ ] 6.10 Review akhir: `go vet`, semua test, typecheck, lint, build, uji manual di browser
