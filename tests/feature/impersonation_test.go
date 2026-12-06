@@ -104,3 +104,37 @@ func TestChangesMadeWhileImpersonatingNameTheSuperAdmin(t *testing.T) {
 	})
 	client.AssertDatabaseHas("audit_logs", db.Values{"event": "impersonation-started", "impersonator_id": nil})
 }
+
+func impersonating(t *testing.T, client *laraveltest.Client) (admin, target models.User) {
+	t.Helper()
+	admin = superAdmin(t, client)
+	target = client.Create(factories.User)
+	logIn(client, admin)
+	client.Post(fmt.Sprintf("/administrator/users/%d/impersonation", target.ID), nil).AssertAuthenticatedAs(&target)
+
+	return admin, target
+}
+
+func TestAccountOwnerActionsAreBlockedWhileImpersonating(t *testing.T) {
+	client := tests.New(t)
+	_, target := impersonating(t, client)
+
+	client.Put("/administrator/profile/password", url.Values{
+		"current_password": {"password"}, "password": {"new-password-123"}, "password_confirmation": {"new-password-123"},
+	}).AssertForbidden()
+	client.Post("/administrator/profile/other-sessions", url.Values{"_method": {"DELETE"}, "password": {"password"}}).AssertForbidden()
+	client.Post("/administrator/profile", url.Values{"_method": {"DELETE"}, "password": {"password"}}).AssertForbidden()
+
+	client.AssertDatabaseHas("users", db.Values{"id": target.ID, "deleted_at": nil})
+}
+
+func TestLoggingOutWhileImpersonatingLogsOutTheSuperAdmin(t *testing.T) {
+	client := tests.New(t)
+	admin, target := impersonating(t, client)
+
+	client.Delete("/administrator/logout").AssertRedirect("/administrator/login").AssertGuest()
+
+	client.AssertDatabaseHas("audit_logs", db.Values{"event": "impersonation-ended", "user_id": admin.ID, "auditable_id": target.ID})
+	client.AssertDatabaseHas("audit_logs", db.Values{"event": "logout", "user_id": admin.ID})
+	client.AssertDatabaseMissing("audit_logs", db.Values{"event": "logout", "user_id": target.ID})
+}

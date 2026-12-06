@@ -39,11 +39,11 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Abort(http.StatusForbidden)
 	}
 
-	restored, err := actions.StopImpersonating(r)
+	admin, err := actions.StopImpersonating(r)
 	if err != nil {
 		return web.Fail(err)
 	}
-	if !restored {
+	if admin == nil {
 		return web.RedirectRoute("login")
 	}
 

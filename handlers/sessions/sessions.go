@@ -11,6 +11,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/audit"
 	"app/models"
 )
@@ -78,8 +79,21 @@ func Store(r *web.Request) *web.Response {
 	return auth.RedirectIntendedRoute("dashboard")
 }
 
+// Destroy logs out. While impersonating it first hands the session back to
+// the super-admin, so it is their logout that is recorded and their
+// remember-me cookies that are revoked, never the impersonated user's...
 func Destroy(r *web.Request) *web.Response {
 	user := models.CurrentUser(r)
+	if _, ok := models.Impersonator(r); ok {
+		admin, err := actions.StopImpersonating(r)
+		if err != nil {
+			return web.Fail(err)
+		}
+		if admin == nil {
+			return web.RedirectRoute("login")
+		}
+		user = admin
+	}
 	err := audit.Record(r, audit.Entry{Event: "logout", Type: "users", ID: &user.ID, UserID: &user.ID})
 	if err != nil {
 		return web.Fail(err)

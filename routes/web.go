@@ -62,11 +62,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 			route.Get("/profile", profile.Edit).Name("profile.edit")
 			route.Put("/profile", profile.Update).Name("profile.update")
-			route.Delete("/profile", profile.Destroy).Name("profile.destroy")
+			route.Delete("/profile", profile.Destroy).Name("profile.destroy").Middleware(appmiddleware.NotImpersonating{})
 			route.Put("/profile/password", passwords.Update).Name("password.update").
-				Middleware(middleware.ThrottlePerMinute(6).WithBucket("password-updates"))
+				Middleware(appmiddleware.NotImpersonating{}, middleware.ThrottlePerMinute(6).WithBucket("password-updates"))
 			route.Delete("/profile/other-sessions", othersessions.Destroy).Name("other-sessions.destroy").
-				Middleware(middleware.ThrottlePerMinute(6).WithBucket("other-sessions"))
+				Middleware(appmiddleware.NotImpersonating{}, middleware.ThrottlePerMinute(6).WithBucket("other-sessions"))
 
 			route.Get("/users", users.Index).Name("users.index").Middleware(appmiddleware.Can("users.view"))
 			route.Get("/users/create", users.Create).Name("users.create").Middleware(appmiddleware.Can("users.create"))
