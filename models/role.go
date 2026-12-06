@@ -7,6 +7,11 @@ import (
 	"go.laravel.com/db"
 )
 
+const (
+	SuperAdminRole = "super-admin"
+	DefaultRole    = "user"
+)
+
 type Role struct {
 	ID        int64     `json:"id"`
 	Name      string    `json:"name"`
