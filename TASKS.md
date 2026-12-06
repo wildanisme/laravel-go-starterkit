@@ -10,12 +10,12 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 |---|---|---|---|
 | 0 | Keputusan desain | 6 | 6 |
 | 1 | Fondasi data, blameable, audit | 14 | 14 |
-| 2 | Autentikasi | 13 | 12 |
+| 2 | Autentikasi | 13 | 13 |
 | 3 | RBAC (permission per menu) | 10 | 0 |
 | 4 | Dynamic menu | 6 | 0 |
 | 5 | CRUD admin | 20 | 0 |
 | 6 | Profil & polish | 10 | 0 |
-| **Total** | | **79** | **32 (41%)** |
+| **Total** | | **79** | **33 (42%)** |
 
 ---
 
@@ -68,7 +68,7 @@ Audit log
 - [x] 2.10 `MailAddress()` di model `User`
 - [x] 2.11 Halaman `Dashboard` + route bernama `home` dan `dashboard` (`login` dan `password.reset` dibuat di 2.3 dan 2.9)
 - [x] 2.12 Shared props `auth.user` + flash `toast`
-- [ ] 2.13 Test: login sukses/gagal, rate limit, user nonaktif, register, logout, reset password
+- [x] 2.13 Test: login sukses/gagal, rate limit, user nonaktif, register, logout, reset password (`login_test.go`, `logout_test.go`, `registration_test.go`, `password_reset_test.go`)
 
 ## Fase 3 — RBAC (permission melekat ke menu)
 
