@@ -1,0 +1,73 @@
+<script setup lang="ts">
+import { Link, useForm } from '@inertiajs/vue3';
+import { LogIn } from 'lucide-vue-next';
+
+import Button from '@/components/ui/Button.vue';
+import Checkbox from '@/components/ui/Checkbox.vue';
+import Field from '@/components/ui/Field.vue';
+import Input from '@/components/ui/Input.vue';
+import GuestLayout from '@/layouts/GuestLayout.vue';
+
+const form = useForm({ email: '', password: '', remember: false });
+
+function submit() {
+    form.post('/login', { onFinish: () => form.reset('password') });
+}
+</script>
+
+<template>
+    <GuestLayout title="Log in to your account" description="Enter your email and password below.">
+        <form class="grid gap-4" @submit.prevent="submit">
+            <Field label="Email address" for="email" :error="form.errors.email">
+                <Input
+                    id="email"
+                    v-model="form.email"
+                    type="email"
+                    autocomplete="username"
+                    required
+                    autofocus
+                    :invalid="!!form.errors.email"
+                />
+            </Field>
+
+            <Field label="Password" for="password" :error="form.errors.password">
+                <template #hint>
+                    <Link
+                        href="/forgot-password"
+                        class="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+                    >
+                        Forgot password?
+                    </Link>
+                </template>
+                <Input
+                    id="password"
+                    v-model="form.password"
+                    type="password"
+                    autocomplete="current-password"
+                    required
+                    :invalid="!!form.errors.password"
+                />
+            </Field>
+
+            <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+                <Checkbox v-model="form.remember" name="remember" />
+                Remember me
+            </label>
+
+            <Button type="submit" class="w-full" :disabled="form.processing">
+                <LogIn class="size-4" aria-hidden="true" />
+                Log in
+            </Button>
+        </form>
+
+        <template #footer>
+            Don't have an account?
+            <Link
+                href="/register"
+                class="font-medium text-zinc-900 underline-offset-4 hover:underline dark:text-zinc-100"
+            >
+                Sign up
+            </Link>
+        </template>
+    </GuestLayout>
+</template>

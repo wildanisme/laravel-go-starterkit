@@ -1,0 +1,84 @@
+package feature_test
+
+import (
+	"net/url"
+	"strings"
+	"testing"
+
+	"go.laravel.com/db"
+
+	"app/database/factories"
+	"app/tests"
+)
+
+func TestTheLoginPageRenders(t *testing.T) {
+	client := tests.New(t)
+
+	client.Get("/login").AssertOK().AssertInertia("auth/Login")
+}
+
+func TestGuestsAreSentToTheLoginPage(t *testing.T) {
+	client := tests.New(t)
+
+	client.Get("/dashboard").AssertRedirect("/login")
+}
+
+func TestUsersCanLogIn(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+
+	client.Post("/login", url.Values{"email": {user.Email}, "password": {"password"}}).
+		AssertRedirect("/dashboard").
+		AssertAuthenticatedAs(&user)
+
+	client.AssertDatabaseHas("audit_logs", db.Values{"event": "login", "user_id": user.ID})
+}
+
+func TestLoginsAreAuditedWithTheClientsAddress(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+
+	client.Post("/login", url.Values{"email": {user.Email}, "password": {"password"}}).AssertRedirect("/dashboard")
+
+	logs := auditLogsFor(t, client, "users", user.ID)
+	login := logs[len(logs)-1]
+	if login.IPAddress == nil || *login.IPAddress == "" {
+		t.Errorf("expected the login to record an IP address, got %+v", login)
+	}
+}
+
+func TestEmailsAreMatchedCaseInsensitively(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+
+	client.Post("/login", url.Values{"email": {"  " + upper(user.Email)}, "password": {"password"}}).
+		AssertRedirect("/dashboard")
+}
+
+func TestUsersCannotLogInWithTheWrongPassword(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+
+	client.Post("/login", url.Values{"email": {user.Email}, "password": {"wrong-password"}}).
+		AssertInvalid("email").
+		AssertGuest()
+}
+
+func TestRememberedUsersGetACookie(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+
+	client.Post("/login", url.Values{"email": {user.Email}, "password": {"password"}, "remember": {"1"}}).
+		AssertCookiePresent("remember_web")
+}
+
+func TestSignedInUsersSkipTheLoginPage(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+
+	client.ActingAs(&user).Get("/login").AssertRedirect("/dashboard")
+}
+
+func upper(s string) string {
+	return strings.ToUpper(s)
+}
