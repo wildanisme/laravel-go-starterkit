@@ -79,7 +79,7 @@ function inactive(menu: Menu | null): boolean {
 
 <template>
     <div class="grid gap-6">
-        <div class="grid gap-4 rounded-card border border-rule bg-paper-2 p-6 sm:grid-cols-2">
+        <div class="grid gap-4 rounded-card border border-rule p-6 sm:grid-cols-2">
             <Field label="Label" for="label" :error="form.errors.label">
                 <Input id="label" v-model="form.label" required :invalid="!!form.errors.label" />
             </Field>

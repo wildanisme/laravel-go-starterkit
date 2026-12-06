@@ -24,7 +24,7 @@ defineProps<{ form: InertiaForm<MenuFormData>; parents: Menu[]; editing?: boolea
 </script>
 
 <template>
-    <div class="grid gap-4 rounded-card border border-rule bg-paper-2 p-6 sm:grid-cols-2">
+    <div class="grid gap-4 rounded-card border border-rule p-6 sm:grid-cols-2">
         <Field label="Title" for="title" :error="form.errors.title">
             <Input id="title" v-model="form.title" required :invalid="!!form.errors.title" />
         </Field>

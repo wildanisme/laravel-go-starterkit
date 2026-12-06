@@ -20,7 +20,7 @@ defineProps<{ form: InertiaForm<UserFormData>; roles: Role[]; editing?: boolean 
 </script>
 
 <template>
-    <div class="grid gap-6 rounded-card border border-rule bg-paper-2 p-6">
+    <div class="grid gap-6 rounded-card border border-rule p-6">
         <div class="grid gap-4 sm:grid-cols-2">
             <Field label="Name" for="name" :error="form.errors.name">
                 <Input id="name" v-model="form.name" autocomplete="off" required :invalid="!!form.errors.name" />

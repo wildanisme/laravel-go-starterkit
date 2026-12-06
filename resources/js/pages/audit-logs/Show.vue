@@ -41,7 +41,7 @@ function show(value: unknown): string {
         </template>
 
         <div class="grid max-w-5xl gap-6">
-            <dl class="grid gap-4 rounded-card border border-rule bg-paper-2 p-6 text-sm sm:grid-cols-3">
+            <dl class="grid gap-4 rounded-card border border-rule p-6 text-sm sm:grid-cols-3">
                 <div>
                     <dt class="text-muted">Event</dt>
                     <dd class="mt-1"><Badge :tone="eventTone(log.event)">{{ log.event }}</Badge></dd>

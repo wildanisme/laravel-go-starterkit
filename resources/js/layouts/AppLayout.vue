@@ -49,7 +49,7 @@ const iconButton =
     <div class="min-h-screen bg-paper nav:pl-(--aside)">
         <aside
             data-aside
-            class="fixed inset-y-0 left-0 z-(--z-sticky-nav) hidden w-(--aside) flex-col border-r border-rule bg-paper-2 nav:flex"
+            class="fixed inset-y-0 left-0 z-(--z-sticky-nav) hidden w-(--aside) flex-col border-r border-rule bg-paper nav:flex"
         >
             <div class="flex h-14 shrink-0 items-center px-4 rail:justify-center rail:px-0">
                 <Link

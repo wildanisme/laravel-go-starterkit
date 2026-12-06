@@ -42,7 +42,7 @@ watch(
 <template>
     <AppLayout title="New permission">
         <form class="grid max-w-2xl gap-6" @submit.prevent="form.post(admin('/permissions'))">
-            <div class="grid gap-4 rounded-card border border-rule bg-paper-2 p-6">
+            <div class="grid gap-4 rounded-card border border-rule p-6">
                 <Field label="Menu" for="menu_id" :error="form.errors.menu_id">
                     <Select id="menu_id" v-model="form.menu_id" required :invalid="!!form.errors.menu_id">
                         <option :value="null" disabled>Pick a page menu…</option>

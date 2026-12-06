@@ -17,7 +17,7 @@ const form = useForm({ label: props.permission.label });
 <template>
     <AppLayout :title="`Edit ${permission.name}`">
         <form class="grid max-w-2xl gap-6" @submit.prevent="form.put(admin(`/permissions/${permission.id}`))">
-            <div class="grid gap-4 rounded-card border border-rule bg-paper-2 p-6">
+            <div class="grid gap-4 rounded-card border border-rule p-6">
                 <dl class="grid gap-4 text-sm sm:grid-cols-3">
                     <div>
                         <dt class="text-muted">Name</dt>
