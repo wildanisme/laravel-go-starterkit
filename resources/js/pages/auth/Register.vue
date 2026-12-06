@@ -71,7 +71,7 @@ function submit() {
             Already have an account?
             <Link
                 :href="admin('/login')"
-                class="font-medium text-zinc-900 underline-offset-4 hover:underline dark:text-zinc-100"
+                class="rounded-chip font-medium text-ink underline underline-offset-4 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
                 Log in
             </Link>

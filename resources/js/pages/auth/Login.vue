@@ -37,7 +37,7 @@ function submit() {
                 <template #hint>
                     <Link
                         :href="admin('/forgot-password')"
-                        class="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+                        class="rounded-chip text-sm text-muted underline-offset-4 hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                     >
                         Forgot password?
                     </Link>
@@ -52,7 +52,7 @@ function submit() {
                 />
             </Field>
 
-            <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+            <label class="flex items-center gap-2 text-sm text-ink-2">
                 <Checkbox v-model="form.remember" name="remember" />
                 Remember me
             </label>
@@ -64,10 +64,10 @@ function submit() {
         </form>
 
         <template v-if="registration" #footer>
-            Don't have an account?
+            Don’t have an account?
             <Link
                 :href="admin('/register')"
-                class="font-medium text-zinc-900 underline-offset-4 hover:underline dark:text-zinc-100"
+                class="rounded-chip font-medium text-ink underline underline-offset-4 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
                 Sign up
             </Link>

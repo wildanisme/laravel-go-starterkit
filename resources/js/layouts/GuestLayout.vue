@@ -16,30 +16,37 @@ const status = computed(() => {
 </script>
 
 <template>
-    <div class="flex min-h-screen flex-col items-center justify-center px-4 py-12">
-        <Link href="/" class="mb-8"><AppLogo /></Link>
+    <div class="flex min-h-screen flex-col bg-paper">
+        <header class="flex h-14 items-center justify-between border-b border-rule px-4 sm:px-6">
+            <Link
+                href="/"
+                aria-label="Home"
+                class="rounded-pill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            >
+                <AppLogo />
+            </Link>
+            <span class="measured text-xs text-muted">{{ page.props.adminPath }}</span>
+        </header>
 
-        <main
-            class="w-full max-w-sm rounded-xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-zinc-800 dark:bg-zinc-900"
-        >
-            <header class="mb-6 grid gap-1 text-center">
-                <h1 class="text-xl font-semibold tracking-tight">{{ title }}</h1>
-                <p v-if="description" class="text-sm text-zinc-500 dark:text-zinc-400">{{ description }}</p>
-            </header>
+        <main class="mx-auto flex w-full max-w-[22rem] flex-1 flex-col justify-center px-4 py-12">
+            <h1 class="text-display">{{ title }}</h1>
+            <p v-if="description" class="mt-2 text-muted">{{ description }}</p>
 
-            <div
+            <p
                 v-if="status"
                 role="status"
-                class="mb-4 rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+                class="mt-6 rounded-pill border border-ok/30 bg-ok-soft px-3 py-2 text-sm text-ok"
             >
                 {{ status }}
+            </p>
+
+            <div class="mt-8">
+                <slot />
             </div>
 
-            <slot />
+            <p v-if="$slots.footer" class="mt-8 border-t border-rule pt-6 text-sm text-muted">
+                <slot name="footer" />
+            </p>
         </main>
-
-        <footer class="mt-6 text-center text-sm text-zinc-500 dark:text-zinc-400">
-            <slot name="footer" />
-        </footer>
     </div>
 </template>
