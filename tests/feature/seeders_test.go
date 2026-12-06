@@ -78,3 +78,20 @@ func TestTheSeededAdminCanLogInAsSuperAdmin(t *testing.T) {
 
 	client.Get("/dashboard").AssertOK().AssertProp("auth.isSuperAdmin", true)
 }
+
+func TestTheDemoSeederAddsUsersOnce(t *testing.T) {
+	client := tests.New(t)
+	client.Seed("menus")
+	client.Seed("roles")
+	client.Seed("demo")
+	client.Seed("demo")
+
+	count, err := model.Query[models.User]().WhereLike("email", "%@demo.test", false).Count(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if count != 20 {
+		t.Errorf("want 20 demo users, got %d", count)
+	}
+	client.AssertDatabaseHas("users", map[string]any{"email": "demo05@demo.test", "is_active": false})
+}

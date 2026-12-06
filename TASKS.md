@@ -13,9 +13,9 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 2 | Autentikasi | 13 | 13 |
 | 3 | RBAC (permission per menu) | 10 | 10 |
 | 4 | Dynamic menu | 6 | 6 |
-| 5 | CRUD admin | 20 | 19 |
+| 5 | CRUD admin | 20 | 20 |
 | 6 | Profil & polish | 10 | 0 |
-| **Total** | | **79** | **68 (86%)** |
+| **Total** | | **79** | **69 (87%)** |
 
 ---
 
@@ -122,7 +122,7 @@ Audit Logs
 - [x] 5.17 Index read-only: filter user, model, event, rentang tanggal
 - [x] 5.18 Detail: diff old/new values
 - [x] 5.19 Test endpoint Audit Logs
-- [ ] 5.20 Fixture data dan seeder `demo` (opsional: 20 user dummy)
+- [x] 5.20 Seeder `demo`: 20 user dummy (4 nonaktif), dilewati di production, aman dijalankan ulang
 
 ## Fase 6 — Profil & polish
 
