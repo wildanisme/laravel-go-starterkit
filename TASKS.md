@@ -11,11 +11,11 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 0 | Keputusan desain | 6 | 6 |
 | 1 | Fondasi data, blameable, audit | 14 | 14 |
 | 2 | Autentikasi | 13 | 13 |
-| 3 | RBAC (permission per menu) | 10 | 6 |
-| 4 | Dynamic menu | 6 | 0 |
+| 3 | RBAC (permission per menu) | 10 | 7 |
+| 4 | Dynamic menu | 6 | 1 |
 | 5 | CRUD admin | 20 | 0 |
 | 6 | Profil & polish | 10 | 0 |
-| **Total** | | **79** | **39 (49%)** |
+| **Total** | | **79** | **41 (52%)** |
 
 ---
 
@@ -78,7 +78,7 @@ Audit log
 - [x] 3.4 Middleware route `appmiddleware.Can("users.view")`
 - [x] 3.5 Shared prop `auth.permissions` (daftar nama permission)
 - [x] 3.6 Composable Vue `useCan()`
-- [ ] 3.7 Seeder permission: aksi per menu
+- [x] 3.7 Seeder permission: aksi per menu (digabung dengan 4.3, karena permission tidak bisa ada tanpa menu)
 - [ ] 3.8 Seeder role: `super-admin`, `admin`, `user` + permission-nya
 - [ ] 3.9 Seeder akun admin awal (`admin@example.com`)
 - [ ] 3.10 Test: tanpa login → redirect, tanpa izin → 403, dengan izin → OK, menu nonaktif membatalkan izin, super-admin bebas akses
@@ -87,7 +87,7 @@ Audit log
 
 - [ ] 4.1 Aksi `actions.MenuTreeFor(ctx, user)`: saring dengan `<key>.view`, grup tampil jika ada anak yang tampil, urut `sort_order`
 - [ ] 4.2 Shared prop `menus`
-- [ ] 4.3 Seeder menu default (Dashboard; Access Management → Users, Roles, Menus; Audit Logs)
+- [x] 4.3 Seeder menu default (Dashboard; Access Management → Users, Roles, Menus; Audit Logs)
 - [ ] 4.4 `AppLayout`: sidebar dinamis + ikon, topbar, dropdown user, menu aktif ter-highlight, responsif (mobile drawer)
 - [ ] 4.5 Komponen toast untuk flash message
 - [ ] 4.6 Test: menu sesuai izin, grup kosong tersembunyi, menu nonaktif tersembunyi
