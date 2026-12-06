@@ -3,7 +3,6 @@
         "target": "ESNext",
         "module": "ESNext",
         "moduleResolution": "bundler",
-        "jsx": "react-jsx",
         "strict": true,
         "noEmit": true,
         "isolatedModules": true,
@@ -13,7 +12,8 @@
         "types": ["vite/client", "node", "@vgpu/wgsl/wgsl-types"],
         "paths": {
             "@/*": ["./resources/js/*"]
-        }
+        },
+        "jsx": "preserve"
     },
-    "include": ["resources/js/**/*.ts", "resources/js/**/*.tsx", "vite.config.ts"]
+    "include": ["resources/js/**/*.ts", "resources/js/**/*.vue", "vite.config.ts"]
 }
