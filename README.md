@@ -12,7 +12,8 @@ An admin starter kit built on [Laravel for Go](https://laravel.com/go/docs), wit
 - **Dynamic sidebar**: built from the menus table and filtered by `<key>.view`, shown as a tree whose groups open and close. Groups only show when at least one child is visible. The sidebar folds to an icon rail (header button or Ctrl/Cmd+B) and becomes a drawer on narrow screens; both choices are remembered per browser.
 - **Admin CRUD**: Users (soft delete, trash, restore), Roles (permission matrix grouped by menu group), Menus (tree, reordering, soft delete), Permissions (pick a page menu, then an action), and a read-only Audit Log browser with a before/after diff.
 - **Audit log**: every create, update, trash, restore, and delete on users, roles, menus, and permissions is recorded with the acting user, IP address, and user agent. Logins, logouts, password changes, and role/permission syncs are recorded too. Passwords and tokens are never stored.
-- **Blameable**: `created_by`, `updated_by`, and `deleted_by` are filled automatically from the logged-in user.
+- **Impersonation**: a super-admin can sign in as any active user who isn't a super-admin, to see the panel exactly as they do, and stop from a bar shown on every page. It's a rule in code rather than a permission, so no other role can be granted it. While impersonating, changing the password, logging out other devices and deleting the account are blocked; logging out returns the session to the super-admin first. Every audit entry made meanwhile names the super-admin in `impersonator_id`.
+- **Blameable**: `created_by`, `updated_by`, and `deleted_by` are filled automatically from the logged-in user (during an impersonation, the impersonated user; the audit log carries the super-admin).
 - **Profile**: edit name and email, change password, log out other devices, delete your own account, and switch between light, dark, and system themes.
 - **Console theme**: a restrained admin look (Host Grotesk text, Atkinson Hyperlegible Mono for values the system wrote such as permission names, paths, timestamps and IPs) with a light "paper" and dark "graphite" colourway. All colours and fonts are tokens in `resources/css/tokens.css`.
 
@@ -154,10 +155,10 @@ For events that aren't model changes, call `audit.Record(ctx, audit.Entry{Event:
 
 | Path | Contents |
 | --- | --- |
-| `actions/` | Domain operations shared by handlers and seeders: `CreateUser`, `SaveRole`, `CreatePermission`, `EnsureMenuPermissions`, `MoveMenu`, `Navigation`, soft delete and restore |
+| `actions/` | Domain operations shared by handlers and seeders: `CreateUser`, `SaveRole`, `CreatePermission`, `EnsureMenuPermissions`, `MoveMenu`, `Navigation`, `StartImpersonating`/`StopImpersonating`, soft delete and restore |
 | `audit/` | `audit.Record` and the middleware that captures IP address and user agent |
-| `handlers/` | One package per resource. Restore and permanent delete live in the `trashed*` packages, and menu reordering in `menupositions` |
-| `middleware/` | `Can`, which guards routes by permission |
+| `handlers/` | One package per resource. Restore and permanent delete live in the `trashed*` packages, menu reordering in `menupositions`, and starting or stopping an impersonation in `impersonations` |
+| `middleware/` | `Can`, which guards routes by permission, and `NotImpersonating`, which keeps owner-only account actions out of an impersonated session |
 | `models/` | Models, blameable hooks, soft delete scopes, and `Access` (roles and permissions, cached per request) |
 | `listeners/` | Audit listeners for model events |
 | `database/` | Migrations, seeders (`menus`, `roles`, `users`, `demo`), and factories |
