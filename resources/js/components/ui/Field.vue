@@ -7,7 +7,7 @@ defineProps<{ label: string; for: string; error?: string }>();
 
 <template>
     <div class="grid gap-1.5">
-        <div class="flex items-center justify-between">
+        <div class="flex items-baseline justify-between gap-3">
             <Label :for="$props.for">{{ label }}</Label>
             <slot name="hint" />
         </div>

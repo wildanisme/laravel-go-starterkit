@@ -7,30 +7,29 @@ const { toasts, dismiss } = useToasts();
 </script>
 
 <template>
-    <div class="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4 sm:items-end">
+    <div
+        class="pointer-events-none fixed inset-x-0 bottom-4 z-(--z-toast) flex flex-col items-center gap-2 px-4 sm:items-end"
+        aria-live="polite"
+    >
         <TransitionGroup
             enter-from-class="translate-y-2 opacity-0"
-            enter-active-class="transition duration-200"
+            enter-active-class="transition-[translate,opacity] duration-(--dur-short) ease-out"
             leave-to-class="opacity-0"
-            leave-active-class="transition duration-150"
+            leave-active-class="transition-opacity duration-(--dur-micro)"
         >
             <div
                 v-for="toast in toasts"
                 :key="toast.id"
                 role="status"
-                class="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg border bg-white p-4 text-sm shadow-lg dark:bg-zinc-900"
-                :class="
-                    toast.kind === 'error'
-                        ? 'border-red-200 dark:border-red-900'
-                        : 'border-zinc-200 dark:border-zinc-800'
-                "
+                class="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-card border bg-paper-2 p-4 text-sm text-ink"
+                :class="toast.kind === 'error' ? 'border-bad/50' : 'border-rule-2'"
             >
-                <CircleAlert v-if="toast.kind === 'error'" class="size-5 shrink-0 text-red-600" aria-hidden="true" />
-                <CircleCheck v-else class="size-5 shrink-0 text-emerald-600" aria-hidden="true" />
+                <CircleAlert v-if="toast.kind === 'error'" class="mt-px size-4 shrink-0 text-bad" aria-hidden="true" />
+                <CircleCheck v-else class="mt-px size-4 shrink-0 text-ok" aria-hidden="true" />
                 <p class="flex-1">{{ toast.message }}</p>
                 <button
                     type="button"
-                    class="text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+                    class="-m-1 rounded-chip p-1 text-muted transition-colors duration-(--dur-micro) hover:text-ink focus-visible:outline-2 focus-visible:outline-focus"
                     aria-label="Dismiss"
                     @click="dismiss(toast.id)"
                 >

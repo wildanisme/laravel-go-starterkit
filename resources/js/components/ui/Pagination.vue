@@ -16,8 +16,11 @@ function kind(link: PaginationLink): 'previous' | 'next' | 'page' {
 
 <template>
     <div class="flex flex-wrap items-center justify-between gap-3 text-sm">
-        <p class="text-zinc-500 dark:text-zinc-400">
-            <template v-if="total">Showing {{ from }}–{{ to }} of {{ total }}</template>
+        <p class="text-muted">
+            <template v-if="total">
+                <span class="tabular-nums">{{ from }} to {{ to }}</span> of
+                <span class="tabular-nums">{{ total }}</span>
+            </template>
             <template v-else>No results</template>
         </p>
         <nav v-if="links.length > 3" class="flex items-center gap-1" aria-label="Pagination">
@@ -28,12 +31,11 @@ function kind(link: PaginationLink): 'previous' | 'next' | 'page' {
                     preserve-scroll
                     :aria-current="link.active ? 'page' : undefined"
                     :aria-label="kind(link) === 'page' ? undefined : kind(link)"
-                    class="inline-flex h-8 min-w-8 items-center justify-center rounded-md px-2"
+                    :aria-disabled="link.url ? undefined : 'true'"
+                    class="inline-flex h-8 min-w-8 items-center justify-center rounded-pill px-2 tabular-nums transition-colors duration-(--dur-micro) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                     :class="[
-                        link.active
-                            ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
-                            : 'text-zinc-600 dark:text-zinc-400',
-                        link.url && !link.active ? 'hover:bg-zinc-100 dark:hover:bg-zinc-800' : '',
+                        link.active ? 'border border-rule-2 bg-paper-2 font-medium text-ink' : 'text-muted',
+                        link.url && !link.active ? 'hover:bg-paper-3 hover:text-ink' : '',
                         !link.url ? 'opacity-40' : '',
                     ]"
                 >

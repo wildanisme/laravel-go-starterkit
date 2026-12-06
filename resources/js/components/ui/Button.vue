@@ -14,17 +14,16 @@ const props = withDefaults(
 );
 
 const variants = {
-    primary: 'bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200',
-    secondary:
-        'border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800',
-    danger: 'bg-red-600 text-white hover:bg-red-500',
-    ghost: 'text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800',
+    primary: 'bg-accent text-accent-ink hover:bg-accent/88 active:bg-accent/80',
+    secondary: 'border border-rule-2 bg-paper-2 text-ink hover:bg-paper-3 active:bg-rule',
+    danger: 'bg-bad text-accent-ink hover:bg-bad/88 active:bg-bad/80',
+    ghost: 'text-ink-2 hover:bg-paper-3 hover:text-ink active:bg-rule',
 };
 
-const sizes = { sm: 'h-8 px-3 text-xs', md: 'h-10 px-4 text-sm' };
+const sizes = { sm: 'h-8 px-3 text-sm', md: 'h-10 px-4 text-sm' };
 
 const classes = computed(() => [
-    'inline-flex items-center justify-center gap-2 rounded-md font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-500 disabled:pointer-events-none disabled:opacity-50',
+    'inline-flex shrink-0 items-center justify-center gap-2 rounded-pill font-medium whitespace-nowrap transition-colors duration-(--dur-micro) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-55 aria-disabled:cursor-not-allowed aria-disabled:opacity-55',
     variants[props.variant],
     sizes[props.size],
 ]);

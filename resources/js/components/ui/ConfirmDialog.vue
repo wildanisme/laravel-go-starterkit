@@ -27,11 +27,11 @@ watch(
 <template>
     <dialog
         ref="dialog"
-        class="m-auto w-full max-w-md rounded-xl border border-zinc-200 bg-white p-6 text-zinc-900 shadow-xl backdrop:bg-zinc-900/50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
+        class="m-auto w-[calc(100%-2rem)] max-w-md rounded-card border border-rule-2 bg-paper-2 p-6 text-ink backdrop:bg-paper-3/75"
         @cancel.prevent="emit('cancel')"
     >
-        <h2 class="text-lg font-semibold">{{ title }}</h2>
-        <p v-if="description" class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{{ description }}</p>
+        <h2 class="text-section">{{ title }}</h2>
+        <p v-if="description" class="mt-2 text-sm text-muted">{{ description }}</p>
         <slot />
         <div class="mt-6 flex justify-end gap-2">
             <Button variant="secondary" @click="emit('cancel')">Cancel</Button>

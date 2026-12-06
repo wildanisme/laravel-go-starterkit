@@ -1,16 +1,20 @@
 <script setup lang="ts">
-withDefaults(defineProps<{ tone?: 'neutral' | 'success' | 'warning' | 'danger' }>(), { tone: 'neutral' });
+withDefaults(defineProps<{ tone?: 'neutral' | 'success' | 'warning' | 'danger' | 'info' }>(), { tone: 'neutral' });
 
 const tones = {
-    neutral: 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300',
-    success: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
-    warning: 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
-    danger: 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300',
+    neutral: 'border-rule bg-paper-3 text-ink-2',
+    success: 'border-transparent bg-ok-soft text-ok',
+    warning: 'border-transparent bg-accent-soft text-ink',
+    danger: 'border-transparent bg-bad-soft text-bad',
+    info: 'border-transparent bg-cool-soft text-cool',
 };
 </script>
 
 <template>
-    <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium" :class="tones[tone]">
+    <span
+        class="inline-flex h-6 items-center rounded-chip border px-2 text-xs font-medium whitespace-nowrap"
+        :class="tones[tone]"
+    >
         <slot />
     </span>
 </template>

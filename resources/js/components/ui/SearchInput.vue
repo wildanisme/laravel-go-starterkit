@@ -23,14 +23,16 @@ onBeforeUnmount(() => clearTimeout(timer));
     <label class="relative block w-full sm:w-72">
         <span class="sr-only">{{ placeholder }}</span>
         <Search
-            class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400"
+            class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted"
             aria-hidden="true"
         />
         <input
             v-model="value"
             type="search"
+            name="search"
+            autocomplete="off"
             :placeholder="placeholder"
-            class="h-10 w-full rounded-md border border-zinc-300 bg-white pr-3 pl-9 text-sm outline-none focus:border-zinc-500 focus:ring-2 focus:ring-zinc-500/20 dark:border-zinc-700 dark:bg-zinc-900"
+            class="h-10 w-full rounded-pill border border-rule-2 bg-paper-3 pr-3 pl-9 text-md text-ink outline-none placeholder:text-muted hover:border-muted focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-focus sm:text-sm"
         />
     </label>
 </template>

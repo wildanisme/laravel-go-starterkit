@@ -6,6 +6,6 @@ const model = defineModel<boolean>({ default: false });
     <input
         v-model="model"
         type="checkbox"
-        class="size-4 rounded border-zinc-300 accent-zinc-900 dark:border-zinc-600 dark:accent-white"
+        class="size-4 shrink-0 cursor-pointer accent-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-55"
     />
 </template>

@@ -5,37 +5,39 @@ defineProps<{ columns: Column[]; rows: Row[]; empty?: string }>();
 </script>
 
 <template>
-    <div class="overflow-x-auto rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-        <table class="w-full text-left text-sm">
-            <thead
-                class="border-b border-zinc-200 text-xs text-zinc-500 uppercase dark:border-zinc-800 dark:text-zinc-400"
-            >
-                <tr>
+    <div class="-mx-1 overflow-x-auto px-1">
+        <table class="w-full border-collapse text-left text-sm">
+            <thead>
+                <tr class="border-b border-rule-2">
                     <th
                         v-for="column in columns"
                         :key="column.key"
                         scope="col"
-                        class="px-4 py-3 font-medium"
+                        class="h-10 px-3 font-medium whitespace-nowrap text-muted first:pl-0 last:pr-0"
                         :class="column.class"
                     >
                         {{ column.label }}
                     </th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800">
-                <tr v-for="row in rows" :key="row.id" class="hover:bg-zinc-50/60 dark:hover:bg-zinc-800/40">
+            <tbody>
+                <tr
+                    v-for="row in rows"
+                    :key="row.id"
+                    class="border-b border-rule transition-colors duration-(--dur-micro) hover:bg-paper-3/60"
+                >
                     <td
                         v-for="column in columns"
                         :key="column.key"
-                        class="px-4 py-3 align-middle"
+                        class="h-12 px-3 align-middle first:pl-0 last:pr-0"
                         :class="column.class"
                     >
                         <slot :name="column.key" :row="row">{{ (row as Record<string, unknown>)[column.key] }}</slot>
                     </td>
                 </tr>
                 <tr v-if="rows.length === 0">
-                    <td :colspan="columns.length" class="px-4 py-12 text-center text-zinc-500 dark:text-zinc-400">
-                        {{ empty ?? 'Nothing here yet.' }}
+                    <td :colspan="columns.length" class="py-14 text-center text-muted">
+                        <slot name="empty">{{ empty ?? 'Nothing here yet.' }}</slot>
                     </td>
                 </tr>
             </tbody>

@@ -4,16 +4,14 @@ defineProps<{ title: string; description?: string; tone?: 'default' | 'danger' }
 
 <template>
     <section
-        class="grid gap-6 rounded-xl border bg-white p-6 md:grid-cols-3 dark:bg-zinc-900"
-        :class="tone === 'danger' ? 'border-red-200 dark:border-red-900' : 'border-zinc-200 dark:border-zinc-800'"
+        class="grid gap-x-10 gap-y-5 border-t py-8 first:border-t-0 first:pt-0 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]"
+        :class="tone === 'danger' ? 'border-bad/40' : 'border-rule'"
     >
         <header>
-            <h2 class="font-semibold" :class="tone === 'danger' ? 'text-red-700 dark:text-red-400' : ''">
-                {{ title }}
-            </h2>
-            <p v-if="description" class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ description }}</p>
+            <h2 class="text-section" :class="tone === 'danger' ? 'text-bad' : ''">{{ title }}</h2>
+            <p v-if="description" class="mt-1.5 text-sm text-muted">{{ description }}</p>
         </header>
-        <div class="md:col-span-2">
+        <div class="min-w-0">
             <slot />
         </div>
     </section>
