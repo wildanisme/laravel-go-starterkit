@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { InertiaForm } from '@inertiajs/vue3';
 
-import NavIcon, { navIcons } from '@/components/NavIcon.vue';
+import IconPicker from '@/components/menus/IconPicker.vue';
 import Checkbox from '@/components/ui/Checkbox.vue';
 import Field from '@/components/ui/Field.vue';
 import Input from '@/components/ui/Input.vue';
@@ -58,15 +58,7 @@ defineProps<{ form: InertiaForm<MenuFormData>; parents: Menu[]; editing?: boolea
             </template>
         </Field>
         <Field label="Icon" for="icon" :error="form.errors.icon">
-            <div class="flex items-center gap-2">
-                <span class="grid size-10 shrink-0 place-items-center rounded-pill border border-rule-2">
-                    <NavIcon :name="form.icon || null" class="size-4" />
-                </span>
-                <Select id="icon" v-model="form.icon">
-                    <option value="">None</option>
-                    <option v-for="name in Object.keys(navIcons)" :key="name" :value="name">{{ name }}</option>
-                </Select>
-            </div>
+            <IconPicker id="icon" v-model="form.icon" :invalid="!!form.errors.icon" />
         </Field>
         <Field label="Sort order" for="sort_order" :error="form.errors.sort_order">
             <Input id="sort_order" v-model.number="form.sort_order" type="number" min="0" />
