@@ -12,10 +12,10 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 1 | Fondasi data, blameable, audit | 14 | 14 |
 | 2 | Autentikasi | 13 | 13 |
 | 3 | RBAC (permission per menu) | 10 | 9 |
-| 4 | Dynamic menu | 6 | 4 |
+| 4 | Dynamic menu | 6 | 5 |
 | 5 | CRUD admin | 20 | 0 |
 | 6 | Profil & polish | 10 | 0 |
-| **Total** | | **79** | **46 (58%)** |
+| **Total** | | **79** | **47 (59%)** |
 
 ---
 
@@ -89,7 +89,7 @@ Audit log
 - [x] 4.2 Shared prop `navigation`
 - [x] 4.3 Seeder menu default (Dashboard; Access Management → Users, Roles, Menus; Audit Logs)
 - [x] 4.4 `AppLayout`: sidebar dinamis + ikon, topbar, dropdown user, menu aktif ter-highlight, responsif (mobile drawer)
-- [ ] 4.5 Komponen toast untuk flash message
+- [x] 4.5 Komponen toast untuk flash message
 - [ ] 4.6 Test: menu sesuai izin, grup kosong tersembunyi, menu nonaktif tersembunyi
 
 ## Fase 5 — CRUD admin

@@ -1,5 +1,9 @@
 import '../css/app.css';
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router } from '@inertiajs/vue3';
+
+import { pushFlash } from '@/composables/useToasts';
+
+router.on('flash', (event) => pushFlash(event.detail.flash as Record<string, unknown>));
 
 void createInertiaApp({
     serverHead: true,

@@ -5,6 +5,7 @@ import { onBeforeUnmount, ref } from 'vue';
 
 import AppLogo from '@/components/AppLogo.vue';
 import SidebarNav from '@/components/SidebarNav.vue';
+import ToastStack from '@/components/ToastStack.vue';
 import UserMenu from '@/components/UserMenu.vue';
 
 defineProps<{ title: string }>();
@@ -68,5 +69,7 @@ onBeforeUnmount(stopListening);
             </div>
             <slot />
         </main>
+
+        <ToastStack />
     </div>
 </template>
