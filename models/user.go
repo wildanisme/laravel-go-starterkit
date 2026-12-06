@@ -6,6 +6,7 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/db"
+	"go.laravel.com/mail"
 )
 
 type User struct {
@@ -24,6 +25,10 @@ type User struct {
 	DeletedAt       *time.Time `json:"deleted_at"`
 
 	Roles []Role `json:"roles,omitzero" model:"belongs_to_many"`
+}
+
+func (u User) MailAddress() mail.Address {
+	return mail.Address{Name: u.Name, Email: u.Email}
 }
 
 func (u User) Active() bool {
