@@ -11,6 +11,7 @@ import (
 
 	"app/handlers/auditlogs"
 	"app/handlers/dashboard"
+	"app/handlers/impersonations"
 	"app/handlers/menupositions"
 	"app/handlers/menus"
 	"app/handlers/othersessions"
@@ -75,6 +76,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Delete("/users/{user}", users.Destroy).Name("users.destroy").Middleware(appmiddleware.Can("users.soft-delete"))
 			route.Put("/trashed-users/{user}", trashedusers.Update).Name("trashed-users.update").Middleware(appmiddleware.Can("users.restore"))
 			route.Delete("/trashed-users/{user}", trashedusers.Destroy).Name("trashed-users.destroy").Middleware(appmiddleware.Can("users.delete"))
+
+			route.Post("/users/{user}/impersonation", impersonations.Store).Name("impersonations.store")
+			route.Delete("/impersonation", impersonations.Destroy).Name("impersonations.destroy")
 
 			route.Get("/roles", roles.Index).Name("roles.index").Middleware(appmiddleware.Can("roles.view"))
 			route.Get("/roles/create", roles.Create).Name("roles.create").Middleware(appmiddleware.Can("roles.create"))

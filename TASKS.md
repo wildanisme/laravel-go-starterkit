@@ -17,7 +17,8 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 6 | Profil & polish | 10 | 10 |
 | 7 | Menu & Permission terpisah | 6 | 6 |
 | 8 | Redesain (Hallmark · Console) | 10 | 10 |
-| **Total** | | **95** | **95 (100%)** |
+| 9 | Impersonate (khusus super-admin) | 5 | 1 |
+| **Total** | | **100** | **96 (96%)** |
 
 ---
 
@@ -162,3 +163,11 @@ Permission tetap wajib terikat ke menu halaman (yang punya path); grup tidak pun
 - [x] 8.8 Menus, Permissions, dan Audit Logs
 - [x] 8.9 Dashboard, Profile, Error, Welcome
 - [x] 8.10 Sweep: sloplint, test, typecheck, build, cek browser, README
+
+## Fase 9 — Impersonate (khusus super-admin)
+
+- [x] 9.1 Mulai dan berhenti impersonate: hanya super-admin, target aktif, bukan diri sendiri, bukan super-admin; shared prop `auth.impersonator`
+- [ ] 9.2 Audit: kolom `impersonator_id`, event `impersonation-started` / `impersonation-ended`
+- [ ] 9.3 Selama impersonate: blokir ganti password, logout perangkat lain, hapus akun; logout mengembalikan dan mengeluarkan super-admin
+- [ ] 9.4 UI: tombol Impersonate di Users, banner dengan tombol Stop, "atas nama" di Audit Log
+- [ ] 9.5 README

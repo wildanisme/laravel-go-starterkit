@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/db/postgres"
 	"go.laravel.com/inertia"
+	"go.laravel.com/model"
 	"go.laravel.com/web"
 
 	"app/actions"
@@ -71,6 +72,11 @@ func share(r *web.Request) (inertia.Props, error) {
 		}
 	}
 
+	impersonator, err := impersonatorOf(r)
+	if err != nil {
+		return nil, err
+	}
+
 	return inertia.Props{
 		"name":              config.From(r).App.Name,
 		"status":            r.Session().Get("status"),
@@ -78,10 +84,30 @@ func share(r *web.Request) (inertia.Props, error) {
 		"auth.roles":        nonNil(access.Roles),
 		"auth.permissions":  nonNil(access.Permissions),
 		"auth.isSuperAdmin": access.IsSuperAdmin(),
+		"auth.impersonator": impersonator,
 		"navigation":        navigation,
 		"adminPath":         routes.AdminPrefix,
 		"features":          map[string]bool{"registration": services.From(r).Registration},
 	}, nil
+}
+
+// impersonatorOf names the super-admin behind an impersonated session, for
+// the banner that lets them stop...
+func impersonatorOf(r *web.Request) (any, error) {
+	id, ok := actions.Impersonator(r)
+	if !ok {
+		return nil, nil
+	}
+
+	admin, err := model.Query[models.User]().Scope(models.WithoutTrashed).Find(r, id)
+	if db.IsNotFound(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	return map[string]any{"id": admin.ID, "name": admin.Name}, nil
 }
 
 func nonNil(values []string) []string {

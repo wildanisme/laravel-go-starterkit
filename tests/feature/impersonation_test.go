@@ -1,0 +1,89 @@
+package feature_test
+
+import (
+	"fmt"
+	"net/url"
+	"testing"
+
+	"go.laravel.com/db"
+	"go.laravel.com/laraveltest"
+
+	"app/database/factories"
+	"app/models"
+	"app/tests"
+)
+
+func logIn(client *laraveltest.Client, user models.User) {
+	client.Post("/administrator/login", url.Values{"email": {user.Email}, "password": {"password"}})
+}
+
+func TestSuperAdminsCanImpersonateAUser(t *testing.T) {
+	client := tests.New(t)
+	admin := superAdmin(t, client)
+	target := client.Create(factories.User)
+	logIn(client, admin)
+
+	client.Post(fmt.Sprintf("/administrator/users/%d/impersonation", target.ID), nil).
+		AssertRedirect("/administrator/dashboard").
+		AssertAuthenticatedAs(&target)
+
+	client.Get("/administrator/dashboard").
+		AssertProp("auth.user.id", float64(target.ID)).
+		AssertProp("auth.impersonator.id", float64(admin.ID))
+	client.AssertDatabaseHas("audit_logs", db.Values{"event": "impersonation-started", "user_id": admin.ID, "auditable_id": target.ID})
+}
+
+func TestStoppingReturnsTheSuperAdminToTheirOwnAccount(t *testing.T) {
+	client := tests.New(t)
+	admin := superAdmin(t, client)
+	target := client.Create(factories.User)
+	logIn(client, admin)
+	client.Post(fmt.Sprintf("/administrator/users/%d/impersonation", target.ID), nil)
+
+	client.Delete("/administrator/impersonation").
+		AssertRedirect("/administrator/users").
+		AssertAuthenticatedAs(&admin)
+
+	client.Get("/administrator/dashboard").AssertProp("auth.impersonator", nil)
+	client.AssertDatabaseHas("audit_logs", db.Values{"event": "impersonation-ended", "user_id": admin.ID, "auditable_id": target.ID})
+}
+
+func TestOnlySuperAdminsCanImpersonate(t *testing.T) {
+	client := tests.New(t)
+	manager := userWithPermissions(t, client, "users.view", "users.update")
+	target := client.Create(factories.User)
+	logIn(client, manager)
+
+	client.Post(fmt.Sprintf("/administrator/users/%d/impersonation", target.ID), nil).AssertForbidden()
+	client.AssertDatabaseMissing("audit_logs", db.Values{"event": "impersonation-started"})
+}
+
+func TestSuperAdminsCannotImpersonateThemselvesOrOtherSuperAdmins(t *testing.T) {
+	client := tests.New(t)
+	admin := superAdmin(t, client)
+	other := superAdmin(t, client)
+	logIn(client, admin)
+
+	client.Post(fmt.Sprintf("/administrator/users/%d/impersonation", admin.ID), nil).AssertForbidden()
+	client.Post(fmt.Sprintf("/administrator/users/%d/impersonation", other.ID), nil).AssertForbidden()
+}
+
+func TestInactiveAndTrashedUsersCannotBeImpersonated(t *testing.T) {
+	client := tests.New(t)
+	admin := superAdmin(t, client)
+	inactive := client.Create(factories.User, func(u *models.User) { u.IsActive = new(false) })
+	trashed := client.Create(factories.User)
+	logIn(client, admin)
+	client.Delete(fmt.Sprintf("/administrator/users/%d", trashed.ID))
+
+	client.Post(fmt.Sprintf("/administrator/users/%d/impersonation", inactive.ID), nil).AssertForbidden()
+	client.Post(fmt.Sprintf("/administrator/users/%d/impersonation", trashed.ID), nil).AssertNotFound()
+}
+
+func TestStoppingWithoutImpersonatingIsForbidden(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+	logIn(client, user)
+
+	client.Delete("/administrator/impersonation").AssertForbidden()
+}

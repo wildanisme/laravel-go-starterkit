@@ -73,3 +73,34 @@ func ManageUser(target *User) auth.Ability[User] {
 		return nil
 	}
 }
+
+// Impersonate lets super-admins sign in as an active account that is not
+// their own and not another super-admin's. A super-admin already holds every
+// permission, so impersonating can never widen what they may do...
+func Impersonate(target *User) auth.Ability[User] {
+	return func(ctx context.Context, user *User) error {
+		access, err := AccessFor(ctx, user.ID)
+		if err != nil {
+			return err
+		}
+		if !access.IsSuperAdmin() {
+			return auth.Deny("Only super admins can impersonate users.")
+		}
+		if target.ID == user.ID {
+			return auth.Deny("You can't impersonate yourself.")
+		}
+		if !target.Active() {
+			return auth.Deny("Inactive users can't be impersonated.")
+		}
+
+		targetAccess, err := AccessFor(ctx, target.ID)
+		if err != nil {
+			return err
+		}
+		if targetAccess.IsSuperAdmin() {
+			return auth.Deny("Super admins can't be impersonated.")
+		}
+
+		return nil
+	}
+}
