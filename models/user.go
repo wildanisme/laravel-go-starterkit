@@ -50,3 +50,26 @@ func (u *User) Updating(ctx context.Context, values db.Values) error {
 
 	return nil
 }
+
+// ManageUser lets only super-admins change super-admin accounts...
+func ManageUser(target *User) auth.Ability[User] {
+	return func(ctx context.Context, user *User) error {
+		targetAccess, err := AccessFor(ctx, target.ID)
+		if err != nil {
+			return err
+		}
+		if !targetAccess.IsSuperAdmin() {
+			return nil
+		}
+
+		access, err := AccessFor(ctx, user.ID)
+		if err != nil {
+			return err
+		}
+		if !access.IsSuperAdmin() {
+			return auth.Deny("Only super admins can change a super admin account.")
+		}
+
+		return nil
+	}
+}

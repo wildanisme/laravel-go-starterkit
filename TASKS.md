@@ -11,11 +11,11 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 0 | Keputusan desain | 6 | 6 |
 | 1 | Fondasi data, blameable, audit | 14 | 14 |
 | 2 | Autentikasi | 13 | 13 |
-| 3 | RBAC (permission per menu) | 10 | 9 |
+| 3 | RBAC (permission per menu) | 10 | 10 |
 | 4 | Dynamic menu | 6 | 6 |
-| 5 | CRUD admin | 20 | 1 |
+| 5 | CRUD admin | 20 | 6 |
 | 6 | Profil & polish | 10 | 0 |
-| **Total** | | **79** | **49 (62%)** |
+| **Total** | | **79** | **55 (70%)** |
 
 ---
 
@@ -81,7 +81,7 @@ Audit log
 - [x] 3.7 Seeder permission: aksi per menu (digabung dengan 4.3, karena permission tidak bisa ada tanpa menu)
 - [x] 3.8 Seeder role: `super-admin`, `admin`, `user` + permission-nya
 - [x] 3.9 Seeder akun admin awal (`admin@example.com`)
-- [ ] 3.10 Test: tanpa login → redirect, tanpa izin → 403, dengan izin → OK, menu nonaktif membatalkan izin, super-admin bebas akses
+- [x] 3.10 Test: tanpa login → redirect, tanpa izin → 403, dengan izin → OK, menu nonaktif membatalkan izin, super-admin bebas akses
 
 ## Fase 4 — Dynamic menu
 
@@ -98,11 +98,11 @@ Komponen bersama
 - [x] 5.1 `DataTable`, `Pagination`, `SearchInput`, `ConfirmDialog`, `Badge`, `Select`
 
 Users
-- [ ] 5.2 Index: pagination, pencarian, filter role/status
-- [ ] 5.3 Create / Edit: assign role, aktif/nonaktif
-- [ ] 5.4 Soft delete + tab Trash + Restore + hapus permanen
-- [ ] 5.5 Larangan: tidak bisa menghapus/menonaktifkan diri sendiri atau super-admin terakhir
-- [ ] 5.6 Test endpoint Users (guest, tanpa izin, input invalid, happy path)
+- [x] 5.2 Index: pagination, pencarian, filter role/status
+- [x] 5.3 Create / Edit: assign role, aktif/nonaktif
+- [x] 5.4 Soft delete + tab Trash + Restore + hapus permanen
+- [x] 5.5 Larangan: tidak bisa menghapus/menonaktifkan diri sendiri atau super-admin terakhir; hanya super-admin yang boleh memberi role super-admin atau mengubah akun super-admin
+- [x] 5.6 Test endpoint Users (guest, tanpa izin, input invalid, happy path)
 
 Roles
 - [ ] 5.7 Index + jumlah user per role

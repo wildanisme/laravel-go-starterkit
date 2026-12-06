@@ -53,3 +53,15 @@ export interface Column {
     label: string;
     class?: string;
 }
+
+export interface Role {
+    id: number;
+    name: string;
+    label: string;
+    users_count?: number;
+    permissions_count?: number;
+}
+
+export interface UserWithRoles extends User {
+    roles?: Role[];
+}

@@ -1,0 +1,207 @@
+<script setup lang="ts">
+import { Link, router } from '@inertiajs/vue3';
+import { ArchiveRestore, Pencil, Plus, Trash2 } from 'lucide-vue-next';
+import { reactive, ref, watch } from 'vue';
+
+import Badge from '@/components/ui/Badge.vue';
+import Button from '@/components/ui/Button.vue';
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
+import DataTable from '@/components/ui/DataTable.vue';
+import Pagination from '@/components/ui/Pagination.vue';
+import SearchInput from '@/components/ui/SearchInput.vue';
+import Select from '@/components/ui/Select.vue';
+import { useCan } from '@/composables/useCan';
+import { useToasts } from '@/composables/useToasts';
+import AppLayout from '@/layouts/AppLayout.vue';
+import type { Column, Paginated, Role, UserWithRoles } from '@/types';
+
+const props = defineProps<{
+    users: Paginated<UserWithRoles>;
+    roles: Role[];
+    filters: { search: string; role: number; status: string; trashed: boolean };
+}>();
+
+const can = useCan();
+const { push } = useToasts();
+
+const filters = reactive({
+    search: props.filters.search,
+    role: props.filters.role || '',
+    status: props.filters.status,
+});
+
+watch(filters, () => {
+    router.get(
+        '/users',
+        { ...filters, trashed: props.filters.trashed || undefined },
+        { preserveState: true, preserveScroll: true, replace: true },
+    );
+});
+
+const columns: Column[] = [
+    { key: 'name', label: 'User' },
+    { key: 'roles', label: 'Roles' },
+    { key: 'status', label: 'Status' },
+    { key: 'actions', label: '', class: 'text-right' },
+];
+
+type Pending = { user: UserWithRoles; action: 'trash' | 'restore' | 'delete' };
+const pending = ref<Pending | null>(null);
+const processing = ref(false);
+
+const confirmText = {
+    trash: {
+        title: 'Move user to trash?',
+        confirm: 'Move to trash',
+        description: 'They will no longer be able to log in. You can restore them later.',
+    },
+    restore: {
+        title: 'Restore user?',
+        confirm: 'Restore',
+        description: 'They will be able to log in again if their account is active.',
+    },
+    delete: { title: 'Delete user permanently?', confirm: 'Delete permanently', description: 'This cannot be undone.' },
+};
+
+function confirm() {
+    if (!pending.value) return;
+    const { user, action } = pending.value;
+    const options = {
+        preserveScroll: true,
+        onStart: () => (processing.value = true),
+        onFinish: () => {
+            processing.value = false;
+            pending.value = null;
+        },
+        onError: (errors: Record<string, string>) => push(Object.values(errors)[0] ?? 'Something went wrong.', 'error'),
+    };
+
+    if (action === 'trash') router.delete(`/users/${user.id}`, options);
+    if (action === 'restore') router.put(`/trashed-users/${user.id}`, {}, options);
+    if (action === 'delete') router.delete(`/trashed-users/${user.id}`, options);
+}
+
+function tabClass(active: boolean): string {
+    return active
+        ? 'border-zinc-900 text-zinc-900 dark:border-white dark:text-white'
+        : 'border-transparent text-zinc-500 hover:text-zinc-900 dark:hover:text-white';
+}
+</script>
+
+<template>
+    <AppLayout title="Users">
+        <template #actions>
+            <Button v-if="can('users.create')" href="/users/create">
+                <Plus class="size-4" aria-hidden="true" />
+                New user
+            </Button>
+        </template>
+
+        <div class="mb-4 flex gap-6 border-b border-zinc-200 text-sm font-medium dark:border-zinc-800">
+            <Link
+                href="/users"
+                class="-mb-px border-b-2 pb-2"
+                :class="tabClass(!props.filters.trashed)"
+            >
+                Users
+            </Link>
+            <Link
+                v-if="can('users.restore') || can('users.delete')"
+                href="/users?trashed=1"
+                class="-mb-px border-b-2 pb-2"
+                :class="tabClass(props.filters.trashed)"
+            >
+                Trash
+            </Link>
+        </div>
+
+        <div class="mb-4 flex flex-wrap items-center gap-3">
+            <SearchInput v-model="filters.search" placeholder="Search name or email" />
+            <div class="w-40">
+                <Select v-model="filters.role" aria-label="Filter by role">
+                    <option value="">All roles</option>
+                    <option v-for="role in roles" :key="role.id" :value="role.id">{{ role.label }}</option>
+                </Select>
+            </div>
+            <div class="w-36">
+                <Select v-model="filters.status" aria-label="Filter by status">
+                    <option value="">Any status</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </Select>
+            </div>
+        </div>
+
+        <DataTable :columns="columns" :rows="users.data" empty="No users match these filters.">
+            <template #name="{ row }">
+                <p class="font-medium">{{ row.name }}</p>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ row.email }}</p>
+            </template>
+            <template #roles="{ row }">
+                <div class="flex flex-wrap gap-1">
+                    <Badge v-for="role in row.roles" :key="role.id">{{ role.label }}</Badge>
+                    <span v-if="!row.roles?.length" class="text-zinc-400">—</span>
+                </div>
+            </template>
+            <template #status="{ row }">
+                <Badge v-if="row.deleted_at" tone="danger">Trashed</Badge>
+                <Badge v-else-if="row.is_active" tone="success">Active</Badge>
+                <Badge v-else tone="warning">Inactive</Badge>
+            </template>
+            <template #actions="{ row }">
+                <div class="flex justify-end gap-1">
+                    <template v-if="row.deleted_at">
+                        <Button
+                            v-if="can('users.restore')"
+                            variant="ghost"
+                            size="sm"
+                            @click="pending = { user: row, action: 'restore' }"
+                        >
+                            <ArchiveRestore class="size-4" aria-hidden="true" />
+                            Restore
+                        </Button>
+                        <Button
+                            v-if="can('users.delete')"
+                            variant="ghost"
+                            size="sm"
+                            class="text-red-600"
+                            @click="pending = { user: row, action: 'delete' }"
+                        >
+                            <Trash2 class="size-4" aria-hidden="true" />
+                            Delete
+                        </Button>
+                    </template>
+                    <template v-else>
+                        <Button v-if="can('users.update')" variant="ghost" size="sm" :href="`/users/${row.id}/edit`">
+                            <Pencil class="size-4" aria-hidden="true" />
+                            Edit
+                        </Button>
+                        <Button
+                            v-if="can('users.soft-delete')"
+                            variant="ghost"
+                            size="sm"
+                            class="text-red-600"
+                            @click="pending = { user: row, action: 'trash' }"
+                        >
+                            <Trash2 class="size-4" aria-hidden="true" />
+                            Trash
+                        </Button>
+                    </template>
+                </div>
+            </template>
+        </DataTable>
+
+        <Pagination class="mt-4" :links="users.links" :from="users.from" :to="users.to" :total="users.total" />
+
+        <ConfirmDialog
+            :open="pending !== null"
+            :title="pending ? confirmText[pending.action].title : ''"
+            :description="pending ? confirmText[pending.action].description : ''"
+            :confirm-label="pending ? confirmText[pending.action].confirm : ''"
+            :tone="pending?.action === 'restore' ? 'primary' : 'danger'"
+            :processing="processing"
+            @confirm="confirm"
+            @cancel="pending = null"
+        />
+    </AppLayout>
+</template>

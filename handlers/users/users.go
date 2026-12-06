@@ -1,0 +1,287 @@
+package users
+
+import (
+	"slices"
+
+	"go.laravel.com/auth"
+	"go.laravel.com/db"
+	"go.laravel.com/hash"
+	"go.laravel.com/head"
+	"go.laravel.com/inertia"
+	"go.laravel.com/model"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+
+	"app/actions"
+	"app/models"
+)
+
+type Filters struct {
+	Search  string `json:"search"`
+	Role    int64  `json:"role"`
+	Status  string `json:"status"`
+	Trashed bool   `json:"trashed"`
+}
+
+func (f *Filters) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Search, rule.Max(100)),
+		rule.Field(&f.Status, rule.When(f.Status != "", rule.In("active", "inactive"))),
+	)
+}
+
+type UserForm struct {
+	Name                 string  `json:"name"`
+	Email                string  `json:"email" transform:"lowercase"`
+	Password             *string `json:"password"`
+	IsActive             bool    `json:"is_active"`
+	RoleIDs              []int64 `json:"role_ids"`
+	PasswordConfirmation *string `json:"password_confirmation"`
+
+	user *models.User
+}
+
+func (f *UserForm) Rules() validation.Rules {
+	unique := model.Unique[models.User]()
+	password := []validation.Rule{rule.Min(8), hash.Password, rule.Confirmed}
+	if f.user == nil {
+		password = append([]validation.Rule{rule.Required}, password...)
+	} else {
+		unique = unique.Ignore(f.user)
+	}
+
+	return validation.For(f,
+		rule.Field(&f.Name, rule.Required, rule.Max(255)),
+		rule.Field(&f.Email, rule.Required, rule.Email, rule.Max(255), unique),
+		rule.Field(&f.Password, password...),
+		rule.Field(&f.RoleIDs, rule.Max(20), rule.Each(rule.Distinct, model.Exists[models.Role]())),
+	)
+}
+
+func Index(r *web.Request) *web.Response {
+	filters, err := r.Query[Filters]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	query := model.Query[models.User]().With("roles").Scope(models.WithoutTrashed)
+	if filters.Trashed {
+		query = model.Query[models.User]().With("roles").Scope(models.OnlyTrashed)
+	}
+
+	users, err := query.
+		When(filters.Search != "", func(q *model.Builder[models.User]) *model.Builder[models.User] {
+			return q.WhereGroup(func(q *model.Builder[models.User]) *model.Builder[models.User] {
+				return q.WhereLike("name", "%"+filters.Search+"%", false).
+					OrWhereLike("email", "%"+filters.Search+"%", false)
+			})
+		}).
+		When(filters.Role != 0, func(q *model.Builder[models.User]) *model.Builder[models.User] {
+			return q.WhereRelationEq("roles", "id", filters.Role)
+		}).
+		When(filters.Status != "", func(q *model.Builder[models.User]) *model.Builder[models.User] {
+			return q.WhereEq("is_active", filters.Status == "active")
+		}).
+		OrderBy("name").
+		OrderBy("id").
+		Paginate(r, r.Page(15))
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	roles, err := model.Query[models.Role]().OrderBy("label").Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	head.Merge(r, head.Head{Title: "Users"})
+
+	return inertia.Render("users/Index", inertia.Props{
+		"users":   users.WithQueryString().OnEachSide(1),
+		"roles":   roles,
+		"filters": filters,
+	})
+}
+
+func Create(r *web.Request) *web.Response {
+	roles, err := assignableRoles(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	head.Merge(r, head.Head{Title: "New user"})
+
+	return inertia.Render("users/Create", inertia.Props{"roles": roles})
+}
+
+func Store(r *web.Request) *web.Response {
+	var form UserForm
+	if err := r.ValidateInto(&form); err != nil {
+		return web.Fail(err)
+	}
+	if res := guardRoles(r, form.RoleIDs, nil); res != nil {
+		return res
+	}
+
+	hashed, err := hash.Make(r, *form.Password)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	user := models.User{Name: form.Name, Email: form.Email, Password: hashed, IsActive: &form.IsActive}
+	if err := actions.CreateUser(r, &user, form.RoleIDs); err != nil {
+		return web.Fail(err)
+	}
+
+	inertia.Flash(r, "toast", "User created.")
+
+	return web.RedirectRoute("users.index")
+}
+
+func Edit(r *web.Request) *web.Response {
+	user, err := find(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := model.Load(r, &user, "roles"); err != nil {
+		return web.Fail(err)
+	}
+	roles, err := assignableRoles(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	head.Merge(r, head.Head{Title: "Edit " + user.Name})
+
+	return inertia.Render("users/Edit", inertia.Props{"user": user, "roles": roles})
+}
+
+func Update(r *web.Request) *web.Response {
+	user, err := find(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	form := UserForm{user: &user}
+	if err := r.ValidateInto(&form); err != nil {
+		return web.Fail(err)
+	}
+	if res := guardRoles(r, form.RoleIDs, &user); res != nil {
+		return res
+	}
+	if res := guardSelf(r, &user, !form.IsActive, "is_active", "deactivate"); res != nil {
+		return res
+	}
+
+	values := db.Values{"name": form.Name, "email": form.Email, "is_active": form.IsActive}
+	if form.Password != nil && *form.Password != "" {
+		hashed, err := hash.Make(r, *form.Password)
+		if err != nil {
+			return web.Fail(err)
+		}
+		values["password"] = hashed
+	}
+
+	if err := actions.UpdateUser(r, &user, values, form.RoleIDs); err != nil {
+		return web.Fail(err)
+	}
+
+	inertia.Flash(r, "toast", "User updated.")
+
+	return web.RedirectRoute("users.index")
+}
+
+func Destroy(r *web.Request) *web.Response {
+	user, err := find(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if res := guardSelf(r, &user, true, "user", "delete"); res != nil {
+		return res
+	}
+
+	if err := actions.SoftDelete(r, &user); err != nil {
+		return web.Fail(err)
+	}
+
+	inertia.Flash(r, "toast", "User moved to trash.")
+
+	return web.Back()
+}
+
+func find(r *web.Request) (models.User, error) {
+	user, err := model.Query[models.User]().Scope(models.WithoutTrashed).FromRoute(r, "user")
+	if err != nil {
+		return user, err
+	}
+
+	return user, auth.Authorize(r, models.ManageUser(&user))
+}
+
+// assignableRoles hides the super-admin role from admins who aren't super
+// admins themselves, since they may not grant it...
+func assignableRoles(r *web.Request) ([]models.Role, error) {
+	access, err := models.CurrentAccess(r)
+	if err != nil {
+		return nil, err
+	}
+
+	query := model.Query[models.Role]().OrderBy("label")
+	if !access.IsSuperAdmin() {
+		query = query.WhereNe("name", models.SuperAdminRole)
+	}
+
+	return query.Get(r)
+}
+
+func guardRoles(r *web.Request, roleIDs []int64, user *models.User) *web.Response {
+	superAdmin, err := model.Query[models.Role]().WhereEq("name", models.SuperAdminRole).First(r)
+	if db.IsNotFound(err) {
+		return nil
+	}
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	granting := slices.Contains(roleIDs, superAdmin.ID)
+	access, err := models.CurrentAccess(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if granting && !access.IsSuperAdmin() {
+		return web.Invalid("role_ids", "Only super admins can grant the super admin role.")
+	}
+
+	if user == nil || granting {
+		return nil
+	}
+	last, err := actions.IsLastSuperAdmin(r, user)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if last {
+		return web.Invalid("role_ids", "The last super admin must keep the super admin role.")
+	}
+
+	return nil
+}
+
+func guardSelf(r *web.Request, user *models.User, removing bool, field, verb string) *web.Response {
+	if !removing {
+		return nil
+	}
+	if user.ID == models.CurrentUser(r).ID {
+		return web.Invalid(field, "You cannot "+verb+" your own account.")
+	}
+
+	last, err := actions.IsLastSuperAdmin(r, user)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if last {
+		return web.Invalid(field, "You cannot "+verb+" the last super admin.")
+	}
+
+	return nil
+}

@@ -14,7 +14,10 @@ import (
 	"app/handlers/passwordresets"
 	"app/handlers/registrations"
 	"app/handlers/sessions"
+	"app/handlers/trashedusers"
+	"app/handlers/users"
 	"app/handlers/welcome"
+	appmiddleware "app/middleware"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
@@ -39,6 +42,15 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Get("/dashboard", dashboard.Show).Name("dashboard")
 		route.Delete("/logout", sessions.Destroy).Name("logout")
+
+		route.Get("/users", users.Index).Name("users.index").Middleware(appmiddleware.Can("users.view"))
+		route.Get("/users/create", users.Create).Name("users.create").Middleware(appmiddleware.Can("users.create"))
+		route.Post("/users", users.Store).Name("users.store").Middleware(appmiddleware.Can("users.create"))
+		route.Get("/users/{user}/edit", users.Edit).Name("users.edit").Middleware(appmiddleware.Can("users.update"))
+		route.Put("/users/{user}", users.Update).Name("users.update").Middleware(appmiddleware.Can("users.update"))
+		route.Delete("/users/{user}", users.Destroy).Name("users.destroy").Middleware(appmiddleware.Can("users.soft-delete"))
+		route.Put("/trashed-users/{user}", trashedusers.Update).Name("trashed-users.update").Middleware(appmiddleware.Can("users.restore"))
+		route.Delete("/trashed-users/{user}", trashedusers.Destroy).Name("trashed-users.destroy").Middleware(appmiddleware.Can("users.delete"))
 	})
 
 	route.Fallback(func(*web.Request) *web.Response {
