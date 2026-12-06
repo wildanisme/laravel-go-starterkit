@@ -1,0 +1,66 @@
+<script lang="ts">
+import {
+    BarChart3,
+    Bell,
+    Box,
+    Calendar,
+    Circle,
+    CreditCard,
+    Database,
+    FileText,
+    Folder,
+    Globe,
+    History,
+    House,
+    KeyRound,
+    LayoutDashboard,
+    ListTree,
+    Mail,
+    Package,
+    Settings,
+    ShieldCheck,
+    ShoppingCart,
+    Tag,
+    Users,
+    Wrench,
+} from 'lucide-vue-next';
+
+export const navIcons = {
+    LayoutDashboard,
+    ShieldCheck,
+    Users,
+    KeyRound,
+    ListTree,
+    History,
+    Settings,
+    FileText,
+    Folder,
+    BarChart3,
+    Bell,
+    Box,
+    Calendar,
+    CreditCard,
+    Database,
+    Globe,
+    House,
+    Mail,
+    Package,
+    ShoppingCart,
+    Tag,
+    Wrench,
+};
+
+export type NavIconName = keyof typeof navIcons;
+</script>
+
+<script setup lang="ts">
+import { computed } from 'vue';
+
+const props = defineProps<{ name: string | null }>();
+
+const icon = computed(() => (props.name && props.name in navIcons ? navIcons[props.name as NavIconName] : Circle));
+</script>
+
+<template>
+    <component :is="icon" class="size-4 shrink-0" aria-hidden="true" />
+</template>

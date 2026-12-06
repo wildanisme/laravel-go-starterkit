@@ -1,38 +1,71 @@
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3';
-import { LogOut } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { Link, router } from '@inertiajs/vue3';
+import { Menu, X } from 'lucide-vue-next';
+import { onBeforeUnmount, ref } from 'vue';
 
 import AppLogo from '@/components/AppLogo.vue';
-import type { SharedProps } from '@/types';
+import SidebarNav from '@/components/SidebarNav.vue';
+import UserMenu from '@/components/UserMenu.vue';
 
 defineProps<{ title: string }>();
 
-const user = computed(() => usePage<SharedProps>().props.auth.user);
+const drawerOpen = ref(false);
+const stopListening = router.on('navigate', () => (drawerOpen.value = false));
+
+onBeforeUnmount(stopListening);
 </script>
 
 <template>
-    <div class="min-h-screen">
-        <header class="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-            <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+    <div class="min-h-screen lg:pl-64">
+        <aside
+            class="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-zinc-200 bg-white lg:flex dark:border-zinc-800 dark:bg-zinc-900"
+        >
+            <div class="flex h-16 items-center px-6">
                 <Link href="/dashboard"><AppLogo /></Link>
-                <div v-if="user" class="flex items-center gap-3 text-sm text-zinc-600 dark:text-zinc-400">
-                    <span>{{ user.name }}</span>
-                    <Link
-                        href="/logout"
-                        method="delete"
-                        as="button"
-                        class="inline-flex items-center gap-1 hover:text-zinc-900 dark:hover:text-zinc-100"
+            </div>
+            <div class="flex-1 overflow-y-auto px-3 py-4"><SidebarNav /></div>
+        </aside>
+
+        <div v-if="drawerOpen" class="fixed inset-0 z-40 lg:hidden">
+            <div class="absolute inset-0 bg-zinc-900/50" @click="drawerOpen = false" />
+            <aside class="relative flex h-full w-72 max-w-[85vw] flex-col bg-white dark:bg-zinc-900">
+                <div class="flex h-16 items-center justify-between px-4">
+                    <AppLogo />
+                    <button
+                        type="button"
+                        class="rounded-md p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                        aria-label="Close menu"
+                        @click="drawerOpen = false"
                     >
-                        <LogOut class="size-4" aria-hidden="true" />
-                        Log out
-                    </Link>
+                        <X class="size-5" aria-hidden="true" />
+                    </button>
                 </div>
+                <div class="flex-1 overflow-y-auto px-3 py-4"><SidebarNav /></div>
+            </aside>
+        </div>
+
+        <header
+            class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-zinc-200 bg-white/90 px-4 backdrop-blur sm:px-6 dark:border-zinc-800 dark:bg-zinc-900/90"
+        >
+            <button
+                type="button"
+                class="rounded-md p-2 hover:bg-zinc-100 lg:hidden dark:hover:bg-zinc-800"
+                aria-label="Open menu"
+                @click="drawerOpen = true"
+            >
+                <Menu class="size-5" aria-hidden="true" />
+            </button>
+            <h1 class="truncate text-base font-semibold">{{ title }}</h1>
+            <div class="ml-auto flex items-center gap-2">
+                <slot name="toolbar" />
+                <UserMenu />
             </div>
         </header>
 
-        <main class="mx-auto max-w-6xl px-4 py-8">
-            <h1 class="mb-6 text-2xl font-semibold tracking-tight">{{ title }}</h1>
+        <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+            <div v-if="$slots.actions" class="mb-6 flex flex-wrap items-center justify-end gap-2">
+                <slot name="actions" />
+            </div>
             <slot />
         </main>
     </div>
