@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { InertiaForm } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, type Directive } from 'vue';
 
 import NavIcon from '@/components/NavIcon.vue';
 import Field from '@/components/ui/Field.vue';
@@ -15,6 +15,11 @@ export interface RoleFormData {
 }
 
 const props = defineProps<{ form: InertiaForm<RoleFormData>; menus: Menu[]; nameLocked?: boolean }>();
+
+const vIndeterminate: Directive<HTMLInputElement, boolean> = {
+    mounted: (el, binding) => (el.indeterminate = binding.value),
+    updated: (el, binding) => (el.indeterminate = binding.value),
+};
 
 interface Section {
     group: Menu | null;
@@ -124,9 +129,9 @@ function inactive(menu: Menu | null): boolean {
                                 <input
                                     type="checkbox"
                                     :checked="state(idsOf(section.pages)) === 'all'"
-                                    :indeterminate="state(idsOf(section.pages)) === 'some'"
+                                    v-indeterminate="state(idsOf(section.pages)) === 'some'"
                                     :aria-label="`All ${section.group.title} permissions`"
-                                    class="size-4 accent-zinc-900 dark:accent-white"
+                                    class="size-4 accent-zinc-900 dark:accent-zinc-400"
                                     @change="toggle(idsOf(section.pages))"
                                 />
                             </td>
@@ -154,9 +159,9 @@ function inactive(menu: Menu | null): boolean {
                                 <input
                                     type="checkbox"
                                     :checked="state(idsOf([menu])) === 'all'"
-                                    :indeterminate="state(idsOf([menu])) === 'some'"
+                                    v-indeterminate="state(idsOf([menu])) === 'some'"
                                     :aria-label="`All ${menu.title} permissions`"
-                                    class="size-4 accent-zinc-900 dark:accent-white"
+                                    class="size-4 accent-zinc-900 dark:accent-zinc-400"
                                     @change="toggle(idsOf([menu]))"
                                 />
                             </td>
@@ -181,7 +186,7 @@ function inactive(menu: Menu | null): boolean {
                                     :value="permissionFor(menu, action)!.id"
                                     :aria-label="permissionFor(menu, action)!.name"
                                     :title="permissionFor(menu, action)!.label"
-                                    class="size-4 accent-zinc-900 dark:accent-white"
+                                    class="size-4 accent-zinc-900 dark:accent-zinc-400"
                                 />
                             </td>
                         </tr>
