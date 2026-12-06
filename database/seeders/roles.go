@@ -19,7 +19,7 @@ type roleSeed struct {
 var defaultRoles = []roleSeed{
 	{name: models.SuperAdminRole, label: "Super Admin"},
 	{name: "admin", label: "Administrator", permissions: func(q *model.Builder[models.Permission]) *model.Builder[models.Permission] {
-		return q.WhereNotLike("name", "menus.%", false)
+		return q.WhereNotLike("name", "menus.%", false).WhereNotLike("name", "permissions.%", false)
 	}},
 	{name: models.DefaultRole, label: "User", permissions: func(q *model.Builder[models.Permission]) *model.Builder[models.Permission] {
 		return q.WhereEq("name", "dashboard.view")

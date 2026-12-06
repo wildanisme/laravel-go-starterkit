@@ -15,7 +15,8 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 4 | Dynamic menu | 6 | 6 |
 | 5 | CRUD admin | 20 | 20 |
 | 6 | Profil & polish | 10 | 10 |
-| **Total** | | **79** | **79 (100%)** |
+| 7 | Menu & Permission terpisah | 6 | 1 |
+| **Total** | | **85** | **80 (94%)** |
 
 ---
 
@@ -136,3 +137,14 @@ Audit Logs
 - [x] 6.8 Test profil
 - [x] 6.9 README: instalasi, `.env` Postgres, migrate, seed, akun default, cara menambah menu dan permission baru
 - [x] 6.10 Review akhir: `go vet`, semua test, typecheck, lint, build, uji manual di browser
+
+## Fase 7 — Menu & Permission sebagai fitur terpisah
+
+Permission tetap wajib terikat ke menu halaman (yang punya path); grup tidak punya permission dan tampil otomatis jika ada anak yang tampil.
+
+- [x] 7.1 Seeder: menu `permissions` di bawah Access Control + permission `permissions.view/create/update/delete`; role `admin` tidak mendapat `menus.*` dan `permissions.*`
+- [ ] 7.2 CRUD Menu tanpa daftar aksi: opsi "buat permission view" saat membuat menu halaman; tolak menjadikan menu ber-permission sebagai grup
+- [ ] 7.3 CRUD Permission: wajib pilih menu halaman, nama otomatis `<key>.<aksi>`, edit hanya label, hapus permanen dengan jumlah role terdampak, filter per menu + pencarian
+- [ ] 7.4 Form Role: matriks dikelompokkan per grup; checkbox grup otomatis tercentang/setengah dari anaknya dan mencentang semua anak saat diklik
+- [ ] 7.5 Test Menus & Permissions diperbarui
+- [ ] 7.6 README: alur baru menambah menu dan permission

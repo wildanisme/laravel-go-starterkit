@@ -37,7 +37,7 @@ func TestTheRolesSeederGrantsDefaultPermissions(t *testing.T) {
 	}
 
 	admin := rolePermissions(t, client, "admin")
-	if !slices.Contains(admin, "users.create") || slices.Contains(admin, "menus.view") {
+	if !slices.Contains(admin, "users.create") || slices.Contains(admin, "menus.view") || slices.Contains(admin, "permissions.view") {
 		t.Errorf("expected admin to manage users but not menus, got %v", admin)
 	}
 

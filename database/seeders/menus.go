@@ -30,6 +30,7 @@ var defaultMenus = []menuSeed{
 		{key: "users", title: "Users", icon: "Users", path: "/users", actions: trashable},
 		{key: "roles", title: "Roles", icon: "KeyRound", path: "/roles", actions: crud},
 		{key: "menus", title: "Menus", icon: "ListTree", path: "/menus", actions: trashable},
+		{key: "permissions", title: "Permissions", icon: "Lock", path: "/permissions", actions: crud},
 	}},
 	{key: "audit-logs", title: "Audit Logs", icon: "History", path: "/audit-logs", actions: []string{"view"}},
 }
