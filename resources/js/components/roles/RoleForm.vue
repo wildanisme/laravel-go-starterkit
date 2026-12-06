@@ -79,9 +79,7 @@ function inactive(menu: Menu | null): boolean {
 
 <template>
     <div class="grid gap-6">
-        <div
-            class="grid gap-4 rounded-xl border border-zinc-200 bg-white p-6 sm:grid-cols-2 dark:border-zinc-800 dark:bg-zinc-900"
-        >
+        <div class="grid gap-4 rounded-card border border-rule bg-paper-2 p-6 sm:grid-cols-2">
             <Field label="Label" for="label" :error="form.errors.label">
                 <Input id="label" v-model="form.label" required :invalid="!!form.errors.label" />
             </Field>
@@ -94,17 +92,15 @@ function inactive(menu: Menu | null): boolean {
                     placeholder="e.g. editor"
                     :invalid="!!form.errors.name"
                 />
-                <template #hint><span class="text-xs text-zinc-500">Lowercase, numbers, dashes</span></template>
+                <template #hint><span class="text-xs text-muted">Lowercase, numbers, dashes</span></template>
             </Field>
         </div>
 
-        <div class="overflow-x-auto rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+        <div class="overflow-x-auto">
             <table class="w-full text-sm">
-                <thead
-                    class="border-b border-zinc-200 text-xs text-zinc-500 uppercase dark:border-zinc-800 dark:text-zinc-400"
-                >
+                <thead class="border-b border-rule-2 text-sm text-muted">
                     <tr>
-                        <th scope="col" class="w-10 px-4 py-3"><span class="sr-only">All</span></th>
+                        <th scope="col" class="w-10 px-3 py-3"><span class="sr-only">All</span></th>
                         <th scope="col" class="px-2 py-3 text-left font-medium">Menu</th>
                         <th
                             v-for="action in actions"
@@ -121,47 +117,42 @@ function inactive(menu: Menu | null): boolean {
                         v-for="section in sections"
                         :key="section.group ? `g${section.group.id}` : `p${section.pages[0].id}`"
                     >
-                        <tr
-                            v-if="section.group"
-                            class="border-t border-zinc-200 bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-800/40"
-                        >
+                        <tr v-if="section.group" class="border-t border-rule bg-paper-3">
                             <td class="px-4 py-2.5">
                                 <input
                                     type="checkbox"
                                     :checked="state(idsOf(section.pages)) === 'all'"
                                     v-indeterminate="state(idsOf(section.pages)) === 'some'"
                                     :aria-label="`All ${section.group.title} permissions`"
-                                    class="size-4 accent-zinc-900 dark:accent-zinc-400"
+                                    class="size-4 accent-accent"
                                     @change="toggle(idsOf(section.pages))"
                                 />
                             </td>
                             <th
                                 scope="rowgroup"
                                 :colspan="actions.length + 1"
-                                class="px-2 py-2.5 text-left font-semibold"
+                                class="px-2 py-2.5 text-left font-medium"
                             >
                                 <span class="inline-flex items-center gap-2">
-                                    <NavIcon :name="section.group.icon" class="size-4 text-zinc-500" />
+                                    <NavIcon :name="section.group.icon" class="size-4 text-muted" />
                                     {{ section.group.title }}
-                                    <span class="text-xs font-normal text-zinc-400">group</span>
-                                    <span v-if="inactive(section.group)" class="text-xs font-normal text-amber-600"
+                                    <span class="text-xs font-normal text-muted">group</span>
+                                    <span
+                                        v-if="inactive(section.group)"
+                                        class="rounded-chip border border-rule px-1.5 text-xs font-normal text-muted"
                                         >inactive</span
                                     >
                                 </span>
                             </th>
                         </tr>
-                        <tr
-                            v-for="menu in section.pages"
-                            :key="menu.id"
-                            class="border-t border-zinc-100 dark:border-zinc-800"
-                        >
+                        <tr v-for="menu in section.pages" :key="menu.id" class="border-t border-rule">
                             <td class="px-4 py-2.5" :class="section.group ? 'pl-8' : ''">
                                 <input
                                     type="checkbox"
                                     :checked="state(idsOf([menu])) === 'all'"
                                     v-indeterminate="state(idsOf([menu])) === 'some'"
                                     :aria-label="`All ${menu.title} permissions`"
-                                    class="size-4 accent-zinc-900 dark:accent-zinc-400"
+                                    class="size-4 accent-accent"
                                     @change="toggle(idsOf([menu]))"
                                 />
                             </td>
@@ -171,9 +162,11 @@ function inactive(menu: Menu | null): boolean {
                                 :class="section.group ? 'pl-6' : ''"
                             >
                                 <span class="inline-flex items-center gap-2">
-                                    <NavIcon :name="menu.icon" class="size-4 text-zinc-500" />
+                                    <NavIcon :name="menu.icon" class="size-4 text-muted" />
                                     {{ menu.title }}
-                                    <span v-if="inactive(menu)" class="text-xs font-normal text-amber-600"
+                                    <span
+                                        v-if="inactive(menu)"
+                                        class="rounded-chip border border-rule px-1.5 text-xs font-normal text-muted"
                                         >inactive</span
                                     >
                                 </span>
@@ -186,13 +179,13 @@ function inactive(menu: Menu | null): boolean {
                                     :value="permissionFor(menu, action)!.id"
                                     :aria-label="permissionFor(menu, action)!.name"
                                     :title="permissionFor(menu, action)!.label"
-                                    class="size-4 accent-zinc-900 dark:accent-zinc-400"
+                                    class="size-4 accent-accent"
                                 />
                             </td>
                         </tr>
                     </template>
                     <tr v-if="sections.length === 0">
-                        <td :colspan="actions.length + 2" class="px-4 py-10 text-center text-zinc-500">
+                        <td :colspan="actions.length + 2" class="px-4 py-10 text-center text-muted">
                             No permissions yet. Create them from the Permissions page.
                         </td>
                     </tr>

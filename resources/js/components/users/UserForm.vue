@@ -20,7 +20,7 @@ defineProps<{ form: InertiaForm<UserFormData>; roles: Role[]; editing?: boolean 
 </script>
 
 <template>
-    <div class="grid gap-6 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+    <div class="grid gap-6 rounded-card border border-rule bg-paper-2 p-6">
         <div class="grid gap-4 sm:grid-cols-2">
             <Field label="Name" for="name" :error="form.errors.name">
                 <Input id="name" v-model="form.name" autocomplete="off" required :invalid="!!form.errors.name" />
@@ -63,14 +63,9 @@ defineProps<{ form: InertiaForm<UserFormData>; roles: Role[]; editing?: boolean 
                 <label
                     v-for="role in roles"
                     :key="role.id"
-                    class="flex items-center gap-2 rounded-md border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-800"
+                    class="flex items-center gap-2 flex h-10 cursor-pointer items-center gap-2 rounded-pill border border-rule px-3 text-sm transition-colors duration-(--dur-micro) hover:border-rule-2 has-checked:border-accent/60 has-checked:bg-accent-soft/50"
                 >
-                    <input
-                        v-model="form.role_ids"
-                        type="checkbox"
-                        :value="role.id"
-                        class="size-4 accent-zinc-900 dark:accent-white"
-                    />
+                    <input v-model="form.role_ids" type="checkbox" :value="role.id" class="size-4 accent-accent" />
                     {{ role.label }}
                 </label>
             </div>
@@ -80,7 +75,7 @@ defineProps<{ form: InertiaForm<UserFormData>; roles: Role[]; editing?: boolean 
         <div class="grid gap-1">
             <label class="flex items-center gap-2 text-sm">
                 <Checkbox v-model="form.is_active" />
-                Active — inactive users cannot log in
+                Active (inactive users can’t log in)
             </label>
             <InputError :message="form.errors.is_active" />
         </div>

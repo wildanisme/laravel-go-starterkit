@@ -83,9 +83,7 @@ function confirm() {
 }
 
 function tabClass(active: boolean): string {
-    return active
-        ? 'border-zinc-900 text-zinc-900 dark:border-white dark:text-white'
-        : 'border-transparent text-zinc-500 hover:text-zinc-900 dark:hover:text-white';
+    return active ? 'border-accent font-medium text-ink' : 'border-transparent text-muted hover:text-ink';
 }
 </script>
 
@@ -98,14 +96,18 @@ function tabClass(active: boolean): string {
             </Button>
         </template>
 
-        <div class="mb-4 flex gap-6 border-b border-zinc-200 text-sm font-medium dark:border-zinc-800">
-            <Link :href="admin('/users')" class="-mb-px border-b-2 pb-2" :class="tabClass(!props.filters.trashed)">
+        <div class="mb-6 flex gap-6 border-b border-rule text-sm">
+            <Link
+                :href="admin('/users')"
+                class="-mb-px rounded-t-chip border-b-2 pb-2.5 transition-colors duration-(--dur-micro) focus-visible:outline-2 focus-visible:outline-focus"
+                :class="tabClass(!props.filters.trashed)"
+            >
                 Users
             </Link>
             <Link
                 v-if="can('users.restore') || can('users.delete')"
                 :href="admin('/users?trashed=1')"
-                class="-mb-px border-b-2 pb-2"
+                class="-mb-px rounded-t-chip border-b-2 pb-2.5 transition-colors duration-(--dur-micro) focus-visible:outline-2 focus-visible:outline-focus"
                 :class="tabClass(props.filters.trashed)"
             >
                 Trash
@@ -132,18 +134,18 @@ function tabClass(active: boolean): string {
         <DataTable :columns="columns" :rows="users.data" empty="No users match these filters.">
             <template #name="{ row }">
                 <p class="font-medium">{{ row.name }}</p>
-                <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ row.email }}</p>
+                <p class="text-xs text-muted">{{ row.email }}</p>
             </template>
             <template #roles="{ row }">
                 <div class="flex flex-wrap gap-1">
                     <Badge v-for="role in row.roles" :key="role.id">{{ role.label }}</Badge>
-                    <span v-if="!row.roles?.length" class="text-zinc-400">—</span>
+                    <span v-if="!row.roles?.length" class="text-muted">None</span>
                 </div>
             </template>
             <template #status="{ row }">
                 <Badge v-if="row.deleted_at" tone="danger">Trashed</Badge>
                 <Badge v-else-if="row.is_active" tone="success">Active</Badge>
-                <Badge v-else tone="warning">Inactive</Badge>
+                <Badge v-else>Inactive</Badge>
             </template>
             <template #actions="{ row }">
                 <div class="flex justify-end gap-1">
@@ -161,7 +163,7 @@ function tabClass(active: boolean): string {
                             v-if="can('users.delete')"
                             variant="ghost"
                             size="sm"
-                            class="text-red-600"
+                            class="text-bad"
                             @click="pending = { user: row, action: 'delete' }"
                         >
                             <Trash2 class="size-4" aria-hidden="true" />
@@ -182,7 +184,7 @@ function tabClass(active: boolean): string {
                             v-if="can('users.soft-delete')"
                             variant="ghost"
                             size="sm"
-                            class="text-red-600"
+                            class="text-bad"
                             @click="pending = { user: row, action: 'trash' }"
                         >
                             <Trash2 class="size-4" aria-hidden="true" />

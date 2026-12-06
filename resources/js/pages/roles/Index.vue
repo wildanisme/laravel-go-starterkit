@@ -69,7 +69,7 @@ function destroy() {
         <DataTable :columns="columns" :rows="roles.data" empty="No roles found.">
             <template #label="{ row }">
                 <p class="font-medium">{{ row.label }}</p>
-                <p class="font-mono text-xs text-zinc-500 dark:text-zinc-400">{{ row.name }}</p>
+                <p class="measured text-xs text-muted">{{ row.name }}</p>
             </template>
             <template #permissions_count="{ row }">
                 <Badge v-if="row.name === 'super-admin'" tone="success">All</Badge>
@@ -79,7 +79,7 @@ function destroy() {
                 <div class="flex justify-end gap-1">
                     <span
                         v-if="row.name === 'super-admin'"
-                        class="inline-flex items-center gap-1 px-2 text-xs text-zinc-500"
+                        class="inline-flex items-center gap-1 px-2 text-xs text-muted"
                         title="The super admin role always has every permission."
                     >
                         <Lock class="size-3.5" aria-hidden="true" />
@@ -99,7 +99,7 @@ function destroy() {
                             v-if="can('roles.delete') && !locked.includes(row.name)"
                             variant="ghost"
                             size="sm"
-                            class="text-red-600"
+                            class="text-bad"
                             @click="deleting = row"
                         >
                             <Trash2 class="size-4" aria-hidden="true" />
