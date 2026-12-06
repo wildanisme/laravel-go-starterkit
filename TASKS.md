@@ -10,12 +10,12 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 |---|---|---|---|
 | 0 | Keputusan desain | 6 | 6 |
 | 1 | Fondasi data, blameable, audit | 14 | 14 |
-| 2 | Autentikasi | 13 | 7 |
+| 2 | Autentikasi | 13 | 8 |
 | 3 | RBAC (permission per menu) | 10 | 0 |
 | 4 | Dynamic menu | 6 | 0 |
 | 5 | CRUD admin | 20 | 0 |
 | 6 | Profil & polish | 10 | 0 |
-| **Total** | | **79** | **27 (34%)** |
+| **Total** | | **79** | **28 (35%)** |
 
 ---
 
@@ -61,7 +61,7 @@ Audit log
 - [x] 2.3 Login (`sessions.Create/Store`), remember me
 - [x] 2.4 Rate limit login: 5x/menit per email+IP, hanya untuk percobaan gagal
 - [x] 2.5 Tolak user yang `is_active = false` atau sudah dihapus
-- [ ] 2.6 Logout (`sessions.Destroy`) + `ClearHistory` + `EncryptHistory`
+- [x] 2.6 Logout (`sessions.Destroy`) + `ClearHistory` + `EncryptHistory`
 - [ ] 2.7 Register (`registrations.Create/Store`) + assign role `user` + rate limit
 - [ ] 2.8 Lupa password (`passwords`): kirim link + rate limit
 - [ ] 2.9 Reset password: form, validasi token, cek link kedaluwarsa

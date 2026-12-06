@@ -23,6 +23,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Get("/dashboard", dashboard.Show).Name("dashboard")
+		route.Delete("/logout", sessions.Destroy).Name("logout")
 	})
 
 	route.Fallback(func(*web.Request) *web.Response {

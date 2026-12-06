@@ -77,3 +77,19 @@ func Store(r *web.Request) *web.Response {
 
 	return auth.RedirectIntendedRoute("dashboard")
 }
+
+func Destroy(r *web.Request) *web.Response {
+	user := models.CurrentUser(r)
+	err := audit.Record(r, audit.Entry{Event: "logout", Type: "users", ID: &user.ID, UserID: &user.ID})
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	if err := auth.Logout(r); err != nil {
+		return web.Fail(err)
+	}
+
+	inertia.ClearHistory(r)
+
+	return web.Redirect("/")
+}
