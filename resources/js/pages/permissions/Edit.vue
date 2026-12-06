@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { admin } from '@/composables/useAdmin';
 import { useForm } from '@inertiajs/vue3';
 
 import Button from '@/components/ui/Button.vue';
@@ -15,7 +16,7 @@ const form = useForm({ label: props.permission.label });
 
 <template>
     <AppLayout :title="`Edit ${permission.name}`">
-        <form class="grid max-w-2xl gap-6" @submit.prevent="form.put(`/permissions/${permission.id}`)">
+        <form class="grid max-w-2xl gap-6" @submit.prevent="form.put(admin(`/permissions/${permission.id}`))">
             <div
                 class="grid gap-4 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900"
             >
@@ -38,7 +39,7 @@ const form = useForm({ label: props.permission.label });
                 </Field>
             </div>
             <div class="flex justify-end gap-2">
-                <Button variant="secondary" href="/permissions">Cancel</Button>
+                <Button variant="secondary" :href="admin('/permissions')">Cancel</Button>
                 <Button type="submit" :disabled="form.processing">Save changes</Button>
             </div>
         </form>

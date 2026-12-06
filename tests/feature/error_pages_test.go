@@ -19,7 +19,7 @@ func TestForbiddenPagesRenderTheErrorPage(t *testing.T) {
 	client := tests.New(t)
 	user := userWithPermissions(t, client, "dashboard.view")
 
-	client.ActingAs(&user).Get("/users").
+	client.ActingAs(&user).Get("/administrator/users").
 		AssertForbidden().
 		AssertInertia("Error").
 		AssertProp("error.status", 403)

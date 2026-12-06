@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { admin } from '@/composables/useAdmin';
 import { useForm, usePage } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
@@ -17,7 +18,7 @@ const profile = useForm({ name: user.name, email: user.email });
 
 const password = useForm({ current_password: '', password: '', password_confirmation: '' });
 function updatePassword() {
-    password.put('/profile/password', {
+    password.put(admin('/profile/password'), {
         errorBag: 'updatePassword',
         preserveScroll: true,
         onSuccess: () => password.reset(),
@@ -27,7 +28,7 @@ function updatePassword() {
 
 const sessions = useForm({ password: '' });
 function logoutOtherDevices() {
-    sessions.delete('/profile/other-sessions', {
+    sessions.delete(admin('/profile/other-sessions'), {
         errorBag: 'logoutOtherDevices',
         preserveScroll: true,
         onFinish: () => sessions.reset(),
@@ -37,7 +38,7 @@ function logoutOtherDevices() {
 const confirmingDeletion = ref(false);
 const deletion = useForm({ password: '' });
 function deleteAccount() {
-    deletion.delete('/profile', {
+    deletion.delete(admin('/profile'), {
         errorBag: 'deleteAccount',
         preserveScroll: true,
         onError: () => deletion.reset(),
@@ -49,7 +50,10 @@ function deleteAccount() {
     <AppLayout title="Profile">
         <div class="grid max-w-5xl gap-6">
             <Card title="Profile information" description="Your name and the email address you log in with.">
-                <form class="grid max-w-md gap-4" @submit.prevent="profile.put('/profile', { preserveScroll: true })">
+                <form
+                    class="grid max-w-md gap-4"
+                    @submit.prevent="profile.put(admin('/profile'), { preserveScroll: true })"
+                >
                     <Field label="Name" for="name" :error="profile.errors.name">
                         <Input
                             id="name"

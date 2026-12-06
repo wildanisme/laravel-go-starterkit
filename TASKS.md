@@ -16,7 +16,8 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 5 | CRUD admin | 20 | 20 |
 | 6 | Profil & polish | 10 | 10 |
 | 7 | Menu & Permission terpisah | 6 | 6 |
-| **Total** | | **85** | **85 (100%)** |
+| 8 | Redesain (Hallmark · Console) | 10 | 1 |
+| **Total** | | **95** | **86 (91%)** |
 
 ---
 
@@ -148,3 +149,16 @@ Permission tetap wajib terikat ke menu halaman (yang punya path); grup tidak pun
 - [x] 7.4 Form Role: matriks dikelompokkan per grup; checkbox grup otomatis tercentang/setengah dari anaknya dan mencentang semua anak saat diklik
 - [x] 7.5 Test Menus & Permissions diperbarui (test Menus di 7.2, Permissions di 7.3, matriks Role di sini)
 - [x] 7.6 README: alur baru menambah menu dan permission
+
+## Fase 8 — Redesain (Hallmark, tema Console) + prefix `/administrator`
+
+- [x] 8.1 Semua halaman admin dan auth di bawah `/administrator/`; path menu tetap relatif, prefix dari satu konstanta lewat shared prop
+- [ ] 8.2 Registrasi bisa dinyalakan/dimatikan lewat `REGISTRATION_ENABLED`
+- [ ] 8.3 Token tema Console (graphite + paper), font Host Grotesk + Atkinson Hyperlegible Mono, base CSS
+- [ ] 8.4 Komponen UI dasar (button, input, select, checkbox, badge, tabel, pagination, dialog, toast)
+- [ ] 8.5 Shell: sidebar bisa collapse (tersimpan), menu tree dengan grup buka/tutup, drawer mobile
+- [ ] 8.6 Halaman auth + GuestLayout
+- [ ] 8.7 Users dan Roles
+- [ ] 8.8 Menus, Permissions, dan Audit Logs
+- [ ] 8.9 Dashboard, Profile, Error, Welcome
+- [ ] 8.10 Sweep: sloplint, test, typecheck, build, cek browser, README

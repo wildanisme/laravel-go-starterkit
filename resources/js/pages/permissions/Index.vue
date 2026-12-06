@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { admin } from '@/composables/useAdmin';
 import { router } from '@inertiajs/vue3';
 import { Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { reactive, ref, watch } from 'vue';
@@ -29,7 +30,7 @@ const filters = reactive({ search: props.filters.search, menu: props.filters.men
 
 watch(filters, () => {
     const query = Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== ''));
-    router.get('/permissions', query, { preserveState: true, preserveScroll: true, replace: true });
+    router.get(admin('/permissions'), query, { preserveState: true, preserveScroll: true, replace: true });
 });
 
 const columns: Column[] = [
@@ -44,7 +45,7 @@ const processing = ref(false);
 
 function destroy() {
     if (!deleting.value) return;
-    router.delete(`/permissions/${deleting.value.id}`, {
+    router.delete(admin(`/permissions/${deleting.value.id}`), {
         preserveScroll: true,
         onStart: () => (processing.value = true),
         onFinish: () => {
@@ -69,7 +70,7 @@ function deleteDescription(permission: Permission | null): string {
         <template #actions>
             <Button
                 v-if="can('permissions.create')"
-                :href="filters.menu ? `/permissions/create?menu=${filters.menu}` : '/permissions/create'"
+                :href="filters.menu ? admin(`/permissions/create?menu=${filters.menu}`) : admin('/permissions/create')"
             >
                 <Plus class="size-4" aria-hidden="true" />
                 New permission
@@ -102,7 +103,7 @@ function deleteDescription(permission: Permission | null): string {
                         v-if="can('permissions.update')"
                         variant="ghost"
                         size="sm"
-                        :href="`/permissions/${row.id}/edit`"
+                        :href="admin(`/permissions/${row.id}/edit`)"
                     >
                         <Pencil class="size-4" aria-hidden="true" />
                         Edit

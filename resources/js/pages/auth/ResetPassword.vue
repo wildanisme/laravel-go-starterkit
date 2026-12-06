@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { admin } from '@/composables/useAdmin';
 import { useForm } from '@inertiajs/vue3';
 import { KeyRound } from 'lucide-vue-next';
 
@@ -12,7 +13,7 @@ const props = defineProps<{ token: string; email: string }>();
 const form = useForm({ token: props.token, email: props.email, password: '', password_confirmation: '' });
 
 function submit() {
-    form.post('/reset-password', { onFinish: () => form.reset('password', 'password_confirmation') });
+    form.post(admin('/reset-password'), { onFinish: () => form.reset('password', 'password_confirmation') });
 }
 </script>
 

@@ -59,9 +59,10 @@ func TestSignedInUsersShareTheirNavigation(t *testing.T) {
 	client.Seed("menus")
 	user := userWithPermissions(t, client, "dashboard.view")
 
-	client.ActingAs(&user).Get("/dashboard").
+	client.ActingAs(&user).Get("/administrator/dashboard").
 		AssertOK().
 		AssertProp("navigation.0.key", "dashboard").
 		AssertProp("navigation.0.path", "/dashboard").
+		AssertProp("adminPath", "/administrator").
 		AssertPropMissing("navigation.1")
 }

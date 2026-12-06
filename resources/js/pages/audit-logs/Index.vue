@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { admin } from '@/composables/useAdmin';
 import { router } from '@inertiajs/vue3';
 import { Eye } from 'lucide-vue-next';
 import { reactive, watch } from 'vue';
@@ -29,7 +30,7 @@ const filters = reactive({
 
 watch(filters, () => {
     const query = Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== ''));
-    router.get('/audit-logs', query, { preserveState: true, preserveScroll: true, replace: true });
+    router.get(admin('/audit-logs'), query, { preserveState: true, preserveScroll: true, replace: true });
 });
 
 function reset() {
@@ -101,7 +102,7 @@ const columns: Column[] = [
                 <span class="font-mono text-xs">{{ row.ip_address ?? '—' }}</span>
             </template>
             <template #actions="{ row }">
-                <Button variant="ghost" size="sm" :href="`/audit-logs/${row.id}`">
+                <Button variant="ghost" size="sm" :href="admin(`/audit-logs/${row.id}`)">
                     <Eye class="size-4" aria-hidden="true" />
                     View
                 </Button>

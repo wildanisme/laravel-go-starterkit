@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { admin } from '@/composables/useAdmin';
 import { Link, router } from '@inertiajs/vue3';
 import { ArchiveRestore, Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { reactive, ref, watch } from 'vue';
@@ -32,7 +33,7 @@ const filters = reactive({
 
 watch(filters, () => {
     router.get(
-        '/users',
+        admin('/users'),
         { ...filters, trashed: props.filters.trashed || undefined },
         { preserveState: true, preserveScroll: true, replace: true },
     );
@@ -76,9 +77,9 @@ function confirm() {
         onError: (errors: Record<string, string>) => push(Object.values(errors)[0] ?? 'Something went wrong.', 'error'),
     };
 
-    if (action === 'trash') router.delete(`/users/${user.id}`, options);
-    if (action === 'restore') router.put(`/trashed-users/${user.id}`, {}, options);
-    if (action === 'delete') router.delete(`/trashed-users/${user.id}`, options);
+    if (action === 'trash') router.delete(admin(`/users/${user.id}`), options);
+    if (action === 'restore') router.put(admin(`/trashed-users/${user.id}`), {}, options);
+    if (action === 'delete') router.delete(admin(`/trashed-users/${user.id}`), options);
 }
 
 function tabClass(active: boolean): string {
@@ -91,17 +92,19 @@ function tabClass(active: boolean): string {
 <template>
     <AppLayout title="Users">
         <template #actions>
-            <Button v-if="can('users.create')" href="/users/create">
+            <Button v-if="can('users.create')" :href="admin('/users/create')">
                 <Plus class="size-4" aria-hidden="true" />
                 New user
             </Button>
         </template>
 
         <div class="mb-4 flex gap-6 border-b border-zinc-200 text-sm font-medium dark:border-zinc-800">
-            <Link href="/users" class="-mb-px border-b-2 pb-2" :class="tabClass(!props.filters.trashed)"> Users </Link>
+            <Link :href="admin('/users')" class="-mb-px border-b-2 pb-2" :class="tabClass(!props.filters.trashed)">
+                Users
+            </Link>
             <Link
                 v-if="can('users.restore') || can('users.delete')"
-                href="/users?trashed=1"
+                :href="admin('/users?trashed=1')"
                 class="-mb-px border-b-2 pb-2"
                 :class="tabClass(props.filters.trashed)"
             >
@@ -166,7 +169,12 @@ function tabClass(active: boolean): string {
                         </Button>
                     </template>
                     <template v-else>
-                        <Button v-if="can('users.update')" variant="ghost" size="sm" :href="`/users/${row.id}/edit`">
+                        <Button
+                            v-if="can('users.update')"
+                            variant="ghost"
+                            size="sm"
+                            :href="admin(`/users/${row.id}/edit`)"
+                        >
                             <Pencil class="size-4" aria-hidden="true" />
                             Edit
                         </Button>

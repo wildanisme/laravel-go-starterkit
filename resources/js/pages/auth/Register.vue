@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { admin } from '@/composables/useAdmin';
 import { Link, useForm } from '@inertiajs/vue3';
 import { UserPlus } from 'lucide-vue-next';
 
@@ -10,7 +11,7 @@ import GuestLayout from '@/layouts/GuestLayout.vue';
 const form = useForm({ name: '', email: '', password: '', password_confirmation: '' });
 
 function submit() {
-    form.post('/register', { onFinish: () => form.reset('password', 'password_confirmation') });
+    form.post(admin('/register'), { onFinish: () => form.reset('password', 'password_confirmation') });
 }
 </script>
 
@@ -68,7 +69,10 @@ function submit() {
 
         <template #footer>
             Already have an account?
-            <Link href="/login" class="font-medium text-zinc-900 underline-offset-4 hover:underline dark:text-zinc-100">
+            <Link
+                :href="admin('/login')"
+                class="font-medium text-zinc-900 underline-offset-4 hover:underline dark:text-zinc-100"
+            >
                 Log in
             </Link>
         </template>

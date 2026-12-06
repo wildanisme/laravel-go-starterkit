@@ -16,21 +16,21 @@ import (
 func TestTheLoginPageRenders(t *testing.T) {
 	client := tests.New(t)
 
-	client.Get("/login").AssertOK().AssertInertia("auth/Login")
+	client.Get("/administrator/login").AssertOK().AssertInertia("auth/Login")
 }
 
 func TestGuestsAreSentToTheLoginPage(t *testing.T) {
 	client := tests.New(t)
 
-	client.Get("/dashboard").AssertRedirect("/login")
+	client.Get("/administrator/dashboard").AssertRedirect("/administrator/login")
 }
 
 func TestUsersCanLogIn(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 
-	client.Post("/login", url.Values{"email": {user.Email}, "password": {"password"}}).
-		AssertRedirect("/dashboard").
+	client.Post("/administrator/login", url.Values{"email": {user.Email}, "password": {"password"}}).
+		AssertRedirect("/administrator/dashboard").
 		AssertAuthenticatedAs(&user)
 
 	client.AssertDatabaseHas("audit_logs", db.Values{"event": "login", "user_id": user.ID})
@@ -40,7 +40,7 @@ func TestLoginsAreAuditedWithTheClientsAddress(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 
-	client.Post("/login", url.Values{"email": {user.Email}, "password": {"password"}}).AssertRedirect("/dashboard")
+	client.Post("/administrator/login", url.Values{"email": {user.Email}, "password": {"password"}}).AssertRedirect("/administrator/dashboard")
 
 	logs := auditLogsFor(t, client, "users", user.ID)
 	login := logs[len(logs)-1]
@@ -53,15 +53,15 @@ func TestEmailsAreMatchedCaseInsensitively(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 
-	client.Post("/login", url.Values{"email": {"  " + upper(user.Email)}, "password": {"password"}}).
-		AssertRedirect("/dashboard")
+	client.Post("/administrator/login", url.Values{"email": {"  " + upper(user.Email)}, "password": {"password"}}).
+		AssertRedirect("/administrator/dashboard")
 }
 
 func TestUsersCannotLogInWithTheWrongPassword(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 
-	client.Post("/login", url.Values{"email": {user.Email}, "password": {"wrong-password"}}).
+	client.Post("/administrator/login", url.Values{"email": {user.Email}, "password": {"wrong-password"}}).
 		AssertInvalid("email").
 		AssertGuest()
 }
@@ -70,7 +70,7 @@ func TestRememberedUsersGetACookie(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 
-	client.Post("/login", url.Values{"email": {user.Email}, "password": {"password"}, "remember": {"1"}}).
+	client.Post("/administrator/login", url.Values{"email": {user.Email}, "password": {"password"}, "remember": {"1"}}).
 		AssertCookiePresent("remember_web")
 }
 
@@ -78,7 +78,7 @@ func TestSignedInUsersSkipTheLoginPage(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 
-	client.ActingAs(&user).Get("/login").AssertRedirect("/dashboard")
+	client.ActingAs(&user).Get("/administrator/login").AssertRedirect("/administrator/dashboard")
 }
 
 func upper(s string) string {
@@ -90,10 +90,10 @@ func TestRepeatedFailedLoginsAreThrottled(t *testing.T) {
 	user := client.Create(factories.User)
 
 	for range 5 {
-		client.Post("/login", url.Values{"email": {user.Email}, "password": {"wrong-password"}}).AssertInvalid("email")
+		client.Post("/administrator/login", url.Values{"email": {user.Email}, "password": {"wrong-password"}}).AssertInvalid("email")
 	}
 
-	client.Post("/login", url.Values{"email": {user.Email}, "password": {"password"}}).
+	client.Post("/administrator/login", url.Values{"email": {user.Email}, "password": {"password"}}).
 		AssertInvalid("email").
 		AssertGuest()
 }
@@ -102,7 +102,7 @@ func TestInactiveUsersCannotLogIn(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User.State(factories.Inactive))
 
-	client.Post("/login", url.Values{"email": {user.Email}, "password": {"password"}}).
+	client.Post("/administrator/login", url.Values{"email": {user.Email}, "password": {"password"}}).
 		AssertInvalidMessage("email", "This account has been deactivated.").
 		AssertGuest()
 }
@@ -114,7 +114,7 @@ func TestTrashedUsersCannotLogIn(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	client.Post("/login", url.Values{"email": {user.Email}, "password": {"password"}}).
+	client.Post("/administrator/login", url.Values{"email": {user.Email}, "password": {"password"}}).
 		AssertInvalid("email").
 		AssertGuest()
 }
@@ -123,12 +123,12 @@ func TestDeactivatingAUserSignsThemOut(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 
-	client.Post("/login", url.Values{"email": {user.Email}, "password": {"password"}}).AssertRedirect("/dashboard")
-	client.Get("/dashboard").AssertOK()
+	client.Post("/administrator/login", url.Values{"email": {user.Email}, "password": {"password"}}).AssertRedirect("/administrator/dashboard")
+	client.Get("/administrator/dashboard").AssertOK()
 
 	if err := model.Update(client.Context(), &user, db.Values{"is_active": false}); err != nil {
 		t.Fatal(err)
 	}
 
-	client.Get("/dashboard").AssertRedirect("/login")
+	client.Get("/administrator/dashboard").AssertRedirect("/administrator/login")
 }

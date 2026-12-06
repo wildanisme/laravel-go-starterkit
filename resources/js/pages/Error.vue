@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { admin } from '@/composables/useAdmin';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
@@ -50,7 +51,7 @@ const signedIn = computed(() => Boolean(usePage<SharedProps>().props.auth?.user)
                 Refresh
             </button>
             <Link
-                :href="signedIn ? '/dashboard' : '/'"
+                :href="signedIn ? admin('/dashboard') : '/'"
                 class="rounded-md border border-zinc-300 px-4 py-2 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
             >
                 {{ signedIn ? 'Back to dashboard' : 'Go home' }}

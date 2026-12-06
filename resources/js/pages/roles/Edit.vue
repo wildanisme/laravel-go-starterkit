@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { admin } from '@/composables/useAdmin';
 import { useForm } from '@inertiajs/vue3';
 
 import RoleForm, { type RoleFormData } from '@/components/roles/RoleForm.vue';
@@ -17,10 +18,10 @@ const form = useForm<RoleFormData>({
 
 <template>
     <AppLayout :title="`Edit ${role.label}`">
-        <form class="grid max-w-5xl gap-6" @submit.prevent="form.put(`/roles/${role.id}`)">
+        <form class="grid max-w-5xl gap-6" @submit.prevent="form.put(admin(`/roles/${role.id}`))">
             <RoleForm :form="form" :menus="menus" :name-locked="role.name === 'user'" />
             <div class="flex justify-end gap-2">
-                <Button variant="secondary" href="/roles">Cancel</Button>
+                <Button variant="secondary" :href="admin('/roles')">Cancel</Button>
                 <Button type="submit" :disabled="form.processing">Save changes</Button>
             </div>
         </form>

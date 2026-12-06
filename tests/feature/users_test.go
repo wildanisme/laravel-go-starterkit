@@ -33,21 +33,21 @@ func userForm(name, email string, roleIDs ...int64) url.Values {
 func TestGuestsAreSentToLoginFromUsers(t *testing.T) {
 	client := tests.New(t)
 
-	client.Get("/users").AssertRedirect("/login")
+	client.Get("/administrator/users").AssertRedirect("/administrator/login")
 }
 
 func TestUsersWithoutPermissionCannotListUsers(t *testing.T) {
 	client := tests.New(t)
 	user := userWithPermissions(t, client, "dashboard.view")
 
-	client.ActingAs(&user).Get("/users").AssertForbidden()
+	client.ActingAs(&user).Get("/administrator/users").AssertForbidden()
 }
 
 func TestUsersWithPermissionCanListUsers(t *testing.T) {
 	client := tests.New(t)
 	viewer := userWithPermissions(t, client, "users.view")
 
-	client.ActingAs(&viewer).Get("/users").
+	client.ActingAs(&viewer).Get("/administrator/users").
 		AssertOK().
 		AssertInertia("users/Index").
 		AssertProp("users.total", 1).
@@ -63,15 +63,15 @@ func TestAnInactiveMenuRevokesAccessToItsPages(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	client.ActingAs(&viewer).Get("/users").AssertForbidden()
+	client.ActingAs(&viewer).Get("/administrator/users").AssertForbidden()
 }
 
 func TestSuperAdminsReachEveryPage(t *testing.T) {
 	client := tests.New(t)
 	admin := superAdmin(t, client)
 
-	client.ActingAs(&admin).Get("/users").AssertOK()
-	client.ActingAs(&admin).Get("/users/create").AssertOK().AssertInertia("users/Create")
+	client.ActingAs(&admin).Get("/administrator/users").AssertOK()
+	client.ActingAs(&admin).Get("/administrator/users/create").AssertOK().AssertInertia("users/Create")
 }
 
 func TestUsersCanBeSearchedAndFiltered(t *testing.T) {
@@ -80,11 +80,11 @@ func TestUsersCanBeSearchedAndFiltered(t *testing.T) {
 	client.Create(factories.User, func(u *models.User) { u.Name = "Zelda Search" })
 	client.Create(factories.User.State(factories.Inactive), func(u *models.User) { u.Name = "Inactive Person" })
 
-	client.ActingAs(&viewer).Get("/users?search=zelda").AssertOK().
+	client.ActingAs(&viewer).Get("/administrator/users?search=zelda").AssertOK().
 		AssertProp("users.total", 1).
 		AssertProp("users.data.0.name", "Zelda Search")
 
-	client.ActingAs(&viewer).Get("/users?status=inactive").AssertOK().
+	client.ActingAs(&viewer).Get("/administrator/users?status=inactive").AssertOK().
 		AssertProp("users.total", 1).
 		AssertProp("users.data.0.name", "Inactive Person")
 }
@@ -94,8 +94,8 @@ func TestUsersCanBeCreatedWithRoles(t *testing.T) {
 	creator := userWithPermissions(t, client, "users.view", "users.create")
 	role := client.Create(factories.Role)
 
-	client.ActingAs(&creator).Post("/users", userForm("New Person", "New@Example.com", role.ID)).
-		AssertRedirect("/users")
+	client.ActingAs(&creator).Post("/administrator/users", userForm("New Person", "New@Example.com", role.ID)).
+		AssertRedirect("/administrator/users")
 
 	user, err := model.Query[models.User]().With("roles").WhereEq("email", "new@example.com").First(client.Context())
 	if err != nil {
@@ -113,7 +113,7 @@ func TestCreatingAUserValidatesInput(t *testing.T) {
 	client := tests.New(t)
 	creator := userWithPermissions(t, client, "users.create")
 
-	client.ActingAs(&creator).Post("/users", url.Values{"email": {"not-an-email"}}).
+	client.ActingAs(&creator).Post("/administrator/users", url.Values{"email": {"not-an-email"}}).
 		AssertInvalid("name", "email", "password")
 }
 
@@ -122,7 +122,7 @@ func TestOnlySuperAdminsCanGrantTheSuperAdminRole(t *testing.T) {
 	creator := userWithPermissions(t, client, "users.create")
 	role := roleNamed(t, client, models.SuperAdminRole)
 
-	client.ActingAs(&creator).Post("/users", userForm("Sneaky", "sneaky@example.com", role.ID)).
+	client.ActingAs(&creator).Post("/administrator/users", userForm("Sneaky", "sneaky@example.com", role.ID)).
 		AssertInvalid("role_ids")
 	client.AssertDatabaseMissing("users", db.Values{"email": "sneaky@example.com"})
 }
@@ -136,7 +136,7 @@ func TestUsersCanBeUpdatedAndRoleChangesAreAudited(t *testing.T) {
 	form := userForm("Renamed", user.Email, role.ID)
 	form.Del("password")
 	form.Del("password_confirmation")
-	client.ActingAs(&editor).Put(fmt.Sprintf("/users/%d", user.ID), form).AssertRedirect("/users")
+	client.ActingAs(&editor).Put(fmt.Sprintf("/administrator/users/%d", user.ID), form).AssertRedirect("/administrator/users")
 
 	client.AssertDatabaseHas("users", db.Values{"id": user.ID, "name": "Renamed", "updated_by": editor.ID})
 	client.AssertDatabaseHas("role_user", db.Values{"user_id": user.ID, "role_id": role.ID})
@@ -148,7 +148,7 @@ func TestAdminsCannotEditSuperAdmins(t *testing.T) {
 	editor := userWithPermissions(t, client, "users.update")
 	target := superAdmin(t, client)
 
-	client.ActingAs(&editor).Get(fmt.Sprintf("/users/%d/edit", target.ID)).AssertForbidden()
+	client.ActingAs(&editor).Get(fmt.Sprintf("/administrator/users/%d/edit", target.ID)).AssertForbidden()
 }
 
 func TestUsersCannotDeactivateThemselves(t *testing.T) {
@@ -158,7 +158,7 @@ func TestUsersCannotDeactivateThemselves(t *testing.T) {
 	form := userForm(editor.Name, editor.Email)
 	form.Set("is_active", "false")
 	form.Del("password")
-	client.ActingAs(&editor).Put(fmt.Sprintf("/users/%d", editor.ID), form).AssertInvalid("is_active")
+	client.ActingAs(&editor).Put(fmt.Sprintf("/administrator/users/%d", editor.ID), form).AssertInvalid("is_active")
 }
 
 func TestTheLastSuperAdminKeepsTheRole(t *testing.T) {
@@ -166,25 +166,25 @@ func TestTheLastSuperAdminKeepsTheRole(t *testing.T) {
 	admin := superAdmin(t, client)
 	form := userForm(admin.Name, admin.Email)
 	form.Del("password")
-	client.ActingAs(&admin).Put(fmt.Sprintf("/users/%d", admin.ID), form).AssertInvalid("role_ids")
+	client.ActingAs(&admin).Put(fmt.Sprintf("/administrator/users/%d", admin.ID), form).AssertInvalid("role_ids")
 }
 
 func TestUsersCanBeTrashedRestoredAndDeleted(t *testing.T) {
 	client := tests.New(t)
 	manager := userWithPermissions(t, client, "users.view", "users.soft-delete", "users.restore", "users.delete")
 	user := client.Create(factories.User)
-	path := fmt.Sprintf("/users/%d", user.ID)
-	trashPath := fmt.Sprintf("/trashed-users/%d", user.ID)
+	path := fmt.Sprintf("/administrator/users/%d", user.ID)
+	trashPath := fmt.Sprintf("/administrator/trashed-users/%d", user.ID)
 
-	client.ActingAs(&manager).From("/users").Delete(path).AssertRedirectBack()
-	client.ActingAs(&manager).Get("/users?trashed=1").AssertOK().AssertProp("users.data.0.id", user.ID)
+	client.ActingAs(&manager).From("/administrator/users").Delete(path).AssertRedirectBack()
+	client.ActingAs(&manager).Get("/administrator/users?trashed=1").AssertOK().AssertProp("users.data.0.id", user.ID)
 	client.AssertDatabaseHas("users", db.Values{"id": user.ID, "deleted_by": manager.ID})
 
-	client.ActingAs(&manager).From("/users?trashed=1").Put(trashPath, nil).AssertRedirectBack()
+	client.ActingAs(&manager).From("/administrator/users?trashed=1").Put(trashPath, nil).AssertRedirectBack()
 	client.AssertDatabaseHas("users", db.Values{"id": user.ID, "deleted_at": nil})
 
-	client.ActingAs(&manager).From("/users").Delete(path).AssertRedirectBack()
-	client.ActingAs(&manager).From("/users?trashed=1").Delete(trashPath).AssertRedirectBack()
+	client.ActingAs(&manager).From("/administrator/users").Delete(path).AssertRedirectBack()
+	client.ActingAs(&manager).From("/administrator/users?trashed=1").Delete(trashPath).AssertRedirectBack()
 	client.AssertDatabaseMissing("users", db.Values{"id": user.ID})
 }
 
@@ -192,7 +192,7 @@ func TestUsersCannotTrashThemselves(t *testing.T) {
 	client := tests.New(t)
 	manager := userWithPermissions(t, client, "users.soft-delete")
 
-	client.ActingAs(&manager).Delete(fmt.Sprintf("/users/%d", manager.ID)).AssertInvalid("user")
+	client.ActingAs(&manager).Delete(fmt.Sprintf("/administrator/users/%d", manager.ID)).AssertInvalid("user")
 }
 
 func TestTrashedUsersCannotBeEdited(t *testing.T) {
@@ -203,5 +203,5 @@ func TestTrashedUsersCannotBeEdited(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	client.ActingAs(&editor).Get(fmt.Sprintf("/users/%d/edit", user.ID)).AssertNotFound()
+	client.ActingAs(&editor).Get(fmt.Sprintf("/administrator/users/%d/edit", user.ID)).AssertNotFound()
 }

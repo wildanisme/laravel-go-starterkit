@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { admin } from '@/composables/useAdmin';
 import { Link, useForm } from '@inertiajs/vue3';
 import { LogIn } from 'lucide-vue-next';
 
@@ -11,7 +12,7 @@ import GuestLayout from '@/layouts/GuestLayout.vue';
 const form = useForm({ email: '', password: '', remember: false });
 
 function submit() {
-    form.post('/login', { onFinish: () => form.reset('password') });
+    form.post(admin('/login'), { onFinish: () => form.reset('password') });
 }
 </script>
 
@@ -33,7 +34,7 @@ function submit() {
             <Field label="Password" for="password" :error="form.errors.password">
                 <template #hint>
                     <Link
-                        href="/forgot-password"
+                        :href="admin('/forgot-password')"
                         class="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
                     >
                         Forgot password?
@@ -63,7 +64,7 @@ function submit() {
         <template #footer>
             Don't have an account?
             <Link
-                href="/register"
+                :href="admin('/register')"
                 class="font-medium text-zinc-900 underline-offset-4 hover:underline dark:text-zinc-100"
             >
                 Sign up

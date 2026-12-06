@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { admin } from '@/composables/useAdmin';
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
@@ -50,16 +51,19 @@ onUnmounted(() => {
         <nav class="absolute top-6 right-6 z-10 flex items-center gap-2 text-sm font-medium">
             <Link
                 v-if="user"
-                href="/dashboard"
+                :href="admin('/dashboard')"
                 class="rounded-md bg-zinc-900 px-4 py-2 text-white transition hover:bg-zinc-700"
             >
                 Dashboard
             </Link>
             <template v-else>
-                <Link href="/login" class="rounded-md px-4 py-2 text-zinc-700 transition hover:bg-zinc-900/5"
+                <Link :href="admin('/login')" class="rounded-md px-4 py-2 text-zinc-700 transition hover:bg-zinc-900/5"
                     >Log in</Link
                 >
-                <Link href="/register" class="rounded-md bg-zinc-900 px-4 py-2 text-white transition hover:bg-zinc-700">
+                <Link
+                    :href="admin('/register')"
+                    class="rounded-md bg-zinc-900 px-4 py-2 text-white transition hover:bg-zinc-700"
+                >
                     Register
                 </Link>
             </template>

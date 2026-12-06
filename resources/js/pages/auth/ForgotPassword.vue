@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { admin } from '@/composables/useAdmin';
 import { Link, useForm } from '@inertiajs/vue3';
 import { Mail } from 'lucide-vue-next';
 
@@ -12,7 +13,7 @@ const form = useForm({ email: '' });
 
 <template>
     <GuestLayout title="Forgot your password?" description="We'll email you a link to choose a new one.">
-        <form class="grid gap-4" @submit.prevent="form.post('/forgot-password')">
+        <form class="grid gap-4" @submit.prevent="form.post(admin('/forgot-password'))">
             <Field label="Email address" for="email" :error="form.errors.email">
                 <Input
                     id="email"
@@ -33,7 +34,10 @@ const form = useForm({ email: '' });
 
         <template #footer>
             Remembered it?
-            <Link href="/login" class="font-medium text-zinc-900 underline-offset-4 hover:underline dark:text-zinc-100">
+            <Link
+                :href="admin('/login')"
+                class="font-medium text-zinc-900 underline-offset-4 hover:underline dark:text-zinc-100"
+            >
                 Back to log in
             </Link>
         </template>

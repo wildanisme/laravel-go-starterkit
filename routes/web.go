@@ -29,72 +29,80 @@ import (
 	appmiddleware "app/middleware"
 )
 
+// AdminPrefix is where the admin panel and its sign-in pages live; menu
+// paths are stored relative to it...
+const AdminPrefix = "/administrator"
+
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/", welcome.Show).Name("home")
 
-	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
-		route.Get("/login", sessions.Create).Name("login")
-		route.Post("/login", sessions.Store)
+	route.Redirect(AdminPrefix, AdminPrefix+"/dashboard")
 
-		route.Get("/register", registrations.Create).Name("register")
-		route.Post("/register", registrations.Store).Middleware(middleware.ThrottlePerMinute(5).WithBucket("register"))
+	route.Prefix(AdminPrefix).Group(func(route *routing.Router) {
+		route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
+			route.Get("/login", sessions.Create).Name("login")
+			route.Post("/login", sessions.Store)
 
-		route.Get("/forgot-password", passwordresetlinks.Create).Name("password.request")
-		route.Post("/forgot-password", passwordresetlinks.Store).
-			Middleware(middleware.ThrottlePerMinute(5).WithBucket("password-reset-links"))
+			route.Get("/register", registrations.Create).Name("register")
+			route.Post("/register", registrations.Store).Middleware(middleware.ThrottlePerMinute(5).WithBucket("register"))
 
-		route.Get("/reset-password/{token}", passwordresets.Create).Name("password.reset")
-		route.Post("/reset-password", passwordresets.Store).
-			Middleware(middleware.ThrottlePerMinute(5).WithBucket("password-resets"))
-	})
+			route.Get("/forgot-password", passwordresetlinks.Create).Name("password.request")
+			route.Post("/forgot-password", passwordresetlinks.Store).
+				Middleware(middleware.ThrottlePerMinute(5).WithBucket("password-reset-links"))
 
-	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
-		route.Get("/dashboard", dashboard.Show).Name("dashboard")
-		route.Delete("/logout", sessions.Destroy).Name("logout")
+			route.Get("/reset-password/{token}", passwordresets.Create).Name("password.reset")
+			route.Post("/reset-password", passwordresets.Store).
+				Middleware(middleware.ThrottlePerMinute(5).WithBucket("password-resets"))
+		})
 
-		route.Get("/profile", profile.Edit).Name("profile.edit")
-		route.Put("/profile", profile.Update).Name("profile.update")
-		route.Delete("/profile", profile.Destroy).Name("profile.destroy")
-		route.Put("/profile/password", passwords.Update).Name("password.update").
-			Middleware(middleware.ThrottlePerMinute(6).WithBucket("password-updates"))
-		route.Delete("/profile/other-sessions", othersessions.Destroy).Name("other-sessions.destroy").
-			Middleware(middleware.ThrottlePerMinute(6).WithBucket("other-sessions"))
+		route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
+			route.Get("/dashboard", dashboard.Show).Name("dashboard")
+			route.Delete("/logout", sessions.Destroy).Name("logout")
 
-		route.Get("/users", users.Index).Name("users.index").Middleware(appmiddleware.Can("users.view"))
-		route.Get("/users/create", users.Create).Name("users.create").Middleware(appmiddleware.Can("users.create"))
-		route.Post("/users", users.Store).Name("users.store").Middleware(appmiddleware.Can("users.create"))
-		route.Get("/users/{user}/edit", users.Edit).Name("users.edit").Middleware(appmiddleware.Can("users.update"))
-		route.Put("/users/{user}", users.Update).Name("users.update").Middleware(appmiddleware.Can("users.update"))
-		route.Delete("/users/{user}", users.Destroy).Name("users.destroy").Middleware(appmiddleware.Can("users.soft-delete"))
-		route.Put("/trashed-users/{user}", trashedusers.Update).Name("trashed-users.update").Middleware(appmiddleware.Can("users.restore"))
-		route.Delete("/trashed-users/{user}", trashedusers.Destroy).Name("trashed-users.destroy").Middleware(appmiddleware.Can("users.delete"))
+			route.Get("/profile", profile.Edit).Name("profile.edit")
+			route.Put("/profile", profile.Update).Name("profile.update")
+			route.Delete("/profile", profile.Destroy).Name("profile.destroy")
+			route.Put("/profile/password", passwords.Update).Name("password.update").
+				Middleware(middleware.ThrottlePerMinute(6).WithBucket("password-updates"))
+			route.Delete("/profile/other-sessions", othersessions.Destroy).Name("other-sessions.destroy").
+				Middleware(middleware.ThrottlePerMinute(6).WithBucket("other-sessions"))
 
-		route.Get("/roles", roles.Index).Name("roles.index").Middleware(appmiddleware.Can("roles.view"))
-		route.Get("/roles/create", roles.Create).Name("roles.create").Middleware(appmiddleware.Can("roles.create"))
-		route.Post("/roles", roles.Store).Name("roles.store").Middleware(appmiddleware.Can("roles.create"))
-		route.Get("/roles/{role}/edit", roles.Edit).Name("roles.edit").Middleware(appmiddleware.Can("roles.update"))
-		route.Put("/roles/{role}", roles.Update).Name("roles.update").Middleware(appmiddleware.Can("roles.update"))
-		route.Delete("/roles/{role}", roles.Destroy).Name("roles.destroy").Middleware(appmiddleware.Can("roles.delete"))
+			route.Get("/users", users.Index).Name("users.index").Middleware(appmiddleware.Can("users.view"))
+			route.Get("/users/create", users.Create).Name("users.create").Middleware(appmiddleware.Can("users.create"))
+			route.Post("/users", users.Store).Name("users.store").Middleware(appmiddleware.Can("users.create"))
+			route.Get("/users/{user}/edit", users.Edit).Name("users.edit").Middleware(appmiddleware.Can("users.update"))
+			route.Put("/users/{user}", users.Update).Name("users.update").Middleware(appmiddleware.Can("users.update"))
+			route.Delete("/users/{user}", users.Destroy).Name("users.destroy").Middleware(appmiddleware.Can("users.soft-delete"))
+			route.Put("/trashed-users/{user}", trashedusers.Update).Name("trashed-users.update").Middleware(appmiddleware.Can("users.restore"))
+			route.Delete("/trashed-users/{user}", trashedusers.Destroy).Name("trashed-users.destroy").Middleware(appmiddleware.Can("users.delete"))
 
-		route.Get("/menus", menus.Index).Name("menus.index").Middleware(appmiddleware.Can("menus.view"))
-		route.Get("/menus/create", menus.Create).Name("menus.create").Middleware(appmiddleware.Can("menus.create"))
-		route.Post("/menus", menus.Store).Name("menus.store").Middleware(appmiddleware.Can("menus.create"))
-		route.Get("/menus/{menu}/edit", menus.Edit).Name("menus.edit").Middleware(appmiddleware.Can("menus.update"))
-		route.Put("/menus/{menu}", menus.Update).Name("menus.update").Middleware(appmiddleware.Can("menus.update"))
-		route.Delete("/menus/{menu}", menus.Destroy).Name("menus.destroy").Middleware(appmiddleware.Can("menus.soft-delete"))
-		route.Put("/menus/{menu}/position", menupositions.Update).Name("menu-positions.update").Middleware(appmiddleware.Can("menus.update"))
-		route.Put("/trashed-menus/{menu}", trashedmenus.Update).Name("trashed-menus.update").Middleware(appmiddleware.Can("menus.restore"))
-		route.Delete("/trashed-menus/{menu}", trashedmenus.Destroy).Name("trashed-menus.destroy").Middleware(appmiddleware.Can("menus.delete"))
+			route.Get("/roles", roles.Index).Name("roles.index").Middleware(appmiddleware.Can("roles.view"))
+			route.Get("/roles/create", roles.Create).Name("roles.create").Middleware(appmiddleware.Can("roles.create"))
+			route.Post("/roles", roles.Store).Name("roles.store").Middleware(appmiddleware.Can("roles.create"))
+			route.Get("/roles/{role}/edit", roles.Edit).Name("roles.edit").Middleware(appmiddleware.Can("roles.update"))
+			route.Put("/roles/{role}", roles.Update).Name("roles.update").Middleware(appmiddleware.Can("roles.update"))
+			route.Delete("/roles/{role}", roles.Destroy).Name("roles.destroy").Middleware(appmiddleware.Can("roles.delete"))
 
-		route.Get("/permissions", permissions.Index).Name("permissions.index").Middleware(appmiddleware.Can("permissions.view"))
-		route.Get("/permissions/create", permissions.Create).Name("permissions.create").Middleware(appmiddleware.Can("permissions.create"))
-		route.Post("/permissions", permissions.Store).Name("permissions.store").Middleware(appmiddleware.Can("permissions.create"))
-		route.Get("/permissions/{permission}/edit", permissions.Edit).Name("permissions.edit").Middleware(appmiddleware.Can("permissions.update"))
-		route.Put("/permissions/{permission}", permissions.Update).Name("permissions.update").Middleware(appmiddleware.Can("permissions.update"))
-		route.Delete("/permissions/{permission}", permissions.Destroy).Name("permissions.destroy").Middleware(appmiddleware.Can("permissions.delete"))
+			route.Get("/menus", menus.Index).Name("menus.index").Middleware(appmiddleware.Can("menus.view"))
+			route.Get("/menus/create", menus.Create).Name("menus.create").Middleware(appmiddleware.Can("menus.create"))
+			route.Post("/menus", menus.Store).Name("menus.store").Middleware(appmiddleware.Can("menus.create"))
+			route.Get("/menus/{menu}/edit", menus.Edit).Name("menus.edit").Middleware(appmiddleware.Can("menus.update"))
+			route.Put("/menus/{menu}", menus.Update).Name("menus.update").Middleware(appmiddleware.Can("menus.update"))
+			route.Delete("/menus/{menu}", menus.Destroy).Name("menus.destroy").Middleware(appmiddleware.Can("menus.soft-delete"))
+			route.Put("/menus/{menu}/position", menupositions.Update).Name("menu-positions.update").Middleware(appmiddleware.Can("menus.update"))
+			route.Put("/trashed-menus/{menu}", trashedmenus.Update).Name("trashed-menus.update").Middleware(appmiddleware.Can("menus.restore"))
+			route.Delete("/trashed-menus/{menu}", trashedmenus.Destroy).Name("trashed-menus.destroy").Middleware(appmiddleware.Can("menus.delete"))
 
-		route.Get("/audit-logs", auditlogs.Index).Name("audit-logs.index").Middleware(appmiddleware.Can("audit-logs.view"))
-		route.Get("/audit-logs/{auditLog}", auditlogs.Show).Name("audit-logs.show").Middleware(appmiddleware.Can("audit-logs.view"))
+			route.Get("/permissions", permissions.Index).Name("permissions.index").Middleware(appmiddleware.Can("permissions.view"))
+			route.Get("/permissions/create", permissions.Create).Name("permissions.create").Middleware(appmiddleware.Can("permissions.create"))
+			route.Post("/permissions", permissions.Store).Name("permissions.store").Middleware(appmiddleware.Can("permissions.create"))
+			route.Get("/permissions/{permission}/edit", permissions.Edit).Name("permissions.edit").Middleware(appmiddleware.Can("permissions.update"))
+			route.Put("/permissions/{permission}", permissions.Update).Name("permissions.update").Middleware(appmiddleware.Can("permissions.update"))
+			route.Delete("/permissions/{permission}", permissions.Destroy).Name("permissions.destroy").Middleware(appmiddleware.Can("permissions.delete"))
+
+			route.Get("/audit-logs", auditlogs.Index).Name("audit-logs.index").Middleware(appmiddleware.Can("audit-logs.view"))
+			route.Get("/audit-logs/{auditLog}", auditlogs.Show).Name("audit-logs.show").Middleware(appmiddleware.Can("audit-logs.view"))
+		})
 	})
 
 	route.Fallback(func(*web.Request) *web.Response {

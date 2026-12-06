@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { admin } from '@/composables/useAdmin';
 import { useForm } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 
@@ -40,7 +41,7 @@ watch(
 
 <template>
     <AppLayout title="New permission">
-        <form class="grid max-w-2xl gap-6" @submit.prevent="form.post('/permissions')">
+        <form class="grid max-w-2xl gap-6" @submit.prevent="form.post(admin('/permissions'))">
             <div
                 class="grid gap-4 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900"
             >
@@ -89,7 +90,7 @@ watch(
                 </p>
             </div>
             <div class="flex justify-end gap-2">
-                <Button variant="secondary" href="/permissions">Cancel</Button>
+                <Button variant="secondary" :href="admin('/permissions')">Cancel</Button>
                 <Button type="submit" :disabled="form.processing">Create permission</Button>
             </div>
         </form>

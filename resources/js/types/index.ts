@@ -19,6 +19,7 @@ export interface SharedProps {
         isSuperAdmin: boolean;
     };
     navigation: NavItem[];
+    adminPath: string;
     [key: string]: unknown;
 }
 

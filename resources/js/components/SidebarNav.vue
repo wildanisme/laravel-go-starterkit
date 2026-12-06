@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 import NavIcon from '@/components/NavIcon.vue';
+import { admin } from '@/composables/useAdmin';
 import type { NavItem, SharedProps } from '@/types';
 
 const page = usePage<SharedProps>();
@@ -11,8 +12,9 @@ const items = computed(() => page.props.navigation);
 function isActive(path: string | null): boolean {
     if (!path) return false;
     const url = page.url.split('?')[0];
+    const target = admin(path);
 
-    return url === path || url.startsWith(path + '/');
+    return url === target || url.startsWith(target + '/');
 }
 
 function linkClass(item: NavItem): string[] {
@@ -33,13 +35,13 @@ function linkClass(item: NavItem): string[] {
                     {{ item.title }}
                 </p>
                 <template v-for="child in item.children" :key="child.key">
-                    <Link v-if="child.path" :href="child.path" :class="linkClass(child)">
+                    <Link v-if="child.path" :href="admin(child.path)" :class="linkClass(child)">
                         <NavIcon :name="child.icon" />
                         {{ child.title }}
                     </Link>
                 </template>
             </div>
-            <Link v-else-if="item.path" :href="item.path" :class="linkClass(item)">
+            <Link v-else-if="item.path" :href="admin(item.path)" :class="linkClass(item)">
                 <NavIcon :name="item.icon" />
                 {{ item.title }}
             </Link>

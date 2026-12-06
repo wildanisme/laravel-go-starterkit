@@ -10,12 +10,12 @@ import (
 func TestGuestsCannotSeeTheDashboard(t *testing.T) {
 	client := tests.New(t)
 
-	client.GetJSON("/dashboard").AssertUnauthorized()
+	client.GetJSON("/administrator/dashboard").AssertUnauthorized()
 }
 
 func TestSignedInUsersSeeTheDashboard(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 
-	client.ActingAs(&user).Get("/dashboard").AssertOK().AssertInertia("Dashboard")
+	client.ActingAs(&user).Get("/administrator/dashboard").AssertOK().AssertInertia("Dashboard")
 }

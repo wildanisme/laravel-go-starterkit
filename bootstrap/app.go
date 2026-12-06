@@ -79,6 +79,7 @@ func share(r *web.Request) (inertia.Props, error) {
 		"auth.permissions":  nonNil(access.Permissions),
 		"auth.isSuperAdmin": access.IsSuperAdmin(),
 		"navigation":        navigation,
+		"adminPath":         routes.AdminPrefix,
 	}, nil
 }
 

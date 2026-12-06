@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { admin } from '@/composables/useAdmin';
 import { useForm } from '@inertiajs/vue3';
 
 import Button from '@/components/ui/Button.vue';
@@ -20,10 +21,10 @@ const form = useForm<UserFormData>({
 
 <template>
     <AppLayout title="New user">
-        <form class="grid max-w-3xl gap-6" @submit.prevent="form.post('/users')">
+        <form class="grid max-w-3xl gap-6" @submit.prevent="form.post(admin('/users'))">
             <UserForm :form="form" :roles="roles" />
             <div class="flex justify-end gap-2">
-                <Button variant="secondary" href="/users">Cancel</Button>
+                <Button variant="secondary" :href="admin('/users')">Cancel</Button>
                 <Button type="submit" :disabled="form.processing">Create user</Button>
             </div>
         </form>

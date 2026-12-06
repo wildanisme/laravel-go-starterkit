@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { admin } from '@/composables/useAdmin';
 import { useForm } from '@inertiajs/vue3';
 
 import MenuForm, { type MenuFormData } from '@/components/menus/MenuForm.vue';
@@ -22,10 +23,10 @@ const form = useForm<MenuFormData>({
 
 <template>
     <AppLayout :title="`Edit ${menu.title}`">
-        <form class="grid max-w-3xl gap-6" @submit.prevent="form.put(`/menus/${menu.id}`)">
+        <form class="grid max-w-3xl gap-6" @submit.prevent="form.put(admin(`/menus/${menu.id}`))">
             <MenuForm :form="form" :parents="parents" editing />
             <div class="flex justify-end gap-2">
-                <Button variant="secondary" href="/menus">Cancel</Button>
+                <Button variant="secondary" :href="admin('/menus')">Cancel</Button>
                 <Button type="submit" :disabled="form.processing">Save changes</Button>
             </div>
         </form>

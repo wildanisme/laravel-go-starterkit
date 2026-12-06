@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { admin } from '@/composables/useAdmin';
 import { Link, router } from '@inertiajs/vue3';
 import { ArchiveRestore, ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
@@ -75,13 +76,13 @@ function confirm() {
         },
     };
 
-    if (action === 'trash') router.delete(`/menus/${menu.id}`, visit);
-    if (action === 'restore') router.put(`/trashed-menus/${menu.id}`, {}, visit);
-    if (action === 'delete') router.delete(`/trashed-menus/${menu.id}`, visit);
+    if (action === 'trash') router.delete(admin(`/menus/${menu.id}`), visit);
+    if (action === 'restore') router.put(admin(`/trashed-menus/${menu.id}`), {}, visit);
+    if (action === 'delete') router.delete(admin(`/trashed-menus/${menu.id}`), visit);
 }
 
 function move(menu: Menu, direction: 'up' | 'down') {
-    router.put(`/menus/${menu.id}/position`, { direction }, options);
+    router.put(admin(`/menus/${menu.id}/position`), { direction }, options);
 }
 
 function tabClass(active: boolean): string {
@@ -94,17 +95,19 @@ function tabClass(active: boolean): string {
 <template>
     <AppLayout title="Menus">
         <template #actions>
-            <Button v-if="can('menus.create')" href="/menus/create">
+            <Button v-if="can('menus.create')" :href="admin('/menus/create')">
                 <Plus class="size-4" aria-hidden="true" />
                 New menu
             </Button>
         </template>
 
         <div class="mb-4 flex gap-6 border-b border-zinc-200 text-sm font-medium dark:border-zinc-800">
-            <Link href="/menus" class="-mb-px border-b-2 pb-2" :class="tabClass(!filters.trashed)">Menus</Link>
+            <Link :href="admin('/menus')" class="-mb-px border-b-2 pb-2" :class="tabClass(!filters.trashed)"
+                >Menus</Link
+            >
             <Link
                 v-if="can('menus.restore') || can('menus.delete')"
-                href="/menus?trashed=1"
+                :href="admin('/menus?trashed=1')"
                 class="-mb-px border-b-2 pb-2"
                 :class="tabClass(filters.trashed)"
             >
@@ -149,7 +152,7 @@ function tabClass(active: boolean): string {
                                 >
                                 <Link
                                     v-if="can('permissions.view') && !menu.deleted_at"
-                                    :href="`/permissions?menu=${menu.id}`"
+                                    :href="admin(`/permissions?menu=${menu.id}`)"
                                     class="ml-1 text-xs text-zinc-500 underline underline-offset-4 hover:text-zinc-900 dark:hover:text-white"
                                 >
                                     Manage
@@ -204,7 +207,7 @@ function tabClass(active: boolean): string {
                                         >
                                             <ArrowDown class="size-4" aria-hidden="true" />
                                         </Button>
-                                        <Button variant="ghost" size="sm" :href="`/menus/${menu.id}/edit`">
+                                        <Button variant="ghost" size="sm" :href="admin(`/menus/${menu.id}/edit`)">
                                             <Pencil class="size-4" aria-hidden="true" />
                                             Edit
                                         </Button>

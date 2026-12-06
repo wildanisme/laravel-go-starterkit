@@ -27,14 +27,14 @@ func TestUsersWithoutPermissionCannotListRoles(t *testing.T) {
 	client := tests.New(t)
 	user := userWithPermissions(t, client, "users.view")
 
-	client.ActingAs(&user).Get("/roles").AssertForbidden()
+	client.ActingAs(&user).Get("/administrator/roles").AssertForbidden()
 }
 
 func TestRolesAreListedWithCounts(t *testing.T) {
 	client := tests.New(t)
 	viewer := userWithPermissions(t, client, "roles.view")
 
-	client.ActingAs(&viewer).Get("/roles").
+	client.ActingAs(&viewer).Get("/administrator/roles").
 		AssertOK().
 		AssertInertia("roles/Index").
 		AssertProp("roles.total", 1).
@@ -47,8 +47,8 @@ func TestRolesCanBeCreatedWithPermissions(t *testing.T) {
 	creator := userWithPermissions(t, client, "roles.create", "users.view")
 	usersView := permissionNamed(t, client.Context(), client, "users.view")
 
-	client.ActingAs(&creator).Post("/roles", roleForm("editor", "Editor", usersView.ID)).
-		AssertRedirect("/roles")
+	client.ActingAs(&creator).Post("/administrator/roles", roleForm("editor", "Editor", usersView.ID)).
+		AssertRedirect("/administrator/roles")
 
 	role, err := model.Query[models.Role]().WhereEq("name", "editor").First(client.Context())
 	if err != nil {
@@ -63,8 +63,8 @@ func TestRoleNamesMustBeSlugsAndUnique(t *testing.T) {
 	creator := userWithPermissions(t, client, "roles.create")
 	roleNamed(t, client, "taken")
 
-	client.ActingAs(&creator).Post("/roles", roleForm("taken", "")).AssertInvalid("name", "label")
-	client.ActingAs(&creator).Post("/roles", roleForm("not a slug", "Label")).AssertInvalid("name")
+	client.ActingAs(&creator).Post("/administrator/roles", roleForm("taken", "")).AssertInvalid("name", "label")
+	client.ActingAs(&creator).Post("/administrator/roles", roleForm("not a slug", "Label")).AssertInvalid("name")
 }
 
 func TestAdminsCannotGrantPermissionsTheyLack(t *testing.T) {
@@ -72,7 +72,7 @@ func TestAdminsCannotGrantPermissionsTheyLack(t *testing.T) {
 	creator := userWithPermissions(t, client, "roles.create")
 	menusDelete := permissionNamed(t, client.Context(), client, "menus.delete")
 
-	client.ActingAs(&creator).Post("/roles", roleForm("escalated", "Escalated", menusDelete.ID)).
+	client.ActingAs(&creator).Post("/administrator/roles", roleForm("escalated", "Escalated", menusDelete.ID)).
 		AssertInvalid("permission_ids")
 	client.AssertDatabaseMissing("roles", db.Values{"name": "escalated"})
 }
@@ -83,9 +83,9 @@ func TestRolesCanBeUpdated(t *testing.T) {
 	role := client.Create(factories.Role)
 	permission := permissionNamed(t, client.Context(), client, "users.view")
 
-	client.ActingAs(&editor).Get(fmt.Sprintf("/roles/%d/edit", role.ID)).AssertOK().AssertInertia("roles/Edit")
-	client.ActingAs(&editor).Put(fmt.Sprintf("/roles/%d", role.ID), roleForm(role.Name, "Renamed", permission.ID)).
-		AssertRedirect("/roles")
+	client.ActingAs(&editor).Get(fmt.Sprintf("/administrator/roles/%d/edit", role.ID)).AssertOK().AssertInertia("roles/Edit")
+	client.ActingAs(&editor).Put(fmt.Sprintf("/administrator/roles/%d", role.ID), roleForm(role.Name, "Renamed", permission.ID)).
+		AssertRedirect("/administrator/roles")
 
 	client.AssertDatabaseHas("roles", db.Values{"id": role.ID, "label": "Renamed", "updated_by": editor.ID})
 	client.AssertDatabaseHas("permission_role", db.Values{"role_id": role.ID, "permission_id": permission.ID})
@@ -96,8 +96,8 @@ func TestTheSuperAdminRoleIsLocked(t *testing.T) {
 	admin := superAdmin(t, client)
 	role := roleNamed(t, client, models.SuperAdminRole)
 
-	client.ActingAs(&admin).Get(fmt.Sprintf("/roles/%d/edit", role.ID)).AssertForbidden()
-	client.ActingAs(&admin).Delete(fmt.Sprintf("/roles/%d", role.ID)).AssertForbidden()
+	client.ActingAs(&admin).Get(fmt.Sprintf("/administrator/roles/%d/edit", role.ID)).AssertForbidden()
+	client.ActingAs(&admin).Delete(fmt.Sprintf("/administrator/roles/%d", role.ID)).AssertForbidden()
 }
 
 func TestTheDefaultRoleKeepsItsName(t *testing.T) {
@@ -105,8 +105,8 @@ func TestTheDefaultRoleKeepsItsName(t *testing.T) {
 	admin := superAdmin(t, client)
 	role := roleNamed(t, client, models.DefaultRole)
 
-	client.ActingAs(&admin).Put(fmt.Sprintf("/roles/%d", role.ID), roleForm("member", "Member")).AssertInvalid("name")
-	client.ActingAs(&admin).Delete(fmt.Sprintf("/roles/%d", role.ID)).AssertInvalid("role")
+	client.ActingAs(&admin).Put(fmt.Sprintf("/administrator/roles/%d", role.ID), roleForm("member", "Member")).AssertInvalid("name")
+	client.ActingAs(&admin).Delete(fmt.Sprintf("/administrator/roles/%d", role.ID)).AssertInvalid("role")
 }
 
 func TestRolesInUseCannotBeDeleted(t *testing.T) {
@@ -118,7 +118,7 @@ func TestRolesInUseCannotBeDeleted(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	client.ActingAs(&admin).Delete(fmt.Sprintf("/roles/%d", role.ID)).AssertInvalid("role")
+	client.ActingAs(&admin).Delete(fmt.Sprintf("/administrator/roles/%d", role.ID)).AssertInvalid("role")
 	client.AssertDatabaseHas("roles", db.Values{"id": role.ID})
 }
 
@@ -127,7 +127,7 @@ func TestUnusedRolesCanBeDeleted(t *testing.T) {
 	admin := superAdmin(t, client)
 	role := client.Create(factories.Role)
 
-	client.ActingAs(&admin).From("/roles").Delete(fmt.Sprintf("/roles/%d", role.ID)).AssertRedirectBack()
+	client.ActingAs(&admin).From("/administrator/roles").Delete(fmt.Sprintf("/administrator/roles/%d", role.ID)).AssertRedirectBack()
 	client.AssertDatabaseMissing("roles", db.Values{"id": role.ID})
 	client.AssertDatabaseHas("audit_logs", db.Values{"event": "deleted", "auditable_type": "roles", "auditable_id": role.ID})
 }
@@ -137,7 +137,7 @@ func TestTheRoleMatrixListsPageMenusWithTheirGroup(t *testing.T) {
 	client.Seed("menus")
 	admin := superAdmin(t, client)
 
-	client.ActingAs(&admin).Get("/roles/create").
+	client.ActingAs(&admin).Get("/administrator/roles/create").
 		AssertOK().
 		AssertInertia("roles/Create").
 		AssertProp("menus.0.key", "dashboard").

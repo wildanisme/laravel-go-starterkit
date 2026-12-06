@@ -16,7 +16,7 @@ import (
 func TestTheForgotPasswordPageRenders(t *testing.T) {
 	client := tests.New(t)
 
-	client.Get("/forgot-password").AssertOK().AssertInertia("auth/ForgotPassword")
+	client.Get("/administrator/forgot-password").AssertOK().AssertInertia("auth/ForgotPassword")
 }
 
 func TestUsersCanRequestAResetLink(t *testing.T) {
@@ -24,7 +24,7 @@ func TestUsersCanRequestAResetLink(t *testing.T) {
 	emails := mailtest.New(client)
 	user := client.Create(factories.User)
 
-	client.Post("/forgot-password", url.Values{"email": {user.Email}}).
+	client.Post("/administrator/forgot-password", url.Values{"email": {user.Email}}).
 		AssertRedirect("/").
 		AssertFlash("status", "If that email has an account, we've sent it a password reset link.")
 
@@ -37,7 +37,7 @@ func TestUnknownEmailsGetTheSameAnswerAndNoEmail(t *testing.T) {
 	client := tests.New(t)
 	emails := mailtest.New(client)
 
-	client.Post("/forgot-password", url.Values{"email": {"nobody@example.com"}}).
+	client.Post("/administrator/forgot-password", url.Values{"email": {"nobody@example.com"}}).
 		AssertRedirect("/").
 		AssertFlash("status", "If that email has an account, we've sent it a password reset link.")
 
@@ -47,7 +47,7 @@ func TestUnknownEmailsGetTheSameAnswerAndNoEmail(t *testing.T) {
 func requestResetToken(t *testing.T, client *laraveltest.Client, emails *mailtest.Fake, email string) string {
 	t.Helper()
 
-	client.Post("/forgot-password", url.Values{"email": {email}}).AssertRedirect("/")
+	client.Post("/administrator/forgot-password", url.Values{"email": {email}}).AssertRedirect("/")
 
 	sent := emails.Queued[auth.ResetPasswordEmail]()
 	if len(sent) == 0 {
@@ -58,7 +58,7 @@ func requestResetToken(t *testing.T, client *laraveltest.Client, emails *mailtes
 		t.Fatal(err)
 	}
 
-	return strings.TrimPrefix(link.Path, "/reset-password/")
+	return strings.TrimPrefix(link.Path, "/administrator/reset-password/")
 }
 
 func TestTheResetPageShowsTheFormForAValidLink(t *testing.T) {
@@ -67,7 +67,7 @@ func TestTheResetPageShowsTheFormForAValidLink(t *testing.T) {
 	user := client.Create(factories.User)
 	token := requestResetToken(t, client, emails, user.Email)
 
-	client.Get("/reset-password/"+token+"?email="+url.QueryEscape(user.Email)).
+	client.Get("/administrator/reset-password/"+token+"?email="+url.QueryEscape(user.Email)).
 		AssertOK().
 		AssertInertia("auth/ResetPassword").
 		AssertProp("email", user.Email)
@@ -77,7 +77,7 @@ func TestTheResetPageExplainsAnExpiredLink(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 
-	client.Get("/reset-password/not-a-token?email=" + url.QueryEscape(user.Email)).
+	client.Get("/administrator/reset-password/not-a-token?email=" + url.QueryEscape(user.Email)).
 		AssertOK().
 		AssertInertia("auth/ResetLinkExpired")
 }
@@ -88,22 +88,22 @@ func TestUsersCanResetTheirPassword(t *testing.T) {
 	user := client.Create(factories.User)
 	token := requestResetToken(t, client, emails, user.Email)
 
-	client.Post("/reset-password", url.Values{
+	client.Post("/administrator/reset-password", url.Values{
 		"token":                 {token},
 		"email":                 {user.Email},
 		"password":              {"brand-new-password"},
 		"password_confirmation": {"brand-new-password"},
-	}).AssertRedirect("/login")
+	}).AssertRedirect("/administrator/login")
 
-	client.Post("/login", url.Values{"email": {user.Email}, "password": {"brand-new-password"}}).
-		AssertRedirect("/dashboard")
+	client.Post("/administrator/login", url.Values{"email": {user.Email}, "password": {"brand-new-password"}}).
+		AssertRedirect("/administrator/dashboard")
 }
 
 func TestAnInvalidTokenCannotResetThePassword(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 
-	client.Post("/reset-password", url.Values{
+	client.Post("/administrator/reset-password", url.Values{
 		"token":                 {"forged"},
 		"email":                 {user.Email},
 		"password":              {"brand-new-password"},

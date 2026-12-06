@@ -73,10 +73,10 @@ func TestTheSeededAdminCanLogInAsSuperAdmin(t *testing.T) {
 	client.Seed("users")
 	client.Seed("users")
 
-	client.Post("/login", url.Values{"email": {"admin@example.com"}, "password": {"password"}}).
-		AssertRedirect("/dashboard")
+	client.Post("/administrator/login", url.Values{"email": {"admin@example.com"}, "password": {"password"}}).
+		AssertRedirect("/administrator/dashboard")
 
-	client.Get("/dashboard").AssertOK().AssertProp("auth.isSuperAdmin", true)
+	client.Get("/administrator/dashboard").AssertOK().AssertProp("auth.isSuperAdmin", true)
 }
 
 func TestTheDemoSeederAddsUsersOnce(t *testing.T) {

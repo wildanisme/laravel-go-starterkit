@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { admin } from '@/composables/useAdmin';
 import { router } from '@inertiajs/vue3';
 import { Lock, Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
@@ -21,7 +22,11 @@ const { push } = useToasts();
 const search = ref(props.filters.search);
 
 watch(search, (value) => {
-    router.get('/roles', { search: value || undefined }, { preserveState: true, preserveScroll: true, replace: true });
+    router.get(
+        admin('/roles'),
+        { search: value || undefined },
+        { preserveState: true, preserveScroll: true, replace: true },
+    );
 });
 
 const columns: Column[] = [
@@ -36,7 +41,7 @@ const processing = ref(false);
 
 function destroy() {
     if (!deleting.value) return;
-    router.delete(`/roles/${deleting.value.id}`, {
+    router.delete(admin(`/roles/${deleting.value.id}`), {
         preserveScroll: true,
         onStart: () => (processing.value = true),
         onFinish: () => {
@@ -51,7 +56,7 @@ function destroy() {
 <template>
     <AppLayout title="Roles">
         <template #actions>
-            <Button v-if="can('roles.create')" href="/roles/create">
+            <Button v-if="can('roles.create')" :href="admin('/roles/create')">
                 <Plus class="size-4" aria-hidden="true" />
                 New role
             </Button>
@@ -81,7 +86,12 @@ function destroy() {
                         Locked
                     </span>
                     <template v-else>
-                        <Button v-if="can('roles.update')" variant="ghost" size="sm" :href="`/roles/${row.id}/edit`">
+                        <Button
+                            v-if="can('roles.update')"
+                            variant="ghost"
+                            size="sm"
+                            :href="admin(`/roles/${row.id}/edit`)"
+                        >
                             <Pencil class="size-4" aria-hidden="true" />
                             Edit
                         </Button>

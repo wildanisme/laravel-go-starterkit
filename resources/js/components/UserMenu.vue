@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { admin } from '@/composables/useAdmin';
 import { Link, usePage } from '@inertiajs/vue3';
 import { ChevronDown, LogOut, UserRound } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
@@ -60,7 +61,7 @@ onBeforeUnmount(() => {
             </div>
             <div class="my-1 h-px bg-zinc-100 dark:bg-zinc-800" />
             <Link
-                href="/profile"
+                :href="admin('/profile')"
                 role="menuitem"
                 class="flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800"
             >
@@ -68,7 +69,7 @@ onBeforeUnmount(() => {
                 Profile
             </Link>
             <Link
-                href="/logout"
+                :href="admin('/logout')"
                 method="delete"
                 as="button"
                 role="menuitem"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { admin } from '@/composables/useAdmin';
 import { Link, router } from '@inertiajs/vue3';
 import { Menu, X } from 'lucide-vue-next';
 import { onBeforeUnmount, ref } from 'vue';
@@ -22,7 +23,7 @@ onBeforeUnmount(stopListening);
             class="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-zinc-200 bg-white lg:flex dark:border-zinc-800 dark:bg-zinc-900"
         >
             <div class="flex h-16 items-center px-6">
-                <Link href="/dashboard"><AppLogo /></Link>
+                <Link :href="admin('/dashboard')"><AppLogo /></Link>
             </div>
             <div class="flex-1 overflow-y-auto px-3 py-4"><SidebarNav /></div>
         </aside>

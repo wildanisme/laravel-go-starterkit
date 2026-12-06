@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { admin } from '@/composables/useAdmin';
 import { ArrowLeft } from 'lucide-vue-next';
 import { computed } from 'vue';
 
@@ -33,7 +34,7 @@ function show(value: unknown): string {
 <template>
     <AppLayout :title="`Audit log #${log.id}`">
         <template #actions>
-            <Button variant="secondary" href="/audit-logs">
+            <Button variant="secondary" :href="admin('/audit-logs')">
                 <ArrowLeft class="size-4" aria-hidden="true" />
                 Back
             </Button>

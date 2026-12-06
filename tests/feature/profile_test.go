@@ -16,22 +16,22 @@ import (
 func TestGuestsCannotSeeTheProfile(t *testing.T) {
 	client := tests.New(t)
 
-	client.Get("/profile").AssertRedirect("/login")
+	client.Get("/administrator/profile").AssertRedirect("/administrator/login")
 }
 
 func TestUsersCanSeeTheirProfile(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 
-	client.ActingAs(&user).Get("/profile").AssertOK().AssertInertia("profile/Edit")
+	client.ActingAs(&user).Get("/administrator/profile").AssertOK().AssertInertia("profile/Edit")
 }
 
 func TestUsersCanUpdateTheirProfile(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 
-	client.ActingAs(&user).From("/profile").
-		Put("/profile", url.Values{"name": {"New Name"}, "email": {"New@Example.com"}}).
+	client.ActingAs(&user).From("/administrator/profile").
+		Put("/administrator/profile", url.Values{"name": {"New Name"}, "email": {"New@Example.com"}}).
 		AssertRedirectBack()
 
 	client.AssertDatabaseHas("users", db.Values{"id": user.ID, "name": "New Name", "email": "new@example.com"})
@@ -42,9 +42,9 @@ func TestProfileEmailsMustBeUnique(t *testing.T) {
 	user := client.Create(factories.User)
 	other := client.Create(factories.User)
 
-	client.ActingAs(&user).Put("/profile", url.Values{"name": {user.Name}, "email": {other.Email}}).
+	client.ActingAs(&user).Put("/administrator/profile", url.Values{"name": {user.Name}, "email": {other.Email}}).
 		AssertInvalid("email")
-	client.ActingAs(&user).From("/profile").Put("/profile", url.Values{"name": {user.Name}, "email": {user.Email}}).
+	client.ActingAs(&user).From("/administrator/profile").Put("/administrator/profile", url.Values{"name": {user.Name}, "email": {user.Email}}).
 		AssertRedirectBack()
 }
 
@@ -52,7 +52,7 @@ func TestUsersCanChangeTheirPassword(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 
-	client.ActingAs(&user).From("/profile").Put("/profile/password", url.Values{
+	client.ActingAs(&user).From("/administrator/profile").Put("/administrator/profile/password", url.Values{
 		"current_password":      {"password"},
 		"password":              {"new-secret-password"},
 		"password_confirmation": {"new-secret-password"},
@@ -72,7 +72,7 @@ func TestChangingThePasswordRequiresTheCurrentOne(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 
-	client.ActingAs(&user).Put("/profile/password", url.Values{
+	client.ActingAs(&user).Put("/administrator/profile/password", url.Values{
 		"current_password":      {"wrong-password"},
 		"password":              {"new-secret-password"},
 		"password_confirmation": {"different"},
@@ -83,10 +83,10 @@ func TestUsersCanLogOutOtherDevices(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 
-	client.ActingAs(&user).Post("/profile/other-sessions", url.Values{"_method": {"DELETE"}, "password": {"wrong"}}).
+	client.ActingAs(&user).Post("/administrator/profile/other-sessions", url.Values{"_method": {"DELETE"}, "password": {"wrong"}}).
 		AssertInvalidIn("logoutOtherDevices", "password")
 
-	client.ActingAs(&user).From("/profile").Post("/profile/other-sessions", url.Values{"_method": {"DELETE"}, "password": {"password"}}).
+	client.ActingAs(&user).From("/administrator/profile").Post("/administrator/profile/other-sessions", url.Values{"_method": {"DELETE"}, "password": {"password"}}).
 		AssertRedirectBack().
 		AssertAuthenticatedAs(&user)
 	client.AssertDatabaseHas("audit_logs", db.Values{"event": "logout-other-devices", "auditable_id": user.ID})
@@ -96,10 +96,10 @@ func TestUsersCanDeleteTheirAccount(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 
-	client.ActingAs(&user).Post("/profile", url.Values{"_method": {"DELETE"}, "password": {"wrong"}}).
+	client.ActingAs(&user).Post("/administrator/profile", url.Values{"_method": {"DELETE"}, "password": {"wrong"}}).
 		AssertInvalidIn("deleteAccount", "password")
 
-	client.ActingAs(&user).Post("/profile", url.Values{"_method": {"DELETE"}, "password": {"password"}}).AssertRedirect("/").
+	client.ActingAs(&user).Post("/administrator/profile", url.Values{"_method": {"DELETE"}, "password": {"password"}}).AssertRedirect("/administrator/login").
 		AssertGuest()
 	client.AssertDatabaseHas("users", db.Values{"id": user.ID, "deleted_by": user.ID})
 }
@@ -108,7 +108,7 @@ func TestTheLastSuperAdminCannotDeleteTheirAccount(t *testing.T) {
 	client := tests.New(t)
 	admin := superAdmin(t, client)
 
-	client.ActingAs(&admin).Post("/profile", url.Values{"_method": {"DELETE"}, "password": {"password"}}).
+	client.ActingAs(&admin).Post("/administrator/profile", url.Values{"_method": {"DELETE"}, "password": {"password"}}).
 		AssertInvalidIn("deleteAccount", "password")
 	client.AssertDatabaseHas("users", db.Values{"id": admin.ID, "deleted_at": nil})
 }
