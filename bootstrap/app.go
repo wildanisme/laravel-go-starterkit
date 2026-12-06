@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/audit"
 	"app/commands"
 	"app/database/migrations"
@@ -63,6 +64,13 @@ func share(r *web.Request) (inertia.Props, error) {
 		return nil, err
 	}
 
+	navigation := []actions.NavItem{}
+	if auth.Check(r) {
+		if navigation, err = actions.Navigation(r, access); err != nil {
+			return nil, err
+		}
+	}
+
 	return inertia.Props{
 		"name":              config.From(r).App.Name,
 		"status":            r.Session().Get("status"),
@@ -70,6 +78,7 @@ func share(r *web.Request) (inertia.Props, error) {
 		"auth.roles":        nonNil(access.Roles),
 		"auth.permissions":  nonNil(access.Permissions),
 		"auth.isSuperAdmin": access.IsSuperAdmin(),
+		"navigation":        navigation,
 	}, nil
 }
 

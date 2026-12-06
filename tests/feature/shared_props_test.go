@@ -46,3 +46,22 @@ func TestSuperAdminsAreFlagged(t *testing.T) {
 
 	client.ActingAs(&user).Get("/").AssertOK().AssertProp("auth.isSuperAdmin", true)
 }
+
+func TestGuestsShareNoNavigation(t *testing.T) {
+	client := tests.New(t)
+	client.Seed("menus")
+
+	client.Get("/").AssertOK().AssertProp("navigation", []string{})
+}
+
+func TestSignedInUsersShareTheirNavigation(t *testing.T) {
+	client := tests.New(t)
+	client.Seed("menus")
+	user := userWithPermissions(t, client, "dashboard.view")
+
+	client.ActingAs(&user).Get("/dashboard").
+		AssertOK().
+		AssertProp("navigation.0.key", "dashboard").
+		AssertProp("navigation.0.path", "/dashboard").
+		AssertPropMissing("navigation.1")
+}

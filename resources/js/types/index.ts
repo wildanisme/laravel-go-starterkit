@@ -18,5 +18,14 @@ export interface SharedProps {
         permissions: string[];
         isSuperAdmin: boolean;
     };
+    navigation: NavItem[];
     [key: string]: unknown;
+}
+
+export interface NavItem {
+    key: string;
+    title: string;
+    icon: string | null;
+    path: string | null;
+    children: NavItem[];
 }
