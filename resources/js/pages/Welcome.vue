@@ -14,6 +14,7 @@ defineProps<{
 
 const docs = 'https://laravel.com/go/docs';
 const user = computed(() => usePage<SharedProps>().props.auth?.user);
+const registration = computed(() => usePage<SharedProps>().props.features?.registration);
 
 const canvas = ref<HTMLCanvasElement | null>(null);
 const rendering = ref(false);
@@ -61,6 +62,7 @@ onUnmounted(() => {
                     >Log in</Link
                 >
                 <Link
+                    v-if="registration"
                     :href="admin('/register')"
                     class="rounded-md bg-zinc-900 px-4 py-2 text-white transition hover:bg-zinc-700"
                 >

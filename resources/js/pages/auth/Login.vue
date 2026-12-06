@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { admin } from '@/composables/useAdmin';
-import { Link, useForm } from '@inertiajs/vue3';
+import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { LogIn } from 'lucide-vue-next';
 
 import Button from '@/components/ui/Button.vue';
@@ -8,8 +8,10 @@ import Checkbox from '@/components/ui/Checkbox.vue';
 import Field from '@/components/ui/Field.vue';
 import Input from '@/components/ui/Input.vue';
 import GuestLayout from '@/layouts/GuestLayout.vue';
+import type { SharedProps } from '@/types';
 
 const form = useForm({ email: '', password: '', remember: false });
+const registration = usePage<SharedProps>().props.features.registration;
 
 function submit() {
     form.post(admin('/login'), { onFinish: () => form.reset('password') });
@@ -61,7 +63,7 @@ function submit() {
             </Button>
         </form>
 
-        <template #footer>
+        <template v-if="registration" #footer>
             Don't have an account?
             <Link
                 :href="admin('/register')"

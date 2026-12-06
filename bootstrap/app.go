@@ -80,6 +80,7 @@ func share(r *web.Request) (inertia.Props, error) {
 		"auth.isSuperAdmin": access.IsSuperAdmin(),
 		"navigation":        navigation,
 		"adminPath":         routes.AdminPrefix,
+		"features":          map[string]bool{"registration": services.From(r).Registration},
 	}, nil
 }
 

@@ -1,6 +1,8 @@
 package registrations
 
 import (
+	"net/http"
+
 	"go.laravel.com/auth"
 	"go.laravel.com/hash"
 	"go.laravel.com/head"
@@ -12,6 +14,7 @@ import (
 
 	"app/actions"
 	"app/models"
+	"app/services"
 )
 
 type SignUp struct {
@@ -29,12 +32,20 @@ func (f *SignUp) Rules() validation.Rules {
 }
 
 func Create(r *web.Request) *web.Response {
+	if !services.From(r).Registration {
+		return web.Abort(http.StatusNotFound)
+	}
+
 	head.Merge(r, head.Head{Title: "Register"})
 
 	return inertia.Render("auth/Register")
 }
 
 func Store(r *web.Request) *web.Response {
+	if !services.From(r).Registration {
+		return web.Abort(http.StatusNotFound)
+	}
+
 	form, err := r.Validate[SignUp]()
 	if err != nil {
 		return web.Fail(err)

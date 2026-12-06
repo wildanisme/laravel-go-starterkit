@@ -4,6 +4,7 @@ import (
 	"net/url"
 	"testing"
 
+	"go.laravel.com/laraveltest"
 	"go.laravel.com/model"
 
 	"app/database/factories"
@@ -66,4 +67,22 @@ func TestRegistrationIsThrottled(t *testing.T) {
 	}
 
 	client.Post("/administrator/register", signUp("late@example.com")).AssertTooManyRequests()
+}
+
+func TestRegistrationCanBeTurnedOff(t *testing.T) {
+	client := tests.New(t, laraveltest.Env(map[string]string{"REGISTRATION_ENABLED": "false"}))
+
+	client.Get("/administrator/register").AssertNotFound()
+	client.Post("/administrator/register", url.Values{
+		"name": {"Closed"}, "email": {"closed@example.com"},
+		"password": {"password123"}, "password_confirmation": {"password123"},
+	}).AssertNotFound()
+	client.AssertDatabaseMissing("users", map[string]any{"email": "closed@example.com"})
+	client.Get("/administrator/login").AssertOK().AssertProp("features.registration", false)
+}
+
+func TestRegistrationIsOnByDefault(t *testing.T) {
+	client := tests.New(t)
+
+	client.Get("/administrator/login").AssertOK().AssertProp("features.registration", true)
 }
