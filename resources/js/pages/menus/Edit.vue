@@ -16,7 +16,7 @@ const form = useForm<MenuFormData>({
     path: props.menu.path ?? '',
     sort_order: props.menu.sort_order,
     is_active: props.menu.is_active,
-    actions: (props.menu.permissions ?? []).map((permission) => permission.action),
+    create_view_permission: false,
 });
 </script>
 

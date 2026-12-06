@@ -3,9 +3,11 @@ package feature_test
 import (
 	"fmt"
 	"net/url"
+	"slices"
 	"testing"
 
 	"go.laravel.com/db"
+	"go.laravel.com/laraveltest"
 	"go.laravel.com/model"
 
 	"app/actions"
@@ -14,8 +16,8 @@ import (
 	"app/tests"
 )
 
-func menuForm(key, title string, actions ...string) url.Values {
-	form := url.Values{
+func menuForm(key, title string) url.Values {
+	return url.Values{
 		"key":        {key},
 		"title":      {title},
 		"icon":       {"FileText"},
@@ -23,11 +25,12 @@ func menuForm(key, title string, actions ...string) url.Values {
 		"sort_order": {"5"},
 		"is_active":  {"true"},
 	}
-	for _, action := range actions {
-		form.Add("actions[]", action)
-	}
+}
 
-	return form
+func groupMenu(t *testing.T, client *laraveltest.Client) models.Menu {
+	t.Helper()
+
+	return client.Create(factories.Menu, func(m *models.Menu) { m.Path = nil })
 }
 
 func TestUsersWithoutPermissionCannotManageMenus(t *testing.T) {
@@ -35,7 +38,7 @@ func TestUsersWithoutPermissionCannotManageMenus(t *testing.T) {
 	user := userWithPermissions(t, client, "users.view")
 
 	client.ActingAs(&user).Get("/menus").AssertForbidden()
-	client.ActingAs(&user).Post("/menus", menuForm("reports", "Reports", "view")).AssertForbidden()
+	client.ActingAs(&user).Post("/menus", menuForm("reports", "Reports")).AssertForbidden()
 }
 
 func TestMenusAreListed(t *testing.T) {
@@ -49,59 +52,106 @@ func TestMenusAreListed(t *testing.T) {
 		AssertProp("menus.0.permissions.0.name", "menus.view")
 }
 
-func TestMenusAreCreatedWithTheirPermissions(t *testing.T) {
+func TestPageMenusCanBeCreatedWithAViewPermission(t *testing.T) {
 	client := tests.New(t)
 	creator := userWithPermissions(t, client, "menus.create")
+	group := groupMenu(t, client)
 
-	client.ActingAs(&creator).Post("/menus", menuForm("reports", "Reports", "view", "export")).
-		AssertRedirect("/menus")
+	form := menuForm("reports", "Reports")
+	form.Set("parent_id", fmt.Sprint(group.ID))
+	form.Set("create_view_permission", "true")
+	client.ActingAs(&creator).Post("/menus", form).AssertRedirect("/menus")
 
 	menu, err := model.Query[models.Menu]().WhereEq("key", "reports").First(client.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if menu.CreatedBy == nil || *menu.CreatedBy != creator.ID || menu.Path == nil || *menu.Path != "/reports" {
+	if menu.CreatedBy == nil || *menu.CreatedBy != creator.ID || menu.ParentID == nil || *menu.ParentID != group.ID {
 		t.Errorf("unexpected menu: %+v", menu)
 	}
-	client.AssertDatabaseHas("permissions", db.Values{"menu_id": menu.ID, "name": "reports.view", "label": "View"})
-	client.AssertDatabaseHas("permissions", db.Values{"menu_id": menu.ID, "name": "reports.export", "label": "Export"})
+	if names := permissionNames(t, client, &menu); !slices.Equal(names, []string{"reports.view"}) {
+		t.Errorf("unexpected permissions: %v", names)
+	}
+}
+
+func TestMenusCanBeCreatedWithoutPermissions(t *testing.T) {
+	client := tests.New(t)
+	creator := userWithPermissions(t, client, "menus.create")
+
+	group := menuForm("operations", "Operations")
+	group.Set("path", "")
+	group.Set("create_view_permission", "true")
+	client.ActingAs(&creator).Post("/menus", group).AssertRedirect("/menus")
+	client.ActingAs(&creator).Post("/menus", menuForm("reports", "Reports")).AssertRedirect("/menus")
+
+	client.AssertDatabaseHas("menus", db.Values{"key": "operations", "path": nil})
+	client.AssertDatabaseMissing("permissions", db.Values{"name": "operations.view"})
+	client.AssertDatabaseMissing("permissions", db.Values{"name": "reports.view"})
 }
 
 func TestMenuInputIsValidated(t *testing.T) {
 	client := tests.New(t)
 	creator := userWithPermissions(t, client, "menus.create")
-	child := client.Create(factories.Menu)
-	parent := client.Create(factories.Menu)
-	if err := model.Update(client.Context(), &child, db.Values{"parent_id": parent.ID}); err != nil {
-		t.Fatal(err)
-	}
+	page := client.Create(factories.Menu)
 
-	form := menuForm("Not A Key", "", "Bad Action")
+	form := menuForm("Not A Key", "")
 	form.Set("path", "no-slash")
 	form.Set("icon", "lowercase")
-	form.Set("parent_id", fmt.Sprint(child.ID))
-	client.ActingAs(&creator).Post("/menus", form).
-		AssertInvalid("key", "title", "path", "icon", "parent_id", "actions.0")
+	form.Set("parent_id", fmt.Sprint(page.ID))
+	client.ActingAs(&creator).Post("/menus", form).AssertInvalid("key", "title", "path", "icon", "parent_id")
 
 	client.ActingAs(&creator).Post("/menus", menuForm("menus", "Duplicate")).AssertInvalid("key")
+
+	child := menuForm("orphan", "Orphan")
+	child.Set("path", "")
+	child.Set("parent_id", fmt.Sprint(groupMenu(t, client).ID))
+	client.ActingAs(&creator).Post("/menus", child).AssertInvalid("path")
 }
 
-func TestUpdatingAMenuSyncsItsPermissions(t *testing.T) {
+func TestUpdatingAMenuKeepsItsKeyAndPermissions(t *testing.T) {
 	client := tests.New(t)
 	editor := superAdmin(t, client)
 	menu := client.Create(factories.Menu)
-	if err := actions.SyncMenuPermissions(client.Context(), &menu, []string{"view", "delete"}); err != nil {
+	if err := actions.EnsureMenuPermissions(client.Context(), &menu, []string{"view", "delete"}); err != nil {
 		t.Fatal(err)
 	}
 
-	form := menuForm("ignored-key", "Renamed", "view", "create")
+	form := menuForm("ignored-key", "Renamed")
 	form.Set("is_active", "false")
 	client.ActingAs(&editor).Put(fmt.Sprintf("/menus/%d", menu.ID), form).AssertRedirect("/menus")
 
 	client.AssertDatabaseHas("menus", db.Values{"id": menu.ID, "key": menu.Key, "title": "Renamed", "is_active": false})
-	client.AssertDatabaseHas("permissions", db.Values{"name": menu.Key + ".create"})
-	client.AssertDatabaseMissing("permissions", db.Values{"name": menu.Key + ".delete"})
-	client.AssertDatabaseHas("audit_logs", db.Values{"event": "deleted", "auditable_type": "permissions"})
+	if names := permissionNames(t, client, &menu); !slices.Equal(names, []string{menu.Key + ".delete", menu.Key + ".view"}) {
+		t.Errorf("unexpected permissions: %v", names)
+	}
+}
+
+func TestPagesWithPermissionsCannotBecomeGroups(t *testing.T) {
+	client := tests.New(t)
+	admin := superAdmin(t, client)
+	menu := client.Create(factories.Menu)
+	if err := actions.EnsureMenuPermissions(client.Context(), &menu, []string{"view"}); err != nil {
+		t.Fatal(err)
+	}
+
+	form := menuForm(menu.Key, menu.Title)
+	form.Set("path", "")
+	client.ActingAs(&admin).Put(fmt.Sprintf("/menus/%d", menu.ID), form).AssertInvalid("path")
+}
+
+func TestGroupsCannotGetAPathOrBeNested(t *testing.T) {
+	client := tests.New(t)
+	admin := superAdmin(t, client)
+	group := groupMenu(t, client)
+	client.Create(factories.Menu, func(m *models.Menu) { m.ParentID = &group.ID })
+
+	client.ActingAs(&admin).Put(fmt.Sprintf("/menus/%d", group.ID), menuForm(group.Key, group.Title)).
+		AssertInvalid("path")
+
+	nested := menuForm(group.Key, group.Title)
+	nested.Set("path", "")
+	nested.Set("parent_id", fmt.Sprint(groupMenu(t, client).ID))
+	client.ActingAs(&admin).Put(fmt.Sprintf("/menus/%d", group.ID), nested).AssertInvalid("path")
 }
 
 func TestTheMenusMenuCannotBeHidden(t *testing.T) {
@@ -109,7 +159,7 @@ func TestTheMenusMenuCannotBeHidden(t *testing.T) {
 	admin := superAdmin(t, client)
 	menu := menuKeyed(t, client.Context(), client, "menus")
 
-	form := menuForm("menus", "Menus", "view")
+	form := menuForm("menus", "Menus")
 	form.Set("is_active", "false")
 	client.ActingAs(&admin).Put(fmt.Sprintf("/menus/%d", menu.ID), form).AssertInvalid("is_active")
 	client.ActingAs(&admin).Delete(fmt.Sprintf("/menus/%d", menu.ID)).AssertInvalid("menu")
@@ -143,7 +193,7 @@ func TestMenusCanBeTrashedRestoredAndDeleted(t *testing.T) {
 	client := tests.New(t)
 	manager := userWithPermissions(t, client, "menus.view", "menus.soft-delete", "menus.restore", "menus.delete")
 	menu := client.Create(factories.Menu)
-	if err := actions.SyncMenuPermissions(client.Context(), &menu, []string{"view"}); err != nil {
+	if err := actions.EnsureMenuPermissions(client.Context(), &menu, []string{"view"}); err != nil {
 		t.Fatal(err)
 	}
 

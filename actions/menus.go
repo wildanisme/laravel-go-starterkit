@@ -12,51 +12,40 @@ import (
 	"app/models"
 )
 
-// SyncMenuPermissions makes the menu's permissions match actions exactly,
-// creating "<key>.<action>" for each new action and deleting the rest...
-func SyncMenuPermissions(ctx context.Context, menu *models.Menu, actions []string) error {
-	return syncMenuPermissions(ctx, menu, actions, true)
-}
-
 // EnsureMenuPermissions creates the permissions the menu lacks and keeps the
 // ones it already has, so seeders never remove actions added later...
 func EnsureMenuPermissions(ctx context.Context, menu *models.Menu, actions []string) error {
-	return syncMenuPermissions(ctx, menu, actions, false)
-}
-
-func syncMenuPermissions(ctx context.Context, menu *models.Menu, actions []string, prune bool) error {
 	return db.Transaction(ctx, func(ctx context.Context) error {
-		existing, err := model.Related[models.Permission](menu, "permissions").Get(ctx)
+		existing, err := model.Related[models.Permission](menu, "permissions").Pluck[string](ctx, "action")
 		if err != nil {
 			return fmt.Errorf("load menu permissions: %w", err)
 		}
 
-		for _, permission := range existing {
-			if !prune || slices.Contains(actions, permission.Action) {
-				continue
-			}
-			if err := model.Delete(ctx, &permission); err != nil {
-				return fmt.Errorf("delete permission %s: %w", permission.Name, err)
-			}
-		}
-
 		for _, action := range actions {
-			if slices.ContainsFunc(existing, func(p models.Permission) bool { return p.Action == action }) {
+			if slices.Contains(existing, action) {
 				continue
 			}
-			permission := models.Permission{
-				MenuID: menu.ID,
-				Action: action,
-				Name:   menu.Key + "." + action,
-				Label:  ActionLabel(action),
-			}
-			if err := model.Create(ctx, &permission); err != nil {
-				return fmt.Errorf("create permission %s: %w", permission.Name, err)
+			if _, err := CreatePermission(ctx, menu, action, ActionLabel(action)); err != nil {
+				return err
 			}
 		}
 
 		return nil
 	})
+}
+
+func CreatePermission(ctx context.Context, menu *models.Menu, action, label string) (models.Permission, error) {
+	permission := models.Permission{
+		MenuID: menu.ID,
+		Action: action,
+		Name:   menu.Key + "." + action,
+		Label:  label,
+	}
+	if err := model.Create(ctx, &permission); err != nil {
+		return permission, fmt.Errorf("create permission %s: %w", permission.Name, err)
+	}
+
+	return permission, nil
 }
 
 func ActionLabel(action string) string {
@@ -68,22 +57,6 @@ func ActionLabel(action string) string {
 	}
 
 	return strings.Join(words, " ")
-}
-
-// SaveMenu creates or updates the menu and makes its permissions match
-// actions in one transaction...
-func SaveMenu(ctx context.Context, menu *models.Menu, values db.Values, actions []string) error {
-	return db.Transaction(ctx, func(ctx context.Context) error {
-		if menu.ID == 0 {
-			if err := model.Create(ctx, menu); err != nil {
-				return fmt.Errorf("create menu: %w", err)
-			}
-		} else if err := model.Update(ctx, menu, values); err != nil {
-			return fmt.Errorf("update menu: %w", err)
-		}
-
-		return SyncMenuPermissions(ctx, menu, actions)
-	})
 }
 
 // MoveMenu swaps the menu with its previous or next sibling, renumbering the

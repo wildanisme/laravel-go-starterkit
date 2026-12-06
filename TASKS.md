@@ -15,8 +15,8 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 4 | Dynamic menu | 6 | 6 |
 | 5 | CRUD admin | 20 | 20 |
 | 6 | Profil & polish | 10 | 10 |
-| 7 | Menu & Permission terpisah | 6 | 1 |
-| **Total** | | **85** | **80 (94%)** |
+| 7 | Menu & Permission terpisah | 6 | 2 |
+| **Total** | | **85** | **81 (95%)** |
 
 ---
 
@@ -143,7 +143,7 @@ Audit Logs
 Permission tetap wajib terikat ke menu halaman (yang punya path); grup tidak punya permission dan tampil otomatis jika ada anak yang tampil.
 
 - [x] 7.1 Seeder: menu `permissions` di bawah Access Control + permission `permissions.view/create/update/delete`; role `admin` tidak mendapat `menus.*` dan `permissions.*`
-- [ ] 7.2 CRUD Menu tanpa daftar aksi: opsi "buat permission view" saat membuat menu halaman; tolak menjadikan menu ber-permission sebagai grup
+- [x] 7.2 CRUD Menu tanpa daftar aksi: opsi "buat permission view" saat membuat menu halaman; tolak menjadikan menu ber-permission sebagai grup
 - [ ] 7.3 CRUD Permission: wajib pilih menu halaman, nama otomatis `<key>.<aksi>`, edit hanya label, hapus permanen dengan jumlah role terdampak, filter per menu + pencarian
 - [ ] 7.4 Form Role: matriks dikelompokkan per grup; checkbox grup otomatis tercentang/setengah dari anaknya dan mencentang semua anak saat diklik
 - [ ] 7.5 Test Menus & Permissions diperbarui

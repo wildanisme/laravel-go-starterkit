@@ -1,6 +1,8 @@
 package menus
 
 import (
+	"context"
+
 	"go.laravel.com/db"
 	"go.laravel.com/head"
 	"go.laravel.com/inertia"
@@ -24,14 +26,17 @@ type Filters struct {
 }
 
 type MenuForm struct {
-	ParentID  *int64   `json:"parent_id"`
-	Key       string   `json:"key"`
-	Title     string   `json:"title"`
-	Icon      *string  `json:"icon"`
-	Path      *string  `json:"path"`
-	SortOrder int64    `json:"sort_order"`
-	IsActive  bool     `json:"is_active"`
-	Actions   []string `json:"actions"`
+	ParentID  *int64  `json:"parent_id"`
+	Key       string  `json:"key"`
+	Title     string  `json:"title"`
+	Icon      *string `json:"icon"`
+	Path      *string `json:"path"`
+	SortOrder int64   `json:"sort_order"`
+	IsActive  bool    `json:"is_active"`
+
+	// CreateViewPermission only applies when creating a page menu, which
+	// stays out of the sidebar until some role holds <key>.view...
+	CreateViewPermission bool `json:"create_view_permission"`
 
 	menu *models.Menu
 }
@@ -43,9 +48,9 @@ func (f *MenuForm) Rules() validation.Rules {
 	}
 	parent := model.Exists[models.Menu]().
 		WhereGroup(func(q *model.Builder[models.Menu]) *model.Builder[models.Menu] {
-			return q.WhereNull("parent_id").WhereNull("deleted_at").WhereNe("id", except)
+			return q.WhereNull("parent_id").WhereNull("path").WhereNull("deleted_at").WhereNe("id", except)
 		}).
-		Message("Pick a top-level menu as the parent.")
+		Message("Pick a top-level group (a menu without a path) as the parent.")
 	key := []validation.Rule{rule.Required, rule.Max(50), rule.Regex(slug).Message("Use lowercase letters, numbers, and dashes only."), model.Unique[models.Menu]()}
 	if f.menu != nil {
 		key = nil
@@ -56,9 +61,8 @@ func (f *MenuForm) Rules() validation.Rules {
 		rule.Field(&f.Key, key...),
 		rule.Field(&f.Title, rule.Required, rule.Max(100)),
 		rule.Field(&f.Icon, rule.Max(50), rule.Regex(`^[A-Z][A-Za-z0-9]*$`).Message("Pick an icon from the list.")),
-		rule.Field(&f.Path, rule.Max(255), rule.Regex(`^/[A-Za-z0-9/_-]*$`).Message("Paths start with a slash, like /reports.")),
+		rule.Field(&f.Path, rule.When(f.ParentID != nil, rule.Required), rule.Max(255), rule.Regex(`^/[A-Za-z0-9/_-]*$`).Message("Paths start with a slash, like /reports.")),
 		rule.Field(&f.SortOrder, rule.Min(0), rule.Max(100000)),
-		rule.Field(&f.Actions, rule.Max(20), rule.Each(rule.Required, rule.Max(30), rule.Regex(slug), rule.Distinct)),
 	)
 }
 
@@ -119,7 +123,17 @@ func Store(r *web.Request) *web.Response {
 		SortOrder: form.SortOrder,
 		IsActive:  &form.IsActive,
 	}
-	if err := actions.SaveMenu(r, &menu, nil, form.Actions); err != nil {
+	err := db.Transaction(r, func(ctx context.Context) error {
+		if err := model.Create(ctx, &menu); err != nil {
+			return err
+		}
+		if menu.Path == nil || !form.CreateViewPermission {
+			return nil
+		}
+
+		return actions.EnsureMenuPermissions(ctx, &menu, []string{"view"})
+	})
+	if err != nil {
 		return web.Fail(err)
 	}
 
@@ -156,17 +170,11 @@ func Update(r *web.Request) *web.Response {
 	if menu.Key == managementMenu && !form.IsActive {
 		return web.Invalid("is_active", "The Menus menu must stay active, or no one could manage menus.")
 	}
-	if form.ParentID != nil {
-		hasChildren, err := model.Related[models.Menu](&menu, "children").Exists(r)
-		if err != nil {
-			return web.Fail(err)
-		}
-		if hasChildren {
-			return web.Invalid("parent_id", "A menu with its own children cannot be nested under another menu.")
-		}
+	if res := guardShape(r, &menu, &form); res != nil {
+		return res
 	}
 
-	if err := actions.SaveMenu(r, &menu, form.values(), form.Actions); err != nil {
+	if err := model.Update(r, &menu, form.values()); err != nil {
 		return web.Fail(err)
 	}
 
@@ -193,10 +201,35 @@ func Destroy(r *web.Request) *web.Response {
 	return web.Back()
 }
 
+// guardShape keeps the two kinds of menu apart: a group has children and no
+// path or permissions, while a page has a path and may own permissions...
+func guardShape(r *web.Request, menu *models.Menu, form *MenuForm) *web.Response {
+	hasChildren, err := model.Related[models.Menu](menu, "children").Exists(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if hasChildren && blankToNil(form.Path) != nil {
+		return web.Invalid("path", "This menu is a group for other menus, so it cannot have a path.")
+	}
+
+	if blankToNil(form.Path) == nil {
+		hasPermissions, err := model.Related[models.Permission](menu, "permissions").Exists(r)
+		if err != nil {
+			return web.Fail(err)
+		}
+		if hasPermissions {
+			return web.Invalid("path", "Delete this menu's permissions before turning it into a group.")
+		}
+	}
+
+	return nil
+}
+
 func parentOptions(r *web.Request, except int64) ([]models.Menu, error) {
 	menus, err := model.Query[models.Menu]().
 		Scope(models.WithoutTrashed).
 		WhereNull("parent_id").
+		WhereNull("path").
 		WhereNe("id", except).
 		OrderBy("sort_order").
 		OrderBy("id").

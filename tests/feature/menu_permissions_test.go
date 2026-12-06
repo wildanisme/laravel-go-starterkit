@@ -24,30 +24,14 @@ func permissionNames(t *testing.T, client interface{ Context() context.Context }
 	return names
 }
 
-func TestSyncingMenuPermissionsCreatesAndRemovesActions(t *testing.T) {
-	client := tests.New(t)
-	menu := client.Create(factories.Menu, func(m *models.Menu) { m.Key = "reports" })
-
-	if err := actions.SyncMenuPermissions(client.Context(), &menu, []string{"view", "export"}); err != nil {
-		t.Fatal(err)
-	}
-	if err := actions.SyncMenuPermissions(client.Context(), &menu, []string{"view", "soft-delete"}); err != nil {
-		t.Fatal(err)
-	}
-
-	if names := permissionNames(t, client, &menu); !slices.Equal(names, []string{"reports.soft-delete", "reports.view"}) {
-		t.Errorf("unexpected permissions: %v", names)
-	}
-}
-
 func TestEnsuringMenuPermissionsKeepsExistingActions(t *testing.T) {
 	client := tests.New(t)
 	menu := client.Create(factories.Menu, func(m *models.Menu) { m.Key = "reports" })
 
-	if err := actions.SyncMenuPermissions(client.Context(), &menu, []string{"export"}); err != nil {
+	if _, err := actions.CreatePermission(client.Context(), &menu, "export", "Export"); err != nil {
 		t.Fatal(err)
 	}
-	if err := actions.EnsureMenuPermissions(client.Context(), &menu, []string{"view"}); err != nil {
+	if err := actions.EnsureMenuPermissions(client.Context(), &menu, []string{"view", "export"}); err != nil {
 		t.Fatal(err)
 	}
 

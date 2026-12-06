@@ -16,7 +16,7 @@ const form = useForm<MenuFormData>({
     path: '',
     sort_order: 0,
     is_active: true,
-    actions: ['view'],
+    create_view_permission: true,
 });
 </script>
 
