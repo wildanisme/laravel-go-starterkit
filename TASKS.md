@@ -1,0 +1,138 @@
+# Starter Kit Laravel for Go — Task Tracker
+
+Status: `[ ]` belum · `[~]` sedang dikerjakan · `[x]` selesai
+
+Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:check`, `npm run check`, `npm run build`, lalu review oleh Anda sebelum lanjut ke fase berikutnya.
+
+## Progres
+
+| Fase | Judul | Task | Selesai |
+|---|---|---|---|
+| 0 | Keputusan desain | 6 | 0 |
+| 1 | Fondasi data, blameable, audit | 14 | 2 |
+| 2 | Autentikasi | 13 | 0 |
+| 3 | RBAC (permission per menu) | 10 | 0 |
+| 4 | Dynamic menu | 6 | 0 |
+| 5 | CRUD admin | 20 | 0 |
+| 6 | Profil & polish | 10 | 0 |
+| **Total** | | **79** | **2 (3%)** |
+
+---
+
+## Fase 0 — Keputusan desain
+
+Default di dalam kurung dipakai jika tidak ada jawaban lain.
+
+- [ ] 0.1 Format nama permission: `<menu-key-jamak>.<aksi>`, mis. `users.soft-delete` (default: ya)
+- [~] 0.2 Soft delete: Users ya · Roles tidak · Menus belum diputuskan
+- [ ] 0.3 Verifikasi email (default: nanti, di luar scope awal)
+- [ ] 0.4 Registrasi publik (default: boleh, user baru dapat role `user`)
+- [ ] 0.5 Library ikon (default: `lucide-vue-next`)
+- [ ] 0.6 Bahasa UI (default: Inggris)
+
+## Fase 1 — Fondasi data, blameable, audit
+
+Migrasi
+- [x] 1.1 Tambah ke `users`: `is_active`, `deleted_at`, `created_by`, `updated_by`, `deleted_by`
+- [x] 1.2 Tabel `roles` (`name` unik, `label`, blameable, tanpa soft delete)
+- [ ] 1.3 Tabel `menus` (`parent_id`, `key` unik, `title`, `icon`, `route`, `sort_order`, `is_active`, soft delete, blameable)
+- [ ] 1.4 Tabel `permissions` (`menu_id` FK cascade, `action`, `name` unik, `label`)
+- [ ] 1.5 Tabel pivot `permission_role` dan `role_user` (unique index, FK cascade)
+- [ ] 1.6 Tabel `audit_logs` (`user_id`, `event`, `auditable_type`, `auditable_id`, `old_values` jsonb, `new_values` jsonb, `ip_address`, `user_agent`, `created_at`)
+
+Model
+- [ ] 1.7 Model `Role`, `Menu`, `Permission`, `AuditLog` + relasi (`belongs_to_many`, `has_many`, `belongs_to`)
+- [ ] 1.8 Scope soft delete (`WhereNull("deleted_at")`) + aksi `SoftDelete` / `Restore`
+- [ ] 1.9 Factory untuk setiap model baru
+
+Blameable
+- [ ] 1.10 Helper `blame.UserID(ctx)` yang aman di request, job, command, dan seeder
+- [ ] 1.11 Hook `Creating` / `Updating` di model yang blameable
+
+Audit log
+- [ ] 1.12 Listener generik `model.Created/Updated/Deleted` → `audit_logs` (`ListenAtDispatch`, saring kolom sensitif)
+- [ ] 1.13 Fungsi `audit.Record(ctx, event, ...)` untuk event non-model (login, logout, restore, sync role)
+- [ ] 1.14 Test: blameable terisi, audit tercatat beserta old/new values, password tidak ikut tercatat
+
+## Fase 2 — Autentikasi
+
+- [ ] 2.1 Instal `lucide-vue-next`, buat komponen UI dasar (`Button`, `Input`, `Label`, `Checkbox`, `InputError`)
+- [ ] 2.2 `GuestLayout` untuk halaman auth
+- [ ] 2.3 Login (`sessions.Create/Store`), remember me
+- [ ] 2.4 Rate limit login: 5x/menit per email+IP, hanya untuk percobaan gagal
+- [ ] 2.5 Tolak user yang `is_active = false` atau sudah dihapus
+- [ ] 2.6 Logout (`sessions.Destroy`) + `ClearHistory` + `EncryptHistory`
+- [ ] 2.7 Register (`registrations.Create/Store`) + assign role `user` + rate limit
+- [ ] 2.8 Lupa password (`passwords`): kirim link + rate limit
+- [ ] 2.9 Reset password: form, validasi token, cek link kedaluwarsa
+- [ ] 2.10 `MailAddress()` di model `User`
+- [ ] 2.11 Halaman `Dashboard` + route bernama `login`, `dashboard`, `password.reset`
+- [ ] 2.12 Shared props `auth.user` + flash `toast`
+- [ ] 2.13 Test: login sukses/gagal, rate limit, user nonaktif, register, logout, reset password
+
+## Fase 3 — RBAC (permission melekat ke menu)
+
+- [ ] 3.1 Query `user.Permissions(ctx)`: gabungan permission dari semua role, hanya dari menu aktif dan belum dihapus
+- [ ] 3.2 Cache permission per request (sekali query per request)
+- [ ] 3.3 Policy `policies.HasPermission("users.create")` + bypass untuk `super-admin`
+- [ ] 3.4 Middleware route `permission.Require("users.view")`
+- [ ] 3.5 Shared prop `auth.permissions` (daftar nama permission)
+- [ ] 3.6 Composable Vue `useCan()`
+- [ ] 3.7 Seeder permission: aksi per menu
+- [ ] 3.8 Seeder role: `super-admin`, `admin`, `user` + permission-nya
+- [ ] 3.9 Seeder akun admin awal (`admin@example.com`)
+- [ ] 3.10 Test: tanpa login → redirect, tanpa izin → 403, dengan izin → OK, menu nonaktif membatalkan izin, super-admin bebas akses
+
+## Fase 4 — Dynamic menu
+
+- [ ] 4.1 Aksi `actions.MenuTreeFor(ctx, user)`: saring dengan `<key>.view`, grup tampil jika ada anak yang tampil, urut `sort_order`
+- [ ] 4.2 Shared prop `menus`
+- [ ] 4.3 Seeder menu default (Dashboard; Access Management → Users, Roles, Menus; Audit Logs)
+- [ ] 4.4 `AppLayout`: sidebar dinamis + ikon, topbar, dropdown user, menu aktif ter-highlight, responsif (mobile drawer)
+- [ ] 4.5 Komponen toast untuk flash message
+- [ ] 4.6 Test: menu sesuai izin, grup kosong tersembunyi, menu nonaktif tersembunyi
+
+## Fase 5 — CRUD admin
+
+Komponen bersama
+- [ ] 5.1 `DataTable`, `Pagination`, `SearchInput`, `ConfirmModal`, `Badge`
+
+Users
+- [ ] 5.2 Index: pagination, pencarian, filter role/status
+- [ ] 5.3 Create / Edit: assign role, aktif/nonaktif
+- [ ] 5.4 Soft delete + tab Trash + Restore + hapus permanen
+- [ ] 5.5 Larangan: tidak bisa menghapus/menonaktifkan diri sendiri atau super-admin terakhir
+- [ ] 5.6 Test endpoint Users (guest, tanpa izin, input invalid, happy path)
+
+Roles
+- [ ] 5.7 Index + jumlah user per role
+- [ ] 5.8 Create / Edit dengan matriks menu × aksi
+- [ ] 5.9 Hapus role (permanen, ditolak jika masih dipakai user); role `super-admin` dikunci
+- [ ] 5.10 Audit untuk sinkronisasi permission
+- [ ] 5.11 Test endpoint Roles
+
+Menus
+- [ ] 5.12 Index berbentuk pohon (parent/child)
+- [ ] 5.13 Create / Edit: parent, ikon, route, urutan, aktif, daftar aksi (otomatis membuat/menghapus permission)
+- [ ] 5.14 Pengurutan menu (naik/turun)
+- [ ] 5.15 Soft delete + Restore
+- [ ] 5.16 Test endpoint Menus (termasuk sinkronisasi permission)
+
+Audit Logs
+- [ ] 5.17 Index read-only: filter user, model, event, rentang tanggal
+- [ ] 5.18 Detail: diff old/new values
+- [ ] 5.19 Test endpoint Audit Logs
+- [ ] 5.20 Fixture data dan seeder `demo` (opsional: 20 user dummy)
+
+## Fase 6 — Profil & polish
+
+- [ ] 6.1 Profil: ubah nama/email
+- [ ] 6.2 Ganti password (`auth.UpdatePassword`)
+- [ ] 6.3 Logout dari perangkat lain
+- [ ] 6.4 Hapus akun sendiri (konfirmasi password)
+- [ ] 6.5 Dark mode (toggle + tersimpan)
+- [ ] 6.6 Halaman error 403/404/419/500 dengan layout yang selaras
+- [ ] 6.7 Halaman Welcome: link ke Login/Register/Dashboard
+- [ ] 6.8 Test profil
+- [ ] 6.9 README: instalasi, `.env` Postgres, migrate, seed, akun default, cara menambah menu dan permission baru
+- [ ] 6.10 Review akhir: `go vet`, semua test, typecheck, lint, build, uji manual di browser
