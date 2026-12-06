@@ -58,9 +58,25 @@ func Options() laravel.Options {
 }
 
 func share(r *web.Request) (inertia.Props, error) {
+	access, err := models.CurrentAccess(r)
+	if err != nil {
+		return nil, err
+	}
+
 	return inertia.Props{
-		"name":      config.From(r).App.Name,
-		"status":    r.Session().Get("status"),
-		"auth.user": models.CurrentUser(r),
+		"name":              config.From(r).App.Name,
+		"status":            r.Session().Get("status"),
+		"auth.user":         models.CurrentUser(r),
+		"auth.roles":        nonNil(access.Roles),
+		"auth.permissions":  nonNil(access.Permissions),
+		"auth.isSuperAdmin": access.IsSuperAdmin(),
 	}, nil
+}
+
+func nonNil(values []string) []string {
+	if values == nil {
+		return []string{}
+	}
+
+	return values
 }

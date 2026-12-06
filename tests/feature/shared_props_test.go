@@ -23,3 +23,26 @@ func TestSignedInUsersAreSharedWithoutSecrets(t *testing.T) {
 		AssertPropMissing("auth.user.password").
 		AssertPropMissing("auth.user.remember_token")
 }
+
+func TestGuestsShareNoPermissions(t *testing.T) {
+	client := tests.New(t)
+
+	client.Get("/").AssertOK().AssertProp("auth.permissions", []string{}).AssertProp("auth.isSuperAdmin", false)
+}
+
+func TestSignedInUsersShareTheirPermissions(t *testing.T) {
+	client := tests.New(t)
+	user := userWithPermissions(t, client, "users.view", "users.create")
+
+	client.ActingAs(&user).Get("/").
+		AssertOK().
+		AssertProp("auth.permissions", []string{"users.create", "users.view"}).
+		AssertProp("auth.isSuperAdmin", false)
+}
+
+func TestSuperAdminsAreFlagged(t *testing.T) {
+	client := tests.New(t)
+	user := superAdmin(t, client)
+
+	client.ActingAs(&user).Get("/").AssertOK().AssertProp("auth.isSuperAdmin", true)
+}

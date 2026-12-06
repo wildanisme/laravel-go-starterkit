@@ -11,11 +11,11 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 0 | Keputusan desain | 6 | 6 |
 | 1 | Fondasi data, blameable, audit | 14 | 14 |
 | 2 | Autentikasi | 13 | 13 |
-| 3 | RBAC (permission per menu) | 10 | 4 |
+| 3 | RBAC (permission per menu) | 10 | 5 |
 | 4 | Dynamic menu | 6 | 0 |
 | 5 | CRUD admin | 20 | 0 |
 | 6 | Profil & polish | 10 | 0 |
-| **Total** | | **79** | **37 (47%)** |
+| **Total** | | **79** | **38 (48%)** |
 
 ---
 
@@ -76,7 +76,7 @@ Audit log
 - [x] 3.2 Cache permission per request (sekali query per request)
 - [x] 3.3 Policy `models.HasPermission("users.create")` + bypass untuk `super-admin`
 - [x] 3.4 Middleware route `appmiddleware.Can("users.view")`
-- [ ] 3.5 Shared prop `auth.permissions` (daftar nama permission)
+- [x] 3.5 Shared prop `auth.permissions` (daftar nama permission)
 - [ ] 3.6 Composable Vue `useCan()`
 - [ ] 3.7 Seeder permission: aksi per menu
 - [ ] 3.8 Seeder role: `super-admin`, `admin`, `user` + permission-nya

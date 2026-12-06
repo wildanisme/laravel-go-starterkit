@@ -14,6 +14,9 @@ export interface SharedProps {
     status: string | null;
     auth: {
         user: User | null;
+        roles: string[];
+        permissions: string[];
+        isSuperAdmin: boolean;
     };
     [key: string]: unknown;
 }
