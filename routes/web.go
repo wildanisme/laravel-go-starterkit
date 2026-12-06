@@ -10,6 +10,8 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/dashboard"
+	"app/handlers/passwordresetlinks"
+	"app/handlers/passwordresets"
 	"app/handlers/registrations"
 	"app/handlers/sessions"
 	"app/handlers/welcome"
@@ -24,6 +26,14 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 		route.Get("/register", registrations.Create).Name("register")
 		route.Post("/register", registrations.Store).Middleware(middleware.ThrottlePerMinute(5).WithBucket("register"))
+
+		route.Get("/forgot-password", passwordresetlinks.Create).Name("password.request")
+		route.Post("/forgot-password", passwordresetlinks.Store).
+			Middleware(middleware.ThrottlePerMinute(5).WithBucket("password-reset-links"))
+
+		route.Get("/reset-password/{token}", passwordresets.Create).Name("password.reset")
+		route.Post("/reset-password", passwordresets.Store).
+			Middleware(middleware.ThrottlePerMinute(5).WithBucket("password-resets"))
 	})
 
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {

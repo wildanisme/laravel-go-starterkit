@@ -10,12 +10,12 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 |---|---|---|---|
 | 0 | Keputusan desain | 6 | 6 |
 | 1 | Fondasi data, blameable, audit | 14 | 14 |
-| 2 | Autentikasi | 13 | 10 |
+| 2 | Autentikasi | 13 | 12 |
 | 3 | RBAC (permission per menu) | 10 | 0 |
 | 4 | Dynamic menu | 6 | 0 |
 | 5 | CRUD admin | 20 | 0 |
 | 6 | Profil & polish | 10 | 0 |
-| **Total** | | **79** | **30 (38%)** |
+| **Total** | | **79** | **32 (41%)** |
 
 ---
 
@@ -63,8 +63,8 @@ Audit log
 - [x] 2.5 Tolak user yang `is_active = false` atau sudah dihapus
 - [x] 2.6 Logout (`sessions.Destroy`) + `ClearHistory` + `EncryptHistory`
 - [x] 2.7 Register (`registrations.Create/Store`) + assign role `user` + rate limit
-- [ ] 2.8 Lupa password (`passwords`): kirim link + rate limit
-- [ ] 2.9 Reset password: form, validasi token, cek link kedaluwarsa
+- [x] 2.8 Lupa password (`passwords`): kirim link + rate limit
+- [x] 2.9 Reset password: form, validasi token, cek link kedaluwarsa
 - [x] 2.10 `MailAddress()` di model `User`
 - [x] 2.11 Halaman `Dashboard` + route bernama `home` dan `dashboard` (`login` dan `password.reset` dibuat di 2.3 dan 2.9)
 - [x] 2.12 Shared props `auth.user` + flash `toast`
