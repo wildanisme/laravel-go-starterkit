@@ -72,6 +72,8 @@ export interface Permission {
     action: string;
     name: string;
     label: string;
+    menu?: Menu;
+    roles_count?: number;
 }
 
 export interface Menu {

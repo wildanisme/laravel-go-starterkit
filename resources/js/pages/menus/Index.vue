@@ -139,10 +139,21 @@ function tabClass(active: boolean): string {
                         </td>
                         <td class="px-4 py-3 font-mono text-xs">{{ menu.path ?? '—' }}</td>
                         <td class="px-4 py-3">
-                            <div class="flex flex-wrap gap-1">
+                            <span v-if="!menu.path" class="text-xs text-zinc-400">Group</span>
+                            <div v-else class="flex flex-wrap items-center gap-1">
                                 <Badge v-for="permission in menu.permissions" :key="permission.id">{{
                                     permission.action
                                 }}</Badge>
+                                <span v-if="!menu.permissions?.length" class="text-xs text-amber-600"
+                                    >No permissions</span
+                                >
+                                <Link
+                                    v-if="can('permissions.view') && !menu.deleted_at"
+                                    :href="`/permissions?menu=${menu.id}`"
+                                    class="ml-1 text-xs text-zinc-500 underline underline-offset-4 hover:text-zinc-900 dark:hover:text-white"
+                                >
+                                    Manage
+                                </Link>
                             </div>
                         </td>
                         <td class="px-4 py-3">

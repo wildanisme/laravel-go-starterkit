@@ -17,6 +17,7 @@ import (
 	"app/handlers/passwordresetlinks"
 	"app/handlers/passwordresets"
 	"app/handlers/passwords"
+	"app/handlers/permissions"
 	"app/handlers/profile"
 	"app/handlers/registrations"
 	"app/handlers/roles"
@@ -84,6 +85,13 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Put("/menus/{menu}/position", menupositions.Update).Name("menu-positions.update").Middleware(appmiddleware.Can("menus.update"))
 		route.Put("/trashed-menus/{menu}", trashedmenus.Update).Name("trashed-menus.update").Middleware(appmiddleware.Can("menus.restore"))
 		route.Delete("/trashed-menus/{menu}", trashedmenus.Destroy).Name("trashed-menus.destroy").Middleware(appmiddleware.Can("menus.delete"))
+
+		route.Get("/permissions", permissions.Index).Name("permissions.index").Middleware(appmiddleware.Can("permissions.view"))
+		route.Get("/permissions/create", permissions.Create).Name("permissions.create").Middleware(appmiddleware.Can("permissions.create"))
+		route.Post("/permissions", permissions.Store).Name("permissions.store").Middleware(appmiddleware.Can("permissions.create"))
+		route.Get("/permissions/{permission}/edit", permissions.Edit).Name("permissions.edit").Middleware(appmiddleware.Can("permissions.update"))
+		route.Put("/permissions/{permission}", permissions.Update).Name("permissions.update").Middleware(appmiddleware.Can("permissions.update"))
+		route.Delete("/permissions/{permission}", permissions.Destroy).Name("permissions.destroy").Middleware(appmiddleware.Can("permissions.delete"))
 
 		route.Get("/audit-logs", auditlogs.Index).Name("audit-logs.index").Middleware(appmiddleware.Can("audit-logs.view"))
 		route.Get("/audit-logs/{auditLog}", auditlogs.Show).Name("audit-logs.show").Middleware(appmiddleware.Can("audit-logs.view"))

@@ -11,6 +11,7 @@ type Permission struct {
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 
-	Menu  *Menu  `json:"menu,omitzero" model:"belongs_to"`
-	Roles []Role `json:"roles,omitzero" model:"belongs_to_many"`
+	Menu       *Menu  `json:"menu,omitzero" model:"belongs_to"`
+	Roles      []Role `json:"roles,omitzero" model:"belongs_to_many"`
+	RolesCount *int   `json:"roles_count,omitzero" model:"count"`
 }
