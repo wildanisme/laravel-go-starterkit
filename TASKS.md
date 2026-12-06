@@ -8,34 +8,34 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 
 | Fase | Judul | Task | Selesai |
 |---|---|---|---|
-| 0 | Keputusan desain | 6 | 0 |
-| 1 | Fondasi data, blameable, audit | 14 | 2 |
+| 0 | Keputusan desain | 6 | 6 |
+| 1 | Fondasi data, blameable, audit | 14 | 3 |
 | 2 | Autentikasi | 13 | 0 |
 | 3 | RBAC (permission per menu) | 10 | 0 |
 | 4 | Dynamic menu | 6 | 0 |
 | 5 | CRUD admin | 20 | 0 |
 | 6 | Profil & polish | 10 | 0 |
-| **Total** | | **79** | **2 (3%)** |
+| **Total** | | **79** | **9 (11%)** |
 
 ---
 
 ## Fase 0 — Keputusan desain
 
-Default di dalam kurung dipakai jika tidak ada jawaban lain.
+Diputuskan memakai default yang diajukan, kecuali 0.2 (Roles tanpa soft delete).
 
-- [ ] 0.1 Format nama permission: `<menu-key-jamak>.<aksi>`, mis. `users.soft-delete` (default: ya)
-- [~] 0.2 Soft delete: Users ya · Roles tidak · Menus belum diputuskan
-- [ ] 0.3 Verifikasi email (default: nanti, di luar scope awal)
-- [ ] 0.4 Registrasi publik (default: boleh, user baru dapat role `user`)
-- [ ] 0.5 Library ikon (default: `lucide-vue-next`)
-- [ ] 0.6 Bahasa UI (default: Inggris)
+- [x] 0.1 Format nama permission: `<menu-key-jamak>.<aksi>`, mis. `users.soft-delete`
+- [x] 0.2 Soft delete: Users ya · Roles tidak · Menus ya
+- [x] 0.3 Verifikasi email: nanti, di luar scope awal
+- [x] 0.4 Registrasi publik: boleh, user baru dapat role `user`
+- [x] 0.5 Library ikon: `lucide-vue-next`
+- [x] 0.6 Bahasa UI: Inggris
 
 ## Fase 1 — Fondasi data, blameable, audit
 
 Migrasi
 - [x] 1.1 Tambah ke `users`: `is_active`, `deleted_at`, `created_by`, `updated_by`, `deleted_by`
 - [x] 1.2 Tabel `roles` (`name` unik, `label`, blameable, tanpa soft delete)
-- [ ] 1.3 Tabel `menus` (`parent_id`, `key` unik, `title`, `icon`, `route`, `sort_order`, `is_active`, soft delete, blameable)
+- [x] 1.3 Tabel `menus` (`parent_id`, `key` unik, `title`, `icon`, `path`, `sort_order`, `is_active`, soft delete, blameable)
 - [ ] 1.4 Tabel `permissions` (`menu_id` FK cascade, `action`, `name` unik, `label`)
 - [ ] 1.5 Tabel pivot `permission_role` dan `role_user` (unique index, FK cascade)
 - [ ] 1.6 Tabel `audit_logs` (`user_id`, `event`, `auditable_type`, `auditable_id`, `old_values` jsonb, `new_values` jsonb, `ip_address`, `user_agent`, `created_at`)
