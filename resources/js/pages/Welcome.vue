@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { admin } from '@/composables/useAdmin';
-import { Link, usePage } from '@inertiajs/vue3';
+import { usePage } from '@inertiajs/vue3';
+
+import Button from '@/components/ui/Button.vue';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 import type { SharedProps } from '@/types';
@@ -39,9 +41,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <div
-        class="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-white text-[#706f6c]"
-    >
+    <div class="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-paper text-muted">
         <div
             v-if="!rendering"
             class="absolute inset-0 bg-cover bg-top bg-no-repeat opacity-20"
@@ -50,24 +50,10 @@ onUnmounted(() => {
         <canvas ref="canvas" aria-hidden="true" class="pointer-events-none absolute inset-0 size-full" />
 
         <nav class="absolute top-6 right-6 z-10 flex items-center gap-2 text-sm font-medium">
-            <Link
-                v-if="user"
-                :href="admin('/dashboard')"
-                class="rounded-md bg-zinc-900 px-4 py-2 text-white transition hover:bg-zinc-700"
-            >
-                Dashboard
-            </Link>
+            <Button v-if="user" :href="admin('/dashboard')">Dashboard</Button>
             <template v-else>
-                <Link :href="admin('/login')" class="rounded-md px-4 py-2 text-zinc-700 transition hover:bg-zinc-900/5"
-                    >Log in</Link
-                >
-                <Link
-                    v-if="registration"
-                    :href="admin('/register')"
-                    class="rounded-md bg-zinc-900 px-4 py-2 text-white transition hover:bg-zinc-700"
-                >
-                    Register
-                </Link>
+                <Button variant="ghost" :href="admin('/login')">Log in</Button>
+                <Button v-if="registration" :href="admin('/register')">Register</Button>
             </template>
         </nav>
 
@@ -81,7 +67,8 @@ onUnmounted(() => {
             <a
                 :href="docs"
                 target="_blank"
-                class="font-medium text-zinc-450 underline decoration-zinc-500/30 underline-offset-4 transition hover:decoration-zinc-500 text-[11px]"
+                rel="noopener"
+                class="rounded-chip text-xs font-medium text-muted underline decoration-rule-2 underline-offset-4 transition-colors duration-(--dur-micro) hover:text-ink hover:decoration-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
                 Documentation
             </a>

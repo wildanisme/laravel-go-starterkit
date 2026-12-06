@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { admin } from '@/composables/useAdmin';
-import { Head, Link, usePage } from '@inertiajs/vue3';
+import { Head, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 import AppLogo from '@/components/AppLogo.vue';
+import Button from '@/components/ui/Button.vue';
 import type { SharedProps } from '@/types';
 
 const props = defineProps<{
@@ -34,28 +35,25 @@ const signedIn = computed(() => Boolean(usePage<SharedProps>().props.auth?.user)
 
 <template>
     <Head :title="content.title" />
-    <div class="flex min-h-screen flex-col items-center justify-center px-6 text-center">
-        <AppLogo class="mb-10" />
-        <p class="font-mono text-sm text-zinc-500 dark:text-zinc-400">{{ error.status }}</p>
-        <h1 class="mt-2 text-2xl font-semibold tracking-tight">{{ content.title }}</h1>
-        <p class="mt-2 max-w-md text-sm text-zinc-600 dark:text-zinc-400">
-            {{ error.status === 403 && error.message ? error.message : content.description }}
-        </p>
-        <div class="mt-8 flex gap-3 text-sm font-medium">
-            <button
-                v-if="error.status === 419"
-                type="button"
-                class="rounded-md bg-zinc-900 px-4 py-2 text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900"
-                @click="reload"
-            >
-                Refresh
-            </button>
-            <Link
-                :href="signedIn ? admin('/dashboard') : '/'"
-                class="rounded-md border border-zinc-300 px-4 py-2 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-            >
-                {{ signedIn ? 'Back to dashboard' : 'Go home' }}
-            </Link>
-        </div>
+    <div class="flex min-h-screen flex-col bg-paper">
+        <header class="flex h-14 items-center border-b border-rule px-4 sm:px-6">
+            <AppLogo />
+        </header>
+        <main class="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-4 py-12">
+            <p class="measured text-sm text-cool">{{ error.status }}</p>
+            <h1 class="mt-2 text-display">{{ content.title }}</h1>
+            <p class="mt-3 text-muted">
+                {{ error.status === 403 && error.message ? error.message : content.description }}
+            </p>
+            <div class="mt-8 flex gap-2">
+                <Button v-if="error.status === 419" @click="reload">Refresh</Button>
+                <Button
+                    :variant="error.status === 419 ? 'secondary' : 'primary'"
+                    :href="signedIn ? admin('/dashboard') : '/'"
+                >
+                    {{ signedIn ? 'Back to dashboard' : 'Go home' }}
+                </Button>
+            </div>
+        </main>
     </div>
 </template>

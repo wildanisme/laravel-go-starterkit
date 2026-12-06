@@ -111,7 +111,9 @@ function deleteAccount() {
                         />
                     </Field>
                     <div>
-                        <Button type="submit" :disabled="password.processing">Update password</Button>
+                        <Button type="submit" variant="secondary" :disabled="password.processing"
+                            >Update password</Button
+                        >
                     </div>
                 </form>
             </Card>
@@ -148,7 +150,7 @@ function deleteAccount() {
                 description="Your account is deactivated right away. An administrator can still restore it from the trash."
                 tone="danger"
             >
-                <Button variant="danger" @click="confirmingDeletion = true">Delete account</Button>
+                <Button variant="secondary" class="text-bad" @click="confirmingDeletion = true">Delete account</Button>
             </Card>
         </div>
 

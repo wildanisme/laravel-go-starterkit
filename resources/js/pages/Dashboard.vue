@@ -1,19 +1,51 @@
 <script setup lang="ts">
-import { usePage } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
+import { ChevronRight } from 'lucide-vue-next';
 import { computed } from 'vue';
 
+import NavIcon from '@/components/NavIcon.vue';
+import { admin } from '@/composables/useAdmin';
 import AppLayout from '@/layouts/AppLayout.vue';
-import type { SharedProps } from '@/types';
+import type { NavItem, SharedProps } from '@/types';
 
-const user = computed(() => usePage<SharedProps>().props.auth.user);
+const page = usePage<SharedProps>();
+const user = computed(() => page.props.auth.user);
+
+const pages = computed(() => {
+    const flat: { item: NavItem; group: string | null }[] = [];
+    const walk = (items: NavItem[], group: string | null) => {
+        for (const item of items) {
+            if (item.path && item.key !== 'dashboard') flat.push({ item, group });
+            walk(item.children, item.path ? group : item.title);
+        }
+    };
+    walk(page.props.navigation, null);
+
+    return flat;
+});
 </script>
 
 <template>
     <AppLayout title="Dashboard">
-        <section class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-            <p class="text-zinc-600 dark:text-zinc-400">
-                Welcome back, <span class="font-medium text-zinc-900 dark:text-zinc-100">{{ user?.name }}</span>.
-            </p>
-        </section>
+        <h2 class="text-display">Welcome back, {{ user?.name }}</h2>
+        <p class="mt-2 text-muted">
+            <template v-if="pages.length">These are the pages your roles let you open.</template>
+            <template v-else>Your roles don’t open any other pages yet. Ask an administrator for access.</template>
+        </p>
+
+        <ul v-if="pages.length" class="mt-8 grid max-w-2xl border-t border-rule">
+            <li v-for="{ item, group } in pages" :key="item.key" class="border-b border-rule">
+                <Link
+                    :href="admin(item.path!)"
+                    class="group flex h-14 items-center gap-3 px-1 transition-colors duration-(--dur-micro) hover:bg-paper-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+                >
+                    <NavIcon :name="item.icon" class="text-muted" />
+                    <span class="font-medium">{{ item.title }}</span>
+                    <span v-if="group" class="text-sm text-muted">in {{ group }}</span>
+                    <span class="measured ml-auto text-xs text-muted">{{ admin(item.path!) }}</span>
+                    <ChevronRight class="size-4 text-muted group-hover:text-ink" aria-hidden="true" />
+                </Link>
+            </li>
+        </ul>
     </AppLayout>
 </template>
