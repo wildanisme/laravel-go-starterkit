@@ -94,7 +94,7 @@ func share(r *web.Request) (inertia.Props, error) {
 // impersonatorOf names the super-admin behind an impersonated session, for
 // the banner that lets them stop...
 func impersonatorOf(r *web.Request) (any, error) {
-	id, ok := actions.Impersonator(r)
+	id, ok := models.Impersonator(r)
 	if !ok {
 		return nil, nil
 	}

@@ -12,4 +12,5 @@ var All = []db.Migration{
 	{Name: "2026_12_06_153554_create_permissions_table", Run: createPermissionsTable},
 	{Name: "2026_12_06_153607_create_role_pivot_tables", Run: createRolePivotTables},
 	{Name: "2026_12_06_153624_create_audit_logs_table", Run: createAuditLogsTable},
+	{Name: "2026_12_06_170534_add_impersonator_id_to_audit_logs_table", Run: addImpersonatorIdToAuditLogsTable},
 }

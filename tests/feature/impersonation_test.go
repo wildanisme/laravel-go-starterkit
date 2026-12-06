@@ -87,3 +87,20 @@ func TestStoppingWithoutImpersonatingIsForbidden(t *testing.T) {
 
 	client.Delete("/administrator/impersonation").AssertForbidden()
 }
+
+func TestChangesMadeWhileImpersonatingNameTheSuperAdmin(t *testing.T) {
+	client := tests.New(t)
+	client.Seed("menus")
+	admin := superAdmin(t, client)
+	target := userWithPermissions(t, client, "users.view", "users.soft-delete")
+	victim := client.Create(factories.User)
+	logIn(client, admin)
+	client.Post(fmt.Sprintf("/administrator/users/%d/impersonation", target.ID), nil)
+
+	client.Delete(fmt.Sprintf("/administrator/users/%d", victim.ID))
+
+	client.AssertDatabaseHas("audit_logs", db.Values{
+		"event": "trashed", "auditable_id": victim.ID, "user_id": target.ID, "impersonator_id": admin.ID,
+	})
+	client.AssertDatabaseHas("audit_logs", db.Values{"event": "impersonation-started", "impersonator_id": nil})
+}

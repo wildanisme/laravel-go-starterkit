@@ -10,21 +10,13 @@ import (
 	"app/models"
 )
 
-const impersonatorKey = "impersonator_id"
-
-// Impersonator returns the ID of the super-admin signed in as someone else
-// in this session.
-func Impersonator(r *web.Request) (int64, bool) {
-	return r.Session().Value[int64](impersonatorKey)
-}
-
 func StartImpersonating(r *web.Request, target *models.User) error {
 	admin := models.CurrentUser(r)
 
 	if err := auth.Login(r, target, false); err != nil {
 		return err
 	}
-	r.Session().Put(impersonatorKey, admin.ID)
+	models.RememberImpersonator(r, admin.ID)
 
 	return audit.Record(r, audit.Entry{Event: "impersonation-started", Type: "users", ID: &target.ID, UserID: &admin.ID})
 }
@@ -33,12 +25,12 @@ func StartImpersonating(r *web.Request, target *models.User) error {
 // super-admin's own account was trashed meanwhile, and the session is then
 // logged out instead...
 func StopImpersonating(r *web.Request) (bool, error) {
-	adminID, ok := Impersonator(r)
+	adminID, ok := models.Impersonator(r)
 	if !ok {
 		return false, nil
 	}
 	target := models.CurrentUser(r)
-	r.Session().Forget(impersonatorKey)
+	models.ForgetImpersonator(r)
 
 	admin, err := model.Query[models.User]().Scope(models.WithoutTrashed).Find(r, adminID)
 	if db.IsNotFound(err) {

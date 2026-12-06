@@ -13,7 +13,7 @@ import (
 )
 
 func Store(r *web.Request) *web.Response {
-	if _, ok := actions.Impersonator(r); ok {
+	if _, ok := models.Impersonator(r); ok {
 		return web.Abort(http.StatusForbidden)
 	}
 
@@ -35,7 +35,7 @@ func Store(r *web.Request) *web.Response {
 }
 
 func Destroy(r *web.Request) *web.Response {
-	if _, ok := actions.Impersonator(r); !ok {
+	if _, ok := models.Impersonator(r); !ok {
 		return web.Abort(http.StatusForbidden)
 	}
 

@@ -44,6 +44,11 @@ func Record(ctx context.Context, entry Entry) error {
 	if req, ok := requestFrom(ctx); ok {
 		log.IPAddress = &req.ip
 		log.UserAgent = &req.userAgent
+		// The start and stop events are written by the super-admin themselves,
+		// so an impersonator equal to the actor is not an impersonation...
+		if req.impersonator != nil && (log.UserID == nil || *req.impersonator != *log.UserID) {
+			log.ImpersonatorID = req.impersonator
+		}
 	}
 
 	if err := model.Create(ctx, &log); err != nil {
