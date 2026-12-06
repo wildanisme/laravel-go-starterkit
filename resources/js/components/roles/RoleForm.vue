@@ -66,7 +66,7 @@ function title(menu: Menu): string {
                     placeholder="e.g. editor"
                     :invalid="!!form.errors.name"
                 />
-                <template #hint>Lowercase letters, numbers, and dashes.</template>
+                <template #hint><span class="text-xs text-zinc-500">Lowercase, numbers, dashes</span></template>
             </Field>
         </div>
 
