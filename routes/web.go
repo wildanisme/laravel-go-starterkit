@@ -10,11 +10,14 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/dashboard"
+	"app/handlers/menupositions"
+	"app/handlers/menus"
 	"app/handlers/passwordresetlinks"
 	"app/handlers/passwordresets"
 	"app/handlers/registrations"
 	"app/handlers/roles"
 	"app/handlers/sessions"
+	"app/handlers/trashedmenus"
 	"app/handlers/trashedusers"
 	"app/handlers/users"
 	"app/handlers/welcome"
@@ -59,6 +62,16 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/roles/{role}/edit", roles.Edit).Name("roles.edit").Middleware(appmiddleware.Can("roles.update"))
 		route.Put("/roles/{role}", roles.Update).Name("roles.update").Middleware(appmiddleware.Can("roles.update"))
 		route.Delete("/roles/{role}", roles.Destroy).Name("roles.destroy").Middleware(appmiddleware.Can("roles.delete"))
+
+		route.Get("/menus", menus.Index).Name("menus.index").Middleware(appmiddleware.Can("menus.view"))
+		route.Get("/menus/create", menus.Create).Name("menus.create").Middleware(appmiddleware.Can("menus.create"))
+		route.Post("/menus", menus.Store).Name("menus.store").Middleware(appmiddleware.Can("menus.create"))
+		route.Get("/menus/{menu}/edit", menus.Edit).Name("menus.edit").Middleware(appmiddleware.Can("menus.update"))
+		route.Put("/menus/{menu}", menus.Update).Name("menus.update").Middleware(appmiddleware.Can("menus.update"))
+		route.Delete("/menus/{menu}", menus.Destroy).Name("menus.destroy").Middleware(appmiddleware.Can("menus.soft-delete"))
+		route.Put("/menus/{menu}/position", menupositions.Update).Name("menu-positions.update").Middleware(appmiddleware.Can("menus.update"))
+		route.Put("/trashed-menus/{menu}", trashedmenus.Update).Name("trashed-menus.update").Middleware(appmiddleware.Can("menus.restore"))
+		route.Delete("/trashed-menus/{menu}", trashedmenus.Destroy).Name("trashed-menus.destroy").Middleware(appmiddleware.Can("menus.delete"))
 	})
 
 	route.Fallback(func(*web.Request) *web.Response {
