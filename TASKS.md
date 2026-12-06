@@ -14,8 +14,8 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 3 | RBAC (permission per menu) | 10 | 10 |
 | 4 | Dynamic menu | 6 | 6 |
 | 5 | CRUD admin | 20 | 20 |
-| 6 | Profil & polish | 10 | 6 |
-| **Total** | | **79** | **75 (95%)** |
+| 6 | Profil & polish | 10 | 7 |
+| **Total** | | **79** | **76 (96%)** |
 
 ---
 
@@ -131,7 +131,7 @@ Audit Logs
 - [x] 6.3 Logout dari perangkat lain
 - [x] 6.4 Hapus akun sendiri (konfirmasi password)
 - [x] 6.5 Dark mode (toggle + tersimpan)
-- [ ] 6.6 Halaman error 403/404/419/500 dengan layout yang selaras
+- [x] 6.6 Halaman error 403/404/419/500 dengan layout yang selaras
 - [ ] 6.7 Halaman Welcome: link ke Login/Register/Dashboard
 - [x] 6.8 Test profil
 - [ ] 6.9 README: instalasi, `.env` Postgres, migrate, seed, akun default, cara menambah menu dan permission baru
