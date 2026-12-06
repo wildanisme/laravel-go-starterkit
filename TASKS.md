@@ -9,13 +9,13 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | Fase | Judul | Task | Selesai |
 |---|---|---|---|
 | 0 | Keputusan desain | 6 | 6 |
-| 1 | Fondasi data, blameable, audit | 14 | 6 |
+| 1 | Fondasi data, blameable, audit | 14 | 7 |
 | 2 | Autentikasi | 13 | 0 |
 | 3 | RBAC (permission per menu) | 10 | 0 |
 | 4 | Dynamic menu | 6 | 0 |
 | 5 | CRUD admin | 20 | 0 |
 | 6 | Profil & polish | 10 | 0 |
-| **Total** | | **79** | **12 (15%)** |
+| **Total** | | **79** | **13 (16%)** |
 
 ---
 
@@ -41,7 +41,7 @@ Migrasi
 - [x] 1.6 Tabel `audit_logs` (`user_id`, `event`, `auditable_type`, `auditable_id`, `old_values` jsonb, `new_values` jsonb, `ip_address`, `user_agent`, `created_at`)
 
 Model
-- [ ] 1.7 Model `Role`, `Menu`, `Permission`, `AuditLog` + relasi (`belongs_to_many`, `has_many`, `belongs_to`)
+- [x] 1.7 Model `Role`, `Menu`, `Permission`, `AuditLog` + relasi (`belongs_to_many`, `has_many`, `belongs_to`)
 - [ ] 1.8 Scope soft delete (`WhereNull("deleted_at")`) + aksi `SoftDelete` / `Restore`
 - [ ] 1.9 Factory untuk setiap model baru
 
