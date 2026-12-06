@@ -14,8 +14,8 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 3 | RBAC (permission per menu) | 10 | 10 |
 | 4 | Dynamic menu | 6 | 6 |
 | 5 | CRUD admin | 20 | 20 |
-| 6 | Profil & polish | 10 | 8 |
-| **Total** | | **79** | **77 (97%)** |
+| 6 | Profil & polish | 10 | 9 |
+| **Total** | | **79** | **78 (99%)** |
 
 ---
 
@@ -134,5 +134,5 @@ Audit Logs
 - [x] 6.6 Halaman error 403/404/419/500 dengan layout yang selaras
 - [x] 6.7 Halaman Welcome: link ke Login/Register/Dashboard
 - [x] 6.8 Test profil
-- [ ] 6.9 README: instalasi, `.env` Postgres, migrate, seed, akun default, cara menambah menu dan permission baru
+- [x] 6.9 README: instalasi, `.env` Postgres, migrate, seed, akun default, cara menambah menu dan permission baru
 - [ ] 6.10 Review akhir: `go vet`, semua test, typecheck, lint, build, uji manual di browser
