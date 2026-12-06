@@ -1,4 +1,10 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Console (deal 2/3, seed admin-console-managing-users-8747·13d818fe·2026-12-06·r0) · redesign: full
+ * nav: collapsible sidebar rail with a menu tree, groups open and close · signature: the permission matrix and the audit trail, people in amber, system values in cool mono · states: empty, error, disabled, focus, trashed, inactive · console: paper (light) and graphite (dark)
+ * axes: dark/grotesk-sans/chromatic-amber · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: E, the old screens mixed stock zinc utilities and card-in-card panels; every surface now reads from the Console tokens and tables lose their outer card */
 @import 'tailwindcss';
+@import './tokens.css';
+@import './base.css' layer(base);
 
 @source '../js';
 
@@ -9,14 +15,25 @@
 @source inline("flex items-center justify-between gap-1 rounded-md border border-gray-200 border-gray-300 border-gray-900 bg-gray-900 hover:bg-gray-50 px-3 py-1.5 text-sm text-white text-gray-400 text-gray-700");
 
 @theme {
-    --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+    --breakpoint-nav: 60rem;
 }
 
 @layer base {
-    body {
-        @apply bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100;
+    h1,
+    h2,
+    h3 {
+        max-width: none;
+    }
+
+    input[type='checkbox'] {
+        accent-color: var(--color-accent);
+    }
+}
+
+@layer components {
+    .measured {
+        font-family: var(--font-outlier);
+        font-size: var(--text-sm);
+        font-variant-numeric: tabular-nums slashed-zero;
     }
 }
