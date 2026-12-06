@@ -12,6 +12,15 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* rail: the desktop sidebar folded to icons; never the mobile drawer... */
+@custom-variant rail {
+    @media (width >= 60rem) {
+        &:where([data-sidebar='rail'] [data-aside], [data-sidebar='rail'] [data-aside] *) {
+            @slot;
+        }
+    }
+}
+
 @source inline("flex items-center justify-between gap-1 rounded-md border border-gray-200 border-gray-300 border-gray-900 bg-gray-900 hover:bg-gray-50 px-3 py-1.5 text-sm text-white text-gray-400 text-gray-700");
 
 @theme {
@@ -19,6 +28,14 @@
 }
 
 @layer base {
+    :root {
+        --aside: var(--sidebar);
+    }
+
+    :root[data-sidebar='rail'] {
+        --aside: var(--sidebar-rail);
+    }
+
     h1,
     h2,
     h3 {

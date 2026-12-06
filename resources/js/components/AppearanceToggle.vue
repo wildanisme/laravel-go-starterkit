@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Monitor, Moon, Sun } from 'lucide-vue-next';
+
 import { type Appearance, useAppearance } from '@/composables/useAppearance';
 
 const { appearance, set } = useAppearance();
@@ -11,19 +12,22 @@ const choices: { value: Appearance; label: string; icon: typeof Sun }[] = [
 </script>
 
 <template>
-    <div role="radiogroup" aria-label="Theme" class="inline-flex gap-1 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800">
+    <div
+        role="radiogroup"
+        aria-label="Theme"
+        class="inline-flex gap-0.5 rounded-pill border border-rule bg-paper-3 p-0.5"
+    >
         <button
             v-for="choice in choices"
             :key="choice.value"
             type="button"
             role="radio"
             :aria-checked="appearance === choice.value"
-            :title="choice.label"
-            class="flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium"
+            class="flex h-7 items-center gap-1.5 rounded-chip px-2.5 text-xs font-medium transition-colors duration-(--dur-micro) focus-visible:outline-2 focus-visible:outline-focus"
             :class="
                 appearance === choice.value
-                    ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-white'
-                    : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+                    ? 'border border-rule-2 bg-paper-2 text-ink'
+                    : 'border border-transparent text-muted hover:text-ink'
             "
             @click="set(choice.value)"
         >

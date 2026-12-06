@@ -16,8 +16,8 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 5 | CRUD admin | 20 | 20 |
 | 6 | Profil & polish | 10 | 10 |
 | 7 | Menu & Permission terpisah | 6 | 6 |
-| 8 | Redesain (Hallmark · Console) | 10 | 4 |
-| **Total** | | **95** | **89 (94%)** |
+| 8 | Redesain (Hallmark · Console) | 10 | 5 |
+| **Total** | | **95** | **90 (95%)** |
 
 ---
 
@@ -156,7 +156,7 @@ Permission tetap wajib terikat ke menu halaman (yang punya path); grup tidak pun
 - [x] 8.2 Registrasi bisa dinyalakan/dimatikan lewat `REGISTRATION_ENABLED`
 - [x] 8.3 Token tema Console (graphite + paper), font Host Grotesk + Atkinson Hyperlegible Mono, base CSS
 - [x] 8.4 Komponen UI dasar (button, input, select, checkbox, badge, tabel, pagination, dialog, toast)
-- [ ] 8.5 Shell: sidebar bisa collapse (tersimpan), menu tree dengan grup buka/tutup, drawer mobile
+- [x] 8.5 Shell: sidebar bisa collapse (tersimpan), menu tree dengan grup buka/tutup, drawer mobile
 - [ ] 8.6 Halaman auth + GuestLayout
 - [ ] 8.7 Users dan Roles
 - [ ] 8.8 Menus, Permissions, dan Audit Logs

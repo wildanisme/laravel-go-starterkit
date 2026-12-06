@@ -8,8 +8,8 @@ const name = computed(() => usePage<SharedProps>().props.name);
 </script>
 
 <template>
-    <span class="inline-flex items-center gap-2 font-semibold tracking-tight">
-        <span class="grid size-8 place-items-center rounded-md bg-zinc-900 text-white dark:bg-white dark:text-zinc-900">
+    <span class="inline-flex min-w-0 items-center gap-2.5 font-medium tracking-display">
+        <span class="grid size-7 shrink-0 place-items-center rounded-pill bg-ink text-paper">
             <svg
                 viewBox="0 0 24 24"
                 class="size-4"
@@ -22,6 +22,6 @@ const name = computed(() => usePage<SharedProps>().props.name);
                 <path d="M10 9h9" stroke-linecap="round" />
             </svg>
         </span>
-        <span>{{ name }}</span>
+        <span class="truncate rail:sr-only">{{ name }}</span>
     </span>
 </template>

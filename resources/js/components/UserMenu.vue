@@ -33,37 +33,35 @@ onBeforeUnmount(() => {
     <div v-if="user" ref="root" class="relative">
         <button
             type="button"
-            class="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            class="flex h-9 items-center gap-2 rounded-pill pr-2 pl-1 text-sm text-ink transition-colors duration-(--dur-micro) hover:bg-paper-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             :aria-expanded="open"
             aria-haspopup="menu"
             @click="open = !open"
         >
-            <span
-                class="grid size-7 place-items-center rounded-full bg-zinc-200 text-xs font-semibold text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200"
-            >
+            <span class="grid size-7 place-items-center rounded-pill bg-accent-soft text-xs font-medium text-ink">
                 {{ user.name.charAt(0).toUpperCase() }}
             </span>
-            <span class="hidden font-medium sm:inline">{{ user.name }}</span>
-            <ChevronDown class="size-4 text-zinc-400" aria-hidden="true" />
+            <span class="hidden max-w-40 truncate font-medium sm:inline">{{ user.name }}</span>
+            <ChevronDown class="size-4 text-muted" aria-hidden="true" />
         </button>
 
         <div
             v-show="open"
             role="menu"
-            class="absolute right-0 z-30 mt-2 w-64 rounded-lg border border-zinc-200 bg-white p-1 shadow-lg dark:border-zinc-800 dark:bg-zinc-900"
+            class="absolute right-0 z-(--z-dropdown) mt-2 w-64 rounded-card border border-rule-2 bg-paper-2 p-1"
         >
             <div class="px-3 py-2">
-                <p class="truncate text-sm font-medium">{{ user.name }}</p>
-                <p class="truncate text-xs text-zinc-500 dark:text-zinc-400">{{ user.email }}</p>
+                <p class="truncate text-sm font-medium text-ink">{{ user.name }}</p>
+                <p class="measured truncate text-xs text-muted">{{ user.email }}</p>
             </div>
             <div class="px-3 pb-2">
                 <AppearanceToggle />
             </div>
-            <div class="my-1 h-px bg-zinc-100 dark:bg-zinc-800" />
+            <div class="my-1 h-px bg-rule" />
             <Link
                 :href="admin('/profile')"
                 role="menuitem"
-                class="flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                class="flex h-9 items-center gap-2 rounded-pill px-3 text-sm text-ink-2 transition-colors duration-(--dur-micro) hover:bg-paper-3 hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
             >
                 <UserRound class="size-4" aria-hidden="true" />
                 Profile
@@ -73,7 +71,7 @@ onBeforeUnmount(() => {
                 method="delete"
                 as="button"
                 role="menuitem"
-                class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                class="flex h-9 w-full items-center gap-2 rounded-pill px-3 text-sm text-ink-2 transition-colors duration-(--dur-micro) hover:bg-paper-3 hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
             >
                 <LogOut class="size-4" aria-hidden="true" />
                 Log out
