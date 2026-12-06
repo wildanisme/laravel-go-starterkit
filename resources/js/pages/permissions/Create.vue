@@ -83,7 +83,7 @@ watch(
                     Permission name:
                     <code class="measured font-medium">{{ menu?.key ?? 'menu' }}.{{ form.action || 'action' }}</code>
                     <span class="block text-xs text-muted">
-                        The menu and action can't change later, because routes check this name.
+                        The menu and action can’t change later, because routes check this name.
                     </span>
                 </p>
             </div>

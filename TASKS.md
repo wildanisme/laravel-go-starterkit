@@ -16,8 +16,8 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 5 | CRUD admin | 20 | 20 |
 | 6 | Profil & polish | 10 | 10 |
 | 7 | Menu & Permission terpisah | 6 | 6 |
-| 8 | Redesain (Hallmark · Console) | 10 | 9 |
-| **Total** | | **95** | **94 (99%)** |
+| 8 | Redesain (Hallmark · Console) | 10 | 10 |
+| **Total** | | **95** | **95 (100%)** |
 
 ---
 
@@ -161,4 +161,4 @@ Permission tetap wajib terikat ke menu halaman (yang punya path); grup tidak pun
 - [x] 8.7 Users dan Roles
 - [x] 8.8 Menus, Permissions, dan Audit Logs
 - [x] 8.9 Dashboard, Profile, Error, Welcome
-- [ ] 8.10 Sweep: sloplint, test, typecheck, build, cek browser, README
+- [x] 8.10 Sweep: sloplint, test, typecheck, build, cek browser, README

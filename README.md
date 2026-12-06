@@ -4,15 +4,17 @@ An admin starter kit built on [Laravel for Go](https://laravel.com/go/docs), wit
 
 ## Features
 
-- **Authentication**: login with remember me, registration, forgot and reset password, and rate limiting on every sensitive form. Inactive or trashed accounts cannot log in.
+- **Admin under `/administrator`**: the panel and its sign-in pages live at `/administrator/...` (`/administrator` itself opens the dashboard); the public welcome page stays at `/`.
+- **Authentication**: login with remember me, registration (can be switched off), forgot and reset password, and rate limiting on every sensitive form. Inactive or trashed accounts cannot log in.
 - **Menu-bound permissions**: every permission belongs to a page menu and is named `<menu-key>.<action>`, such as `users.view` or `users.soft-delete`. Deactivating or trashing a menu (or its group) revokes its permissions everywhere.
 - **Groups and pages**: a menu is either a *group* (no path, holds pages, owns no permissions) or a *page* (has a path, owns permissions). A group shows in the sidebar, and counts as selected in the role matrix, whenever at least one of its pages does.
 - **Roles**: assign permissions to roles with a menu × action matrix. `super-admin` always has every permission, and new registrations get the `user` role.
-- **Dynamic sidebar**: built from the menus table and filtered by `<key>.view`. Groups only show when at least one child is visible.
+- **Dynamic sidebar**: built from the menus table and filtered by `<key>.view`, shown as a tree whose groups open and close. Groups only show when at least one child is visible. The sidebar folds to an icon rail (header button or Ctrl/Cmd+B) and becomes a drawer on narrow screens; both choices are remembered per browser.
 - **Admin CRUD**: Users (soft delete, trash, restore), Roles (permission matrix grouped by menu group), Menus (tree, reordering, soft delete), Permissions (pick a page menu, then an action), and a read-only Audit Log browser with a before/after diff.
 - **Audit log**: every create, update, trash, restore, and delete on users, roles, menus, and permissions is recorded with the acting user, IP address, and user agent. Logins, logouts, password changes, and role/permission syncs are recorded too. Passwords and tokens are never stored.
 - **Blameable**: `created_by`, `updated_by`, and `deleted_by` are filled automatically from the logged-in user.
 - **Profile**: edit name and email, change password, log out other devices, delete your own account, and switch between light, dark, and system themes.
+- **Console theme**: a restrained admin look (Host Grotesk text, Atkinson Hyperlegible Mono for values the system wrote such as permission names, paths, timestamps and IPs) with a light "paper" and dark "graphite" colourway. All colours and fonts are tokens in `resources/css/tokens.css`.
 
 ## Requirements
 
@@ -50,7 +52,17 @@ Start the app, queue worker, and Vite together:
 npm run dev
 ```
 
+Open <http://localhost:8000/administrator> and log in with a default account below.
+
 You can use `laravel <command>` instead of `go run . <command>` if the `laravel` CLI is installed.
+
+### Configuration
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `REGISTRATION_ENABLED` | `true` | When `false`, `/administrator/register` answers 404 and the sign-up links disappear; admins still add users from the Users page. |
+
+The admin path itself is `routes.AdminPrefix` in `routes/web.go`. Menu paths are stored relative to it (`/users`, not `/administrator/users`), so changing the prefix needs no data migration.
 
 ## Default accounts
 
@@ -86,7 +98,7 @@ Say you want a **Reports** page that only some roles can see or export.
 
 **1. Register the menu and its permissions.** In the UI:
 
-- At **Access Control → Menus**, create the page: key `reports`, path `/reports`, and optionally a group such as Administration. Leave "Create the `reports.view` permission" checked.
+- At **Access Control → Menus**, create the page: key `reports`, path `/reports` (relative to `/administrator`), and optionally a group such as Administration. Leave "Create the `reports.view` permission" checked.
 - At **Access Control → Permissions**, add the other actions: pick the Reports menu and enter `export`. That creates `reports.export`.
 
 Or add it to `defaultMenus` in `database/seeders/menus.go` so every environment gets it:
@@ -99,7 +111,7 @@ Then run `go run . db:seed menus`, or just `go run . db:seed`. The seeder only a
 
 A menu's key, and a permission's menu and action, can't change after they're created, since route guards check the resulting names. Only titles and labels are editable.
 
-**2. Add the handler and routes.** Protect each route with the permission it needs:
+**2. Add the handler and routes** inside the `auth.Authenticate` group in `routes/web.go`, which already sits under the `/administrator` prefix. Protect each route with the permission it needs:
 
 ```go
 route.Get("/reports", reports.Index).Name("reports.index").
@@ -149,7 +161,8 @@ For events that aren't model changes, call `audit.Record(ctx, audit.Entry{Event:
 | `models/` | Models, blameable hooks, soft delete scopes, and `Access` (roles and permissions, cached per request) |
 | `listeners/` | Audit listeners for model events |
 | `database/` | Migrations, seeders (`menus`, `roles`, `users`, `demo`), and factories |
-| `resources/js/` | Pages, layouts, UI components, and the `useCan`, `useToasts`, and `useAppearance` composables |
+| `resources/js/` | Pages, layouts, UI components, and the `useCan`, `useToasts`, `useAppearance`, `useSidebar`, and `admin()` (prefixes admin paths) composables |
+| `resources/css/` | `tokens.css` (Console theme tokens, both colourways), `base.css`, and `app.css` |
 | `tests/feature/` | HTTP feature tests |
 
 ## Development

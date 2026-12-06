@@ -33,7 +33,7 @@ onBeforeUnmount(() => {
     <div v-if="user" ref="root" class="relative">
         <button
             type="button"
-            class="flex h-9 items-center gap-2 rounded-pill pr-2 pl-1 text-sm text-ink transition-colors duration-(--dur-micro) hover:bg-paper-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            class="flex h-9 items-center gap-2 rounded-pill pr-2 pl-1 text-sm whitespace-nowrap text-ink transition-colors duration-(--dur-micro) hover:bg-paper-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             :aria-expanded="open"
             aria-haspopup="menu"
             @click="open = !open"

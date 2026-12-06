@@ -2,6 +2,8 @@
  * nav: collapsible sidebar rail with a menu tree, groups open and close · signature: the permission matrix and the audit trail, people in amber, system values in cool mono · states: empty, error, disabled, focus, trashed, inactive · console: paper (light) and graphite (dark)
  * axes: dark/grotesk-sans/chromatic-amber · posture: restrained · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: E, the old screens mixed stock zinc utilities and card-in-card panels; every surface now reads from the Console tokens and tables lose their outer card */
+/* Hallmark · dropped child.icon, @click="drawerOpen = false", @click="drawerOpen = true" · renamed, not lost: NavNode renders item.icon at every depth, and the mobile drawer is a <dialog> opened and closed by openDrawer/closeDrawer */
+/* Hallmark · waive 26b · not a form control, no aria-disabled anywhere · AppLogo is only the mark inside the dashboard link, and that link carries every state */
 @import 'tailwindcss';
 @import './tokens.css';
 @import './base.css' layer(base);
