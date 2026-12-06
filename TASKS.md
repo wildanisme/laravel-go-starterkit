@@ -11,11 +11,11 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 0 | Keputusan desain | 6 | 6 |
 | 1 | Fondasi data, blameable, audit | 14 | 14 |
 | 2 | Autentikasi | 13 | 13 |
-| 3 | RBAC (permission per menu) | 10 | 7 |
+| 3 | RBAC (permission per menu) | 10 | 8 |
 | 4 | Dynamic menu | 6 | 1 |
 | 5 | CRUD admin | 20 | 0 |
 | 6 | Profil & polish | 10 | 0 |
-| **Total** | | **79** | **41 (52%)** |
+| **Total** | | **79** | **42 (53%)** |
 
 ---
 
@@ -79,7 +79,7 @@ Audit log
 - [x] 3.5 Shared prop `auth.permissions` (daftar nama permission)
 - [x] 3.6 Composable Vue `useCan()`
 - [x] 3.7 Seeder permission: aksi per menu (digabung dengan 4.3, karena permission tidak bisa ada tanpa menu)
-- [ ] 3.8 Seeder role: `super-admin`, `admin`, `user` + permission-nya
+- [x] 3.8 Seeder role: `super-admin`, `admin`, `user` + permission-nya
 - [ ] 3.9 Seeder akun admin awal (`admin@example.com`)
 - [ ] 3.10 Test: tanpa login → redirect, tanpa izin → 403, dengan izin → OK, menu nonaktif membatalkan izin, super-admin bebas akses
 

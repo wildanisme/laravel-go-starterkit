@@ -1,0 +1,66 @@
+package feature_test
+
+import (
+	"context"
+	"slices"
+	"testing"
+
+	"go.laravel.com/model"
+
+	"app/models"
+	"app/tests"
+)
+
+func rolePermissions(t *testing.T, client interface{ Context() context.Context }, name string) []string {
+	t.Helper()
+
+	role, err := model.Query[models.Role]().WhereEq("name", name).First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	names, err := model.Related[models.Permission](&role, "permissions").OrderBy("name").Pluck[string](client.Context(), "name")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return names
+}
+
+func TestTheRolesSeederGrantsDefaultPermissions(t *testing.T) {
+	client := tests.New(t)
+	client.Seed("menus")
+	client.Seed("roles")
+
+	if got := rolePermissions(t, client, models.DefaultRole); !slices.Equal(got, []string{"dashboard.view"}) {
+		t.Errorf("unexpected user permissions: %v", got)
+	}
+
+	admin := rolePermissions(t, client, "admin")
+	if !slices.Contains(admin, "users.create") || slices.Contains(admin, "menus.view") {
+		t.Errorf("expected admin to manage users but not menus, got %v", admin)
+	}
+
+	if got := rolePermissions(t, client, models.SuperAdminRole); len(got) != 0 {
+		t.Errorf("expected super-admin to rely on its bypass, got %v", got)
+	}
+}
+
+func TestRerunningTheRolesSeederKeepsEditedPermissions(t *testing.T) {
+	client := tests.New(t)
+	client.Seed("menus")
+	client.Seed("roles")
+
+	role, err := model.Query[models.Role]().WhereEq("name", models.DefaultRole).First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := model.Sync(client.Context(), &role, "permissions", []int64{}); err != nil {
+		t.Fatal(err)
+	}
+
+	client.Seed("roles")
+
+	if got := rolePermissions(t, client, models.DefaultRole); len(got) != 0 {
+		t.Errorf("expected the edited permissions to survive, got %v", got)
+	}
+}
