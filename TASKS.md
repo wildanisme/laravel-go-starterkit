@@ -13,9 +13,9 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 2 | Autentikasi | 13 | 13 |
 | 3 | RBAC (permission per menu) | 10 | 9 |
 | 4 | Dynamic menu | 6 | 6 |
-| 5 | CRUD admin | 20 | 0 |
+| 5 | CRUD admin | 20 | 1 |
 | 6 | Profil & polish | 10 | 0 |
-| **Total** | | **79** | **48 (61%)** |
+| **Total** | | **79** | **49 (62%)** |
 
 ---
 
@@ -95,7 +95,7 @@ Audit log
 ## Fase 5 — CRUD admin
 
 Komponen bersama
-- [ ] 5.1 `DataTable`, `Pagination`, `SearchInput`, `ConfirmModal`, `Badge`
+- [x] 5.1 `DataTable`, `Pagination`, `SearchInput`, `ConfirmDialog`, `Badge`, `Select`
 
 Users
 - [ ] 5.2 Index: pagination, pencarian, filter role/status

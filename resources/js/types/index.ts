@@ -29,3 +29,27 @@ export interface NavItem {
     path: string | null;
     children: NavItem[];
 }
+
+export interface PaginationLink {
+    url: string | null;
+    label: string;
+    page?: number;
+    active: boolean;
+}
+
+export interface Paginated<T> {
+    data: T[];
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    from: number | null;
+    to: number | null;
+    total: number;
+    links: PaginationLink[];
+}
+
+export interface Column {
+    key: string;
+    label: string;
+    class?: string;
+}
