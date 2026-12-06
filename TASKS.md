@@ -9,13 +9,13 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | Fase | Judul | Task | Selesai |
 |---|---|---|---|
 | 0 | Keputusan desain | 6 | 6 |
-| 1 | Fondasi data, blameable, audit | 14 | 10 |
+| 1 | Fondasi data, blameable, audit | 14 | 11 |
 | 2 | Autentikasi | 13 | 0 |
 | 3 | RBAC (permission per menu) | 10 | 0 |
 | 4 | Dynamic menu | 6 | 0 |
 | 5 | CRUD admin | 20 | 0 |
 | 6 | Profil & polish | 10 | 0 |
-| **Total** | | **79** | **16 (20%)** |
+| **Total** | | **79** | **17 (22%)** |
 
 ---
 
@@ -47,7 +47,7 @@ Model
 
 Blameable
 - [x] 1.10 Helper `blame.UserID(ctx)` yang aman di request, job, command, dan seeder
-- [ ] 1.11 Hook `Creating` / `Updating` di model yang blameable
+- [x] 1.11 Hook `Creating` / `Updating` di model yang blameable
 
 Audit log
 - [ ] 1.12 Listener generik `model.Created/Updated/Deleted` → `audit_logs` (`ListenAtDispatch`, saring kolom sensitif)

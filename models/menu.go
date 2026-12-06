@@ -1,6 +1,11 @@
 package models
 
-import "time"
+import (
+	"context"
+	"time"
+
+	"go.laravel.com/db"
+)
 
 type Menu struct {
 	ID        int64      `json:"id"`
@@ -25,4 +30,16 @@ type Menu struct {
 
 func (m Menu) Active() bool {
 	return m.IsActive == nil || *m.IsActive
+}
+
+func (m *Menu) Creating(ctx context.Context) error {
+	blameCreate(ctx, &m.CreatedBy, &m.UpdatedBy)
+
+	return nil
+}
+
+func (m *Menu) Updating(ctx context.Context, values db.Values) error {
+	blameUpdate(ctx, values)
+
+	return nil
 }

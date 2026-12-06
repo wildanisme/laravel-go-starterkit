@@ -1,6 +1,11 @@
 package models
 
-import "time"
+import (
+	"context"
+	"time"
+
+	"go.laravel.com/db"
+)
 
 type Role struct {
 	ID        int64     `json:"id"`
@@ -15,4 +20,16 @@ type Role struct {
 	UsersCount       *int         `json:"users_count,omitzero" model:"count"`
 	Permissions      []Permission `json:"permissions,omitzero" model:"belongs_to_many"`
 	PermissionsCount *int         `json:"permissions_count,omitzero" model:"count"`
+}
+
+func (r *Role) Creating(ctx context.Context) error {
+	blameCreate(ctx, &r.CreatedBy, &r.UpdatedBy)
+
+	return nil
+}
+
+func (r *Role) Updating(ctx context.Context, values db.Values) error {
+	blameUpdate(ctx, values)
+
+	return nil
 }

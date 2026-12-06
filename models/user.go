@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/db"
 )
 
 type User struct {
@@ -31,4 +32,16 @@ func (u User) Active() bool {
 
 func CurrentUser(ctx context.Context) *User {
 	return auth.User[User](ctx)
+}
+
+func (u *User) Creating(ctx context.Context) error {
+	blameCreate(ctx, &u.CreatedBy, &u.UpdatedBy)
+
+	return nil
+}
+
+func (u *User) Updating(ctx context.Context, values db.Values) error {
+	blameUpdate(ctx, values)
+
+	return nil
 }
