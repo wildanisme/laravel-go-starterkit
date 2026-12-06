@@ -10,12 +10,12 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 |---|---|---|---|
 | 0 | Keputusan desain | 6 | 6 |
 | 1 | Fondasi data, blameable, audit | 14 | 14 |
-| 2 | Autentikasi | 13 | 3 |
+| 2 | Autentikasi | 13 | 4 |
 | 3 | RBAC (permission per menu) | 10 | 0 |
 | 4 | Dynamic menu | 6 | 0 |
 | 5 | CRUD admin | 20 | 0 |
 | 6 | Profil & polish | 10 | 0 |
-| **Total** | | **79** | **23 (29%)** |
+| **Total** | | **79** | **24 (30%)** |
 
 ---
 
@@ -66,7 +66,7 @@ Audit log
 - [ ] 2.8 Lupa password (`passwords`): kirim link + rate limit
 - [ ] 2.9 Reset password: form, validasi token, cek link kedaluwarsa
 - [ ] 2.10 `MailAddress()` di model `User`
-- [ ] 2.11 Halaman `Dashboard` + route bernama `login`, `dashboard`, `password.reset`
+- [x] 2.11 Halaman `Dashboard` + route bernama `home` dan `dashboard` (`login` dan `password.reset` dibuat di 2.3 dan 2.9)
 - [x] 2.12 Shared props `auth.user` + flash `toast`
 - [ ] 2.13 Test: login sukses/gagal, rate limit, user nonaktif, register, logout, reset password
 
