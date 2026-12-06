@@ -131,3 +131,16 @@ func TestUnusedRolesCanBeDeleted(t *testing.T) {
 	client.AssertDatabaseMissing("roles", db.Values{"id": role.ID})
 	client.AssertDatabaseHas("audit_logs", db.Values{"event": "deleted", "auditable_type": "roles", "auditable_id": role.ID})
 }
+
+func TestTheRoleMatrixListsPageMenusWithTheirGroup(t *testing.T) {
+	client := tests.New(t)
+	client.Seed("menus")
+	admin := superAdmin(t, client)
+
+	client.ActingAs(&admin).Get("/roles/create").
+		AssertOK().
+		AssertInertia("roles/Create").
+		AssertProp("menus.0.key", "dashboard").
+		AssertProp("menus.1.key", "users").
+		AssertProp("menus.1.parent.key", "access")
+}
