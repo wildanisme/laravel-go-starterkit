@@ -1,7 +1,17 @@
 package listeners
 
-import laravel "go.laravel.com"
+import (
+	"slices"
 
-var All = []laravel.Listener{
-	laravel.Listen(HandleExample),
-}
+	laravel "go.laravel.com"
+
+	"app/models"
+)
+
+var All = slices.Concat(
+	[]laravel.Listener{laravel.Listen(HandleExample)},
+	audited[models.User]("users"),
+	audited[models.Role]("roles"),
+	audited[models.Menu]("menus"),
+	audited[models.Permission]("permissions"),
+)
