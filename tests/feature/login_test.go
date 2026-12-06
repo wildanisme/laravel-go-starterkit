@@ -6,7 +6,9 @@ import (
 	"testing"
 
 	"go.laravel.com/db"
+	"go.laravel.com/model"
 
+	"app/actions"
 	"app/database/factories"
 	"app/tests"
 )
@@ -94,4 +96,39 @@ func TestRepeatedFailedLoginsAreThrottled(t *testing.T) {
 	client.Post("/login", url.Values{"email": {user.Email}, "password": {"password"}}).
 		AssertInvalid("email").
 		AssertGuest()
+}
+
+func TestInactiveUsersCannotLogIn(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User.State(factories.Inactive))
+
+	client.Post("/login", url.Values{"email": {user.Email}, "password": {"password"}}).
+		AssertInvalidMessage("email", "This account has been deactivated.").
+		AssertGuest()
+}
+
+func TestTrashedUsersCannotLogIn(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+	if err := actions.SoftDelete(client.Context(), &user); err != nil {
+		t.Fatal(err)
+	}
+
+	client.Post("/login", url.Values{"email": {user.Email}, "password": {"password"}}).
+		AssertInvalid("email").
+		AssertGuest()
+}
+
+func TestDeactivatingAUserSignsThemOut(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+
+	client.Post("/login", url.Values{"email": {user.Email}, "password": {"password"}}).AssertRedirect("/dashboard")
+	client.Get("/dashboard").AssertOK()
+
+	if err := model.Update(client.Context(), &user, db.Values{"is_active": false}); err != nil {
+		t.Fatal(err)
+	}
+
+	client.Get("/dashboard").AssertRedirect("/login")
 }

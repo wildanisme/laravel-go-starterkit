@@ -51,15 +51,25 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if err := auth.Attempt(r, form.Email, form.Password, form.Remember); err != nil {
+	user, err := auth.Validate[models.User](r, form.Email, form.Password)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if user == nil {
 		_ = rate.Hit(r, key, loginLimit)
 
-		return web.Fail(err)
+		return web.Invalid("email", "These credentials do not match our records.")
+	}
+	if !user.Active() {
+		return web.Invalid("email", "This account has been deactivated.")
 	}
 
 	_ = rate.Clear(r, key)
 
-	user := models.CurrentUser(r)
+	if err := auth.Login(r, user, form.Remember); err != nil {
+		return web.Fail(err)
+	}
+
 	err = audit.Record(r, audit.Entry{Event: "login", Type: "users", ID: &user.ID, UserID: &user.ID})
 	if err != nil {
 		return web.Fail(err)
