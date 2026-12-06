@@ -14,8 +14,17 @@ type User struct {
 	EmailVerifiedAt *time.Time `json:"email_verified_at"`
 	Password        string     `json:"-"`
 	RememberToken   *string    `json:"-"`
+	IsActive        *bool      `json:"is_active" db:",default"`
+	CreatedBy       *int64     `json:"created_by"`
+	UpdatedBy       *int64     `json:"updated_by"`
+	DeletedBy       *int64     `json:"deleted_by"`
 	CreatedAt       time.Time  `json:"created_at"`
 	UpdatedAt       time.Time  `json:"updated_at"`
+	DeletedAt       *time.Time `json:"deleted_at"`
+}
+
+func (u User) Active() bool {
+	return u.IsActive == nil || *u.IsActive
 }
 
 func CurrentUser(ctx context.Context) *User {
