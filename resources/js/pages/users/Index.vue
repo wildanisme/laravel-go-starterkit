@@ -98,13 +98,7 @@ function tabClass(active: boolean): string {
         </template>
 
         <div class="mb-4 flex gap-6 border-b border-zinc-200 text-sm font-medium dark:border-zinc-800">
-            <Link
-                href="/users"
-                class="-mb-px border-b-2 pb-2"
-                :class="tabClass(!props.filters.trashed)"
-            >
-                Users
-            </Link>
+            <Link href="/users" class="-mb-px border-b-2 pb-2" :class="tabClass(!props.filters.trashed)"> Users </Link>
             <Link
                 v-if="can('users.restore') || can('users.delete')"
                 href="/users?trashed=1"

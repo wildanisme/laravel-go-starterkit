@@ -13,6 +13,7 @@ import (
 	"app/handlers/passwordresetlinks"
 	"app/handlers/passwordresets"
 	"app/handlers/registrations"
+	"app/handlers/roles"
 	"app/handlers/sessions"
 	"app/handlers/trashedusers"
 	"app/handlers/users"
@@ -51,6 +52,13 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Delete("/users/{user}", users.Destroy).Name("users.destroy").Middleware(appmiddleware.Can("users.soft-delete"))
 		route.Put("/trashed-users/{user}", trashedusers.Update).Name("trashed-users.update").Middleware(appmiddleware.Can("users.restore"))
 		route.Delete("/trashed-users/{user}", trashedusers.Destroy).Name("trashed-users.destroy").Middleware(appmiddleware.Can("users.delete"))
+
+		route.Get("/roles", roles.Index).Name("roles.index").Middleware(appmiddleware.Can("roles.view"))
+		route.Get("/roles/create", roles.Create).Name("roles.create").Middleware(appmiddleware.Can("roles.create"))
+		route.Post("/roles", roles.Store).Name("roles.store").Middleware(appmiddleware.Can("roles.create"))
+		route.Get("/roles/{role}/edit", roles.Edit).Name("roles.edit").Middleware(appmiddleware.Can("roles.update"))
+		route.Put("/roles/{role}", roles.Update).Name("roles.update").Middleware(appmiddleware.Can("roles.update"))
+		route.Delete("/roles/{role}", roles.Destroy).Name("roles.destroy").Middleware(appmiddleware.Can("roles.delete"))
 	})
 
 	route.Fallback(func(*web.Request) *web.Response {

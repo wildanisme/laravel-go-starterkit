@@ -65,3 +65,26 @@ export interface Role {
 export interface UserWithRoles extends User {
     roles?: Role[];
 }
+
+export interface Permission {
+    id: number;
+    menu_id: number;
+    action: string;
+    name: string;
+    label: string;
+}
+
+export interface Menu {
+    id: number;
+    parent_id: number | null;
+    key: string;
+    title: string;
+    icon: string | null;
+    path: string | null;
+    sort_order: number;
+    is_active: boolean;
+    deleted_at: string | null;
+    parent?: Menu | null;
+    children?: Menu[];
+    permissions?: Permission[];
+}

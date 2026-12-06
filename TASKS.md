@@ -13,9 +13,9 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 2 | Autentikasi | 13 | 13 |
 | 3 | RBAC (permission per menu) | 10 | 10 |
 | 4 | Dynamic menu | 6 | 6 |
-| 5 | CRUD admin | 20 | 6 |
+| 5 | CRUD admin | 20 | 11 |
 | 6 | Profil & polish | 10 | 0 |
-| **Total** | | **79** | **55 (70%)** |
+| **Total** | | **79** | **60 (76%)** |
 
 ---
 
@@ -105,11 +105,11 @@ Users
 - [x] 5.6 Test endpoint Users (guest, tanpa izin, input invalid, happy path)
 
 Roles
-- [ ] 5.7 Index + jumlah user per role
-- [ ] 5.8 Create / Edit dengan matriks menu × aksi
-- [ ] 5.9 Hapus role (permanen, ditolak jika masih dipakai user); role `super-admin` dikunci
-- [ ] 5.10 Audit untuk sinkronisasi permission
-- [ ] 5.11 Test endpoint Roles
+- [x] 5.7 Index + jumlah user per role
+- [x] 5.8 Create / Edit dengan matriks menu × aksi
+- [x] 5.9 Hapus role (permanen, ditolak jika masih dipakai user); role `super-admin` dikunci
+- [x] 5.10 Audit untuk sinkronisasi permission
+- [x] 5.11 Test endpoint Roles
 
 Menus
 - [ ] 5.12 Index berbentuk pohon (parent/child)
