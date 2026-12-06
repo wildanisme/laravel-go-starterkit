@@ -96,3 +96,19 @@ func TestAuditLogsStoreJSONValues(t *testing.T) {
 		t.Errorf("unexpected audit log: %+v", found)
 	}
 }
+
+func TestAccessFactoriesBuildValidRecords(t *testing.T) {
+	client := tests.New(t)
+
+	permission := client.Create(factories.Permission)
+	role := client.Create(factories.Role)
+	menu := client.Create(factories.Menu.State(factories.InactiveMenu))
+	user := client.Create(factories.User.State(factories.Inactive))
+
+	if permission.MenuID == 0 || role.ID == 0 {
+		t.Errorf("expected persisted records, got permission=%+v role=%+v", permission, role)
+	}
+	if menu.Active() || user.Active() {
+		t.Error("expected the inactive states to persist")
+	}
+}
