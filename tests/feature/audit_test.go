@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/model"
 
 	"app/actions"
+	"app/audit"
 	"app/database/factories"
 	"app/models"
 	"app/tests"
@@ -126,5 +127,30 @@ func TestDeletingAModelAuditsItsLastValues(t *testing.T) {
 	log := logs[len(logs)-1]
 	if log.Event != "deleted" || log.OldValues == nil || log.OldValues.V["name"] != role.Name {
 		t.Errorf("unexpected audit log: %+v", log)
+	}
+}
+
+func TestEventsWithoutAModelCanBeAudited(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+
+	err := audit.Record(client.Context(), audit.Entry{
+		Event:  "login",
+		Type:   "users",
+		ID:     &user.ID,
+		UserID: &user.ID,
+		New:    map[string]any{"remember": true},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	logs := auditLogsFor(t, client, "users", user.ID)
+	log := logs[len(logs)-1]
+	if log.Event != "login" || *log.UserID != user.ID || log.NewValues.V["remember"] != true {
+		t.Errorf("unexpected audit log: %+v", log)
+	}
+	if log.IPAddress != nil {
+		t.Error("expected no IP address outside a request")
 	}
 }

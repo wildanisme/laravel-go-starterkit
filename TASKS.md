@@ -9,13 +9,13 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | Fase | Judul | Task | Selesai |
 |---|---|---|---|
 | 0 | Keputusan desain | 6 | 6 |
-| 1 | Fondasi data, blameable, audit | 14 | 12 |
+| 1 | Fondasi data, blameable, audit | 14 | 13 |
 | 2 | Autentikasi | 13 | 0 |
 | 3 | RBAC (permission per menu) | 10 | 0 |
 | 4 | Dynamic menu | 6 | 0 |
 | 5 | CRUD admin | 20 | 0 |
 | 6 | Profil & polish | 10 | 0 |
-| **Total** | | **79** | **18 (23%)** |
+| **Total** | | **79** | **19 (24%)** |
 
 ---
 
@@ -51,7 +51,7 @@ Blameable
 
 Audit log
 - [x] 1.12 Listener generik `model.Created/Updated/Deleted` → `audit_logs` (`ListenAtDispatch`, saring kolom sensitif)
-- [ ] 1.13 Fungsi `audit.Record(ctx, event, ...)` untuk event non-model (login, logout, restore, sync role)
+- [x] 1.13 Fungsi `audit.Record(ctx, event, ...)` untuk event non-model (login, logout, restore, sync role)
 - [ ] 1.14 Test: blameable terisi, audit tercatat beserta old/new values, password tidak ikut tercatat
 
 ## Fase 2 — Autentikasi
