@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"slices"
 
+	laravel "go.laravel.com"
 	"go.laravel.com/db"
 )
 
@@ -13,6 +14,18 @@ import (
 type Access struct {
 	Roles       []string `json:"roles"`
 	Permissions []string `json:"permissions"`
+}
+
+// AccessFor loads a user's access once per request...
+var AccessFor = laravel.OnceFor(LoadAccess)
+
+func CurrentAccess(ctx context.Context) (Access, error) {
+	user := CurrentUser(ctx)
+	if user == nil {
+		return Access{}, nil
+	}
+
+	return AccessFor(ctx, user.ID)
 }
 
 func (a Access) IsSuperAdmin() bool {
