@@ -2,6 +2,7 @@ package feature_test
 
 import (
 	"context"
+	"net/url"
 	"slices"
 	"testing"
 
@@ -63,4 +64,17 @@ func TestRerunningTheRolesSeederKeepsEditedPermissions(t *testing.T) {
 	if got := rolePermissions(t, client, models.DefaultRole); len(got) != 0 {
 		t.Errorf("expected the edited permissions to survive, got %v", got)
 	}
+}
+
+func TestTheSeededAdminCanLogInAsSuperAdmin(t *testing.T) {
+	client := tests.New(t)
+	client.Seed("menus")
+	client.Seed("roles")
+	client.Seed("users")
+	client.Seed("users")
+
+	client.Post("/login", url.Values{"email": {"admin@example.com"}, "password": {"password"}}).
+		AssertRedirect("/dashboard")
+
+	client.Get("/dashboard").AssertOK().AssertProp("auth.isSuperAdmin", true)
 }
