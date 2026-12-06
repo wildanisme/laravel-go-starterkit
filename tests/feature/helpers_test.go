@@ -65,8 +65,11 @@ func permissionNamed(t *testing.T, ctx context.Context, client *laraveltest.Clie
 	key, action := splitPermission(name)
 	menu := menuKeyed(t, ctx, client, key)
 
-	permission := models.Permission{MenuID: menu.ID, Action: action, Name: name, Label: action}
-	if err := model.Create(ctx, &permission); err != nil {
+	permission, _, err := model.FirstOrCreate[models.Permission](ctx,
+		db.Values{"name": name},
+		db.Values{"menu_id": menu.ID, "action": action, "label": action},
+	)
+	if err != nil {
 		t.Fatal(err)
 	}
 

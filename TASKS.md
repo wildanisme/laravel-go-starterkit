@@ -12,10 +12,10 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 1 | Fondasi data, blameable, audit | 14 | 14 |
 | 2 | Autentikasi | 13 | 13 |
 | 3 | RBAC (permission per menu) | 10 | 9 |
-| 4 | Dynamic menu | 6 | 1 |
+| 4 | Dynamic menu | 6 | 2 |
 | 5 | CRUD admin | 20 | 0 |
 | 6 | Profil & polish | 10 | 0 |
-| **Total** | | **79** | **43 (54%)** |
+| **Total** | | **79** | **44 (56%)** |
 
 ---
 
@@ -85,7 +85,7 @@ Audit log
 
 ## Fase 4 — Dynamic menu
 
-- [ ] 4.1 Aksi `actions.MenuTreeFor(ctx, user)`: saring dengan `<key>.view`, grup tampil jika ada anak yang tampil, urut `sort_order`
+- [x] 4.1 Aksi `actions.Navigation(ctx, access)`: saring dengan `<key>.view`, grup tampil jika ada anak yang tampil, urut `sort_order`
 - [ ] 4.2 Shared prop `menus`
 - [x] 4.3 Seeder menu default (Dashboard; Access Management → Users, Roles, Menus; Audit Logs)
 - [ ] 4.4 `AppLayout`: sidebar dinamis + ikon, topbar, dropdown user, menu aktif ter-highlight, responsif (mobile drawer)
