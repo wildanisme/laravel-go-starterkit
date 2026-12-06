@@ -1,0 +1,34 @@
+[
+ {
+  "shape": "app screen",
+  "theme": "console",
+  "axes": "dark/grotesk-sans/chromatic-amber",
+  "hero": "none (app shell)",
+  "nav": "collapsible sidebar rail with menu tree; drawer under 60rem",
+  "footer": "none",
+  "imagery": "none",
+  "photos": [],
+  "entry": "redesign full",
+  "fingerprint": "hairline tables, amber current place and primary, cool mono system values",
+  "sections": [
+   "shell",
+   "auth",
+   "users",
+   "roles matrix",
+   "menus tree",
+   "permissions",
+   "audit log",
+   "profile",
+   "dashboard page list",
+   "error",
+   "welcome"
+  ],
+  "signature": "the permission matrix and audit trail: people in amber, system values in cool mono",
+  "waived": [
+   "26b"
+  ],
+  "prompt": "redesign admin starter kit, collapsible sidebar + menu tree, /administrator prefix",
+  "date": "2026-12-06",
+  "mode": "build"
+ }
+]
