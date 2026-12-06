@@ -82,3 +82,16 @@ func TestSignedInUsersSkipTheLoginPage(t *testing.T) {
 func upper(s string) string {
 	return strings.ToUpper(s)
 }
+
+func TestRepeatedFailedLoginsAreThrottled(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+
+	for range 5 {
+		client.Post("/login", url.Values{"email": {user.Email}, "password": {"wrong-password"}}).AssertInvalid("email")
+	}
+
+	client.Post("/login", url.Values{"email": {user.Email}, "password": {"password"}}).
+		AssertInvalid("email").
+		AssertGuest()
+}
