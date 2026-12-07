@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"slices"
+	"strings"
 
 	"go.laravel.com/web"
 
@@ -19,16 +20,25 @@ const LocaleCookie = "locale"
 // impersonating), then their browser's languages, then the default. Only
 // active languages count, so switching one off moves its users to the next
 // choice rather than to a half-shown page.
-type SetLocale struct{}
+//
+// Pages outside the panel are the public site, whose address names the
+// language instead; see [PublicLocale].
+type SetLocale struct {
+	AdminPrefix string
+}
 
-func (SetLocale) Handle(r *web.Request, next web.Next) *web.Response {
+func (m SetLocale) Handle(r *web.Request, next web.Next) *web.Response {
 	if err := actions.RefreshTranslations(r); err != nil {
 		return web.Fail(err)
 	}
 
 	translator := services.From(r).Translator
+	locale := resolveLocale(r, translator)
+	if !strings.HasPrefix(r.URL.Path, m.AdminPrefix) {
+		locale = publicLocale(r, translator)
+	}
 
-	return next(r.WithContext(i18n.With(r.Context(), translator, resolveLocale(r, translator))))
+	return next(r.WithContext(i18n.With(r.Context(), translator, locale)))
 }
 
 func resolveLocale(r *web.Request, translator *i18n.Translator) string {

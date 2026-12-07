@@ -3,12 +3,15 @@ import { Head, Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 import AppLogo from '@/components/AppLogo.vue';
+import PublicLanguages from '@/components/public/PublicLanguages.vue';
 import { useI18n } from '@/composables/useI18n';
+import { usePublicUrl } from '@/composables/usePublicUrl';
 import type { PublicProps, SharedProps } from '@/types';
 
 defineProps<{ title?: string }>();
 
 const { t } = useI18n();
+const url = usePublicUrl();
 const page = usePage<SharedProps & PublicProps>();
 const site = computed(() => page.props.site);
 const description = computed(() => page.props.public?.description ?? '');
@@ -43,7 +46,7 @@ const link =
         <header class="border-b border-rule">
             <div class="mx-auto flex h-16 w-full max-w-6xl items-center gap-6 px-4 sm:px-6">
                 <Link
-                    href="/"
+                    :href="url('/')"
                     class="min-w-0 rounded-chip focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
                 >
                     <AppLogo />
@@ -51,6 +54,7 @@ const link =
                 <nav :aria-label="t('Main')" class="ml-auto flex items-center gap-1 text-sm">
                     <slot name="nav" />
                 </nav>
+                <PublicLanguages />
             </div>
         </header>
 

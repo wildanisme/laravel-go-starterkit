@@ -87,3 +87,16 @@ func toString(value any) string {
 
 	return fmt.Sprint(value)
 }
+
+// PublicPath is path, such as /about, on the public site in locale: as is
+// for the default language, under /<locale> for the others.
+func PublicPath(defaultLocale, locale, path string) string {
+	if locale == defaultLocale {
+		return path
+	}
+	if path == "/" {
+		return "/" + locale
+	}
+
+	return "/" + locale + path
+}

@@ -23,3 +23,23 @@ func TestTheHomePageShowsTheSite(t *testing.T) {
 		AssertProp("public.social.0.network", "facebook").
 		AssertProp("public.social.1.network", "youtube")
 }
+
+func TestEachLanguageHasItsOwnAddress(t *testing.T) {
+	client := withLanguages(t)
+
+	client.WithCookie("locale", "en").Get("/").AssertOK().
+		AssertProp("locale", "id").
+		AssertProp("publicLocale.prefix", "").
+		AssertProp("publicLocale.alternates.1.url", "/en")
+	client.Get("/en").AssertOK().
+		AssertInertia("public/Home").
+		AssertProp("locale", "en").
+		AssertProp("publicLocale.prefix", "/en").
+		AssertProp("publicLocale.alternates.0.url", "/").
+		AssertProp("publicLocale.alternates.1.current", true)
+
+	client.WithoutRedirects().Get("/id").AssertStatus(301).AssertHeader("Location", "/")
+	client.Get("/fr").AssertNotFound().AssertInertia("Error")
+	client.Get("/up").AssertOK()
+	client.Get("/favicon.ico").AssertOK()
+}

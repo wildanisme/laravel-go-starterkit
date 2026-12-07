@@ -49,9 +49,10 @@ func Options() laravel.Options {
 				m.Proxies = proxies
 			}
 			m.Global.Prepend(appmiddleware.SecurityHeaders{HSTS: cfg.App.Env == config.Production})
+			m.Global.Append(appmiddleware.LocalePrefix{AdminPrefix: routes.AdminPrefix})
 			m.Web.Append(audit.Capture{})
 			m.Web.Append(auth.Session[models.User]{})
-			m.Web.Append(appmiddleware.SetLocale{})
+			m.Web.Append(appmiddleware.SetLocale{AdminPrefix: routes.AdminPrefix})
 
 			m.Web.Append(inertia.Middleware{
 				Share:          share,

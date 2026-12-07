@@ -18,6 +18,11 @@ export interface Site {
     brand_color: string;
 }
 
+export interface PublicLocale {
+    prefix: string;
+    alternates: { code: string; name: string; url: string; current: boolean }[];
+}
+
 export interface PublicProps {
     public: {
         description: string;

@@ -45,7 +45,11 @@ import (
 const AdminPrefix = "/administrator"
 
 func Web(route *routing.Router, cfg *config.Config) {
-	route.Get("/", home.Show).Name("home")
+	// The public site. middleware.LocalePrefix serves each page under /<code>
+	// too, in that language.
+	route.Middleware(appmiddleware.PublicLocale{}).Group(func(route *routing.Router) {
+		route.Get("/", home.Show).Name("home")
+	})
 
 	route.Redirect(AdminPrefix, AdminPrefix+"/dashboard")
 
