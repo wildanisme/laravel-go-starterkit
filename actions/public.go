@@ -3,6 +3,7 @@ package actions
 import (
 	"context"
 	"slices"
+	"strings"
 
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -115,4 +116,29 @@ func PublicMenu(ctx context.Context) ([]PublicLink, error) {
 	}
 
 	return menu, nil
+}
+
+// SitemapPaths are the public pages search engines should know of, by
+// their path in the default language: the front page and every page the
+// public menu links to. Add a project's own pages, such as each published
+// document, here.
+func SitemapPaths(ctx context.Context) ([]string, error) {
+	items, err := model.Query[models.PublicMenuItem]().WhereEq("is_active", true).OrderBy("sort_order").OrderBy("id").Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	paths := []string{"/"}
+	for _, item := range items {
+		if item.External() {
+			continue
+		}
+		path, _, _ := strings.Cut(item.URL, "?")
+		path, _, _ = strings.Cut(path, "#")
+		if !slices.Contains(paths, path) {
+			paths = append(paths, path)
+		}
+	}
+
+	return paths, nil
 }

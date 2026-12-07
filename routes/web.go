@@ -30,6 +30,7 @@ import (
 	"app/handlers/robots"
 	"app/handlers/roles"
 	"app/handlers/sessions"
+	"app/handlers/sitemap"
 	"app/handlers/sitesettings"
 	"app/handlers/socialsettings"
 	"app/handlers/storagesettings"
@@ -54,6 +55,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	})
 
 	route.Get("/robots.txt", robots.Show(AdminPrefix)).Name("robots")
+	route.Get("/sitemap.xml", sitemap.Show).Name("sitemap")
 
 	route.Redirect(AdminPrefix, AdminPrefix+"/dashboard")
 

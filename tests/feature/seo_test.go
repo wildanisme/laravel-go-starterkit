@@ -39,3 +39,19 @@ func TestRobotsKeepCrawlersOutOfThePanel(t *testing.T) {
 		AssertSee("Disallow: /administrator/").
 		AssertSee("Sitemap: https://jdih.example.go.id/sitemap.xml")
 }
+
+func TestTheSitemapListsEveryPageInEveryLanguage(t *testing.T) {
+	client := tests.New(t, laraveltest.Env(map[string]string{"APP_URL": "https://jdih.example.go.id"}))
+	client.Seed("languages", "menus")
+	admin := superAdmin(t, client)
+	client.ActingAs(&admin).Post("https://jdih.example.go.id/administrator/public-menu", url.Values{"label": {"Tentang"}, "url": {"/about#team"}, "is_active": {"true"}})
+	client.ActingAs(&admin).Post("https://jdih.example.go.id/administrator/public-menu", url.Values{"label": {"Luar"}, "url": {"https://example.org"}, "is_active": {"true"}})
+
+	client.Get("https://jdih.example.go.id/sitemap.xml").AssertOK().
+		AssertHeader("Content-Type", "application/xml; charset=utf-8").
+		AssertSee("<loc>https://jdih.example.go.id/</loc>").
+		AssertSee("<loc>https://jdih.example.go.id/en/about</loc>").
+		AssertSee(`<xhtml:link rel="alternate" hreflang="en" href="https://jdih.example.go.id/en/about"></xhtml:link>`).
+		AssertSee(`hreflang="x-default" href="https://jdih.example.go.id/about"`).
+		AssertDontSee("example.org")
+}
