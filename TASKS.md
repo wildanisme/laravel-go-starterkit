@@ -182,4 +182,4 @@ Permission tetap wajib terikat ke menu halaman (yang punya path); grup tidak pun
 - [x] 10.5 Batas login per IP; audit `login-failed` dan `password-reset`
 - [ ] 10.6 Font di-host sendiri; header keamanan dan CSP
 - [ ] 10.7 Trusted proxy dan panduan konfigurasi production
-- [ ] 10.8 Hapus `vgpu`; halaman Welcome statis
+- [x] 10.8 Hapus `vgpu`; halaman Welcome statis
