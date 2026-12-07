@@ -2,6 +2,8 @@ package models
 
 import (
 	"context"
+	"fmt"
+	"net/url"
 	"strings"
 	"time"
 
@@ -30,8 +32,11 @@ type Media struct {
 	CreatedAt       time.Time                  `json:"created_at"`
 	UpdatedAt       time.Time                  `json:"updated_at"`
 
-	// URL is filled in for display by actions.MediaURLs; it may expire.
-	URL string `json:"url" db:"-"`
+	// URL is where the file is now, filled in by actions.MediaURLs; in a
+	// private bucket it expires. Link is the lasting address to put in
+	// content, which redirects to it.
+	URL  string `json:"url" db:"-"`
+	Link string `json:"link" db:"-"`
 	// Creator is who uploaded the file, when loaded.
 	Creator *User `json:"creator,omitzero" model:"belongs_to,foreign_key=created_by"`
 }
@@ -48,6 +53,12 @@ func (m *Media) Updating(ctx context.Context, values db.Values) error {
 	blameUpdate(ctx, values)
 
 	return nil
+}
+
+// LinkPath is the lasting address of the file, named after it for people
+// reading the link.
+func (m *Media) LinkPath() string {
+	return fmt.Sprintf("/files/%d/%s", m.ID, url.PathEscape(m.Name))
 }
 
 // IsImage reports whether the file is a picture a page can show.

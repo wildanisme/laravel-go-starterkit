@@ -193,6 +193,7 @@ export interface Media {
     alt: string;
     alt_translations: Record<string, string>;
     url: string;
+    link: string;
     created_at: string;
     creator?: User | null;
 }

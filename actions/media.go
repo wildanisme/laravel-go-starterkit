@@ -8,7 +8,10 @@ import (
 	_ "image/jpeg"
 	_ "image/png"
 	"io"
+	"strings"
 	"time"
+
+	"go.laravel.com/config"
 
 	"go.laravel.com/model"
 	"go.laravel.com/web"
@@ -102,14 +105,17 @@ func webpDimensions(r io.Reader) (*int, *int) {
 	return &width, &height
 }
 
-// MediaURLs fills in each file's URL, which expires for a private bucket.
+// MediaURLs fills in each file's current URL, which expires for a private
+// bucket, and its lasting link, made absolute for pasting elsewhere.
 func MediaURLs(ctx context.Context, media []models.Media) error {
+	base := strings.TrimSuffix(config.From(ctx).App.URL, "/")
 	for i := range media {
 		url, err := FileURL(ctx, media[i].Disk, media[i].Path)
 		if err != nil {
 			return err
 		}
 		media[i].URL = url
+		media[i].Link = base + media[i].LinkPath()
 	}
 
 	return nil

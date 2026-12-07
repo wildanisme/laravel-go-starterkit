@@ -34,7 +34,7 @@ watch(
 
 const copied = ref(false);
 async function copy() {
-    await navigator.clipboard.writeText(new URL(props.media.url, window.location.href).href);
+    await navigator.clipboard.writeText(props.media.link);
     copied.value = true;
     setTimeout(() => (copied.value = false), 2000);
 }
@@ -94,7 +94,7 @@ function destroy() {
                 {{ copied ? t('Copied') : t('Copy URL') }}
             </Button>
             <a
-                :href="media.url"
+                :href="media.link"
                 target="_blank"
                 rel="noopener"
                 class="inline-flex items-center gap-1.5 rounded-chip px-2.5 py-1.5 text-sm text-muted transition-colors duration-(--dur-micro) hover:text-ink focus-visible:outline-2 focus-visible:outline-focus"

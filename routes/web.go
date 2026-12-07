@@ -12,6 +12,7 @@ import (
 
 	"app/handlers/auditlogs"
 	"app/handlers/dashboard"
+	"app/handlers/files"
 	"app/handlers/generalsettings"
 	"app/handlers/home"
 	"app/handlers/identitysettings"
@@ -58,6 +59,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	route.Get("/robots.txt", robots.Show(AdminPrefix)).Name("robots")
 	route.Get("/sitemap.xml", sitemap.Show).Name("sitemap")
+	route.Get("/files/{media}/{name}", files.Show).Name("files.show")
 
 	route.Redirect(AdminPrefix, AdminPrefix+"/dashboard")
 

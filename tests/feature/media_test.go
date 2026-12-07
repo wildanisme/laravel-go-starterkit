@@ -3,8 +3,10 @@ package feature_test
 import (
 	"fmt"
 	"net/url"
+	"strings"
 	"testing"
 
+	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/model"
@@ -112,4 +114,48 @@ func TestTheLibraryIsBrowsedDescribedAndPruned(t *testing.T) {
 	viewer := userWithPermissions(t, client, "media.view")
 	client.ActingAs(&viewer).Get("/administrator/media").AssertOK()
 	client.ActingAs(&viewer).Delete("/administrator/media/1").AssertForbidden()
+}
+
+func TestFilesInAPrivateBucketAreReachedThroughExpiringLinks(t *testing.T) {
+	client := withLanguages(t)
+	client.Seed("menus")
+	admin := superAdmin(t, client)
+	server := fakeBucket(t)
+
+	form := bucketForm(server.URL)
+	form.Set("private", "true")
+	client.ActingAs(&admin).Put("/administrator/site-settings/storage", form).AssertRedirect("/administrator/site-settings/storage")
+	client.ActingAs(&admin).WithoutRedirects().Upload("/administrator/media", nil, pngFile(t, "files[0]"))
+
+	media, err := model.Query[models.Media]().First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if media.Disk != "s3" {
+		t.Fatalf("stored on %q, want the bucket", media.Disk)
+	}
+
+	page := client.ActingAs(&admin).Get("/administrator/media").AssertOK()
+	page.AssertSee("X-Amz-Signature")
+	page.AssertProp("media.data.0.link", strings.TrimSuffix(config.From(client.Context()).App.URL, "/")+media.LinkPath())
+
+	res := client.WithoutRedirects().Get(media.LinkPath())
+	res.AssertStatus(302).AssertHeader("Cache-Control", "no-cache")
+	if location := res.Header.Get("Location"); !strings.HasPrefix(location, server.URL) || !strings.Contains(location, "X-Amz-Signature") {
+		t.Errorf("the link goes to %q, want a signed link into the bucket", location)
+	}
+}
+
+func TestFilesOnTheServerAreLinkedDirectly(t *testing.T) {
+	client := tests.New(t, laraveltest.FakeDisk("public"))
+	client.Seed("languages", "menus")
+	admin := superAdmin(t, client)
+	client.ActingAs(&admin).WithoutRedirects().Upload("/administrator/media", nil, pngFile(t, "files[0]"))
+
+	media, err := model.Query[models.Media]().First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.WithoutRedirects().Get(media.LinkPath()).AssertStatus(302).AssertHeader("Location", "http://example.com/storage/"+media.Path)
+	client.WithoutRedirects().Get("/files/999/missing.png").AssertNotFound()
 }
