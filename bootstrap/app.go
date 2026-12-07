@@ -18,6 +18,7 @@ import (
 	"app/database/seeders"
 	"app/jobs"
 	"app/listeners"
+	appmiddleware "app/middleware"
 	"app/models"
 	"app/resources"
 	"app/routes"
@@ -33,6 +34,7 @@ func Options() laravel.Options {
 			Health:   "/up",
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+			m.Global.Prepend(appmiddleware.SecurityHeaders{HSTS: cfg.App.Env == config.Production})
 			m.Web.Append(audit.Capture{})
 			m.Web.Append(auth.Session[models.User]{})
 

@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="icon" href="/favicon.ico">
-        <script>
+        <script nonce="{{cspNonce}}">
             try {
                 var appearance = localStorage.getItem('appearance') || 'system';
                 var dark = appearance === 'dark' || (appearance === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -12,9 +12,6 @@
                 document.documentElement.dataset.sidebar = localStorage.getItem('sidebar') === 'rail' ? 'rail' : 'full';
             } catch (e) {}
         </script>
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap">
         {{vite "resources/js/app.ts" (print "resources/js/pages/" .Component ".vue")}}
         {{.Head}}
     </head>

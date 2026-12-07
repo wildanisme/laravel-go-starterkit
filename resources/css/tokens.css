@@ -11,9 +11,9 @@
   --color-cool: oklch(52% 0.14 250); --color-cool-soft: oklch(95% 0.025 250);
   --color-ok: oklch(50% 0.13 150); --color-ok-soft: oklch(95.5% 0.03 150); --color-bad: oklch(52% 0.17 25); --color-bad-soft: oklch(95.5% 0.025 25);
   --color-error: var(--color-bad); --color-success: var(--color-ok);
-  --font-display: "Host Grotesk", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display);
+  --font-display: "Host Grotesk Variable", "Host Grotesk", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display);
   --font-sans: var(--font-display);
-  --font-outlier: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  --font-outlier: "Atkinson Hyperlegible Mono Variable", "Atkinson Hyperlegible Mono", ui-monospace, monospace;
   --font-mono: var(--font-outlier);
   --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
   --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;

@@ -1,3 +1,5 @@
+import '@fontsource-variable/atkinson-hyperlegible-mono';
+import '@fontsource-variable/host-grotesk';
 import '../css/app.css';
 import { createInertiaApp, router } from '@inertiajs/vue3';
 
