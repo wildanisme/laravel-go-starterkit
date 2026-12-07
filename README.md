@@ -18,6 +18,7 @@ An admin starter kit built on [Laravel for Go](https://laravel.com/go/docs), wit
 - **Profile**: edit name and email, change password, log out other devices, delete your own account, and switch between light, dark, and system themes.
 - **Languages**: the panel ships in Indonesian (the default) and English. Visitors switch from the header or the sign-in pages, users from their profile too, and admins add languages, edit any translation, and export or import them as JSON. Emails go out in the recipient's language. See [Languages and translations](#languages-and-translations).
 - **Public site**: a server-rendered front page with the site's header, navigation, and footer; each language at its own address (`/`, `/en`); a navigation menu admins build; canonical, hreflang, and Open Graph tags; `robots.txt` and `sitemap.xml`; and a 404 page in the site's layout. See [Public site](#public-site).
+- **Media library**: upload many files at once to the server or an S3-compatible bucket, browse and search them, describe images per language, link to files with addresses that never expire, pick files from other forms, and move existing files between the server and the bucket. See [Media library](#media-library).
 - **Site settings**: the site's name, tagline, description and contact details (per language), its logos, favicon and brand colour, its social accounts, and where uploads are stored: on the server, or in any S3-compatible bucket. Each section has its own permission. See [Site settings](#site-settings).
 - **Console theme**: a restrained admin look (Host Grotesk text, Atkinson Hyperlegible Mono for values the system wrote such as permission names, paths, timestamps and IPs) with a light "paper" and dark "graphite" colourway. All colours and fonts are tokens in `resources/css/tokens.css`.
 
@@ -197,7 +198,7 @@ After pulling these changes into an existing database, run `go run . migrate` an
 | Section | Holds | Used by |
 | --- | --- | --- |
 | General | Name, tagline and description, each per language; contact email, phone and address | The sidebar, sign-in pages, browser tabs (`Page · Name`), and emails. Until it's set, the app goes by `APP_NAME`. |
-| Identity | Logo for light backgrounds, an optional one for dark, favicon (PNG or ICO), brand colour | The sidebar and sign-in pages, the favicon and `theme-color`, and the accent colour of buttons, links and focus rings. SVG isn't accepted, since an SVG served from the site's own address can run scripts. |
+| Identity | Logo for light backgrounds, an optional one for dark, favicon (PNG or ICO), all picked from the media library; brand colour | The sidebar and sign-in pages, the favicon and `theme-color`, and the accent colour of buttons, links and focus rings. SVG isn't accepted, since an SVG served from the site's own address can run scripts. |
 | Social media | A link per network the site uses | Public pages |
 | Storage | An S3-compatible bucket | Where new uploads go |
 
@@ -254,11 +255,40 @@ A missing public page, `public/NotFound.vue`, keeps the site's layout and asks s
 
 After pulling these changes into an existing database, run `go run . migrate` and `go run . db:seed menus`.
 
+## Media library
+
+**Website → Media** holds the files used across the site. Upload up to 20 at a time, from the button or by dropping them on the page: images (PNG, JPG, WebP, GIF, ICO), documents (PDF, Office and OpenDocument files, text, CSV), MP3, MP4, and ZIP, up to 20 MB each. Each file is checked by its content, not only its name; SVG and HTML are refused, since served from the site's own address they can run scripts. Pick a file to see its details, copy its link, give an image alternative text per language, or delete it, which removes it from storage too. A file the site uses as its logo or favicon can't be deleted until another is picked.
+
+The permissions are `media.view`, `media.upload`, `media.update` (alternative text), and `media.delete`.
+
+**Where files go.** New uploads go to the media disk: the bucket while one is connected in Site settings → Storage, otherwise the server's `public` disk, under `media/<year>/<month>/`. Each file records its disk, so switching storage never breaks files uploaded before. To move existing files:
+
+```bash
+go run . media:move --to=s3      # to the connected bucket
+go run . media:move --to=local   # back to this server
+```
+
+Each file is copied before its original is removed, so a stopped run leaves every file reachable, and running it again carries on. The logos and favicon follow their files, and the run is recorded as one audit entry.
+
+**Links.** A file on the server is shown by its public address; one in a private bucket by a signed link that expires within the hour. For content, use the file's lasting link, `/files/<id>/<name>` (what **Copy URL** gives): it redirects to wherever the file is now, with a fresh signed link for a private bucket, so it never breaks.
+
+**In code:**
+
+```go
+media, err := actions.StoreMedia(ctx, upload)  // store an upload in the library
+err = actions.MediaURLs(ctx, files)            // fill in URL and Link for display
+err = actions.MoveMedia(ctx, &media, actions.BucketDisk)
+```
+
+In a form, `components/media/MediaPicker.vue` shows the chosen file and opens the library to pick another, upload included; `accept` narrows the types it offers, and the form sends the file's `id`. Its list comes from `GET /administrator/media-choices`, which takes `search`, `type` (`image`, `document`, `video`, `audio`) and `page`.
+
+After pulling these changes into an existing database, run `go run . migrate` and `go run . db:seed menus`.
+
 ## Project layout
 
 | Path | Contents |
 | --- | --- |
-| `actions/` | Domain operations shared by handlers and seeders: `CreateUser`, `SaveRole`, `CreatePermission`, `EnsureMenuPermissions`, `MoveMenu`, `Navigation`, `StartImpersonating`/`StopImpersonating`, soft delete and restore, `Settings`/`SaveSettings`, `MediaDisk`/`FileURL`, and `SiteIdentity` |
+| `actions/` | Domain operations shared by handlers and seeders: `CreateUser`, `SaveRole`, `CreatePermission`, `EnsureMenuPermissions`, `MoveMenu`, `Navigation`, `StartImpersonating`/`StopImpersonating`, soft delete and restore, `Settings`/`SaveSettings`, `MediaDisk`/`FileURL`, and `SiteIdentity`, `StoreMedia`/`MoveMedia`/`MediaURLs` |
 | `audit/` | `audit.Record` and the middleware that captures IP address and user agent |
 | `handlers/` | One package per resource. Restore and permanent delete live in the `trashed*` packages, menu reordering in `menupositions`, starting or stopping an impersonation in `impersonations`, switching language in `locale`, translation files in `translationexports` and `translationimports`, and each site settings section in `<section>settings` |
 | `brand/` | Turns the brand colour into readable light and dark accents |
