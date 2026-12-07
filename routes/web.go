@@ -27,6 +27,7 @@ import (
 	"app/handlers/roles"
 	"app/handlers/sessions"
 	"app/handlers/sitesettings"
+	"app/handlers/storagesettings"
 	"app/handlers/translationexports"
 	"app/handlers/translationimports"
 	"app/handlers/translations"
@@ -93,6 +94,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Get("/site-settings", sitesettings.Index).Name("site-settings.index").Middleware(appmiddleware.Can("site-settings.view"))
 			route.Get("/site-settings/general", generalsettings.Edit).Name("site-settings.general.edit").Middleware(appmiddleware.Can("site-settings.view"))
 			route.Put("/site-settings/general", generalsettings.Update).Name("site-settings.general.update").Middleware(appmiddleware.Can("site-settings.general"))
+			route.Get("/site-settings/storage", storagesettings.Edit).Name("site-settings.storage.edit").Middleware(appmiddleware.Can("site-settings.view"))
+			route.Put("/site-settings/storage", storagesettings.Update).Name("site-settings.storage.update").Middleware(appmiddleware.Can("site-settings.storage"))
+			route.Delete("/site-settings/storage", storagesettings.Destroy).Name("site-settings.storage.destroy").Middleware(appmiddleware.Can("site-settings.storage"))
 
 			route.Get("/languages", languages.Index).Name("languages.index").Middleware(appmiddleware.Can("languages.view"))
 			route.Get("/languages/create", languages.Create).Name("languages.create").Middleware(appmiddleware.Can("languages.create"))
