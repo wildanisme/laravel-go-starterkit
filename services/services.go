@@ -3,6 +3,7 @@ package services
 import (
 	"app/i18n"
 	"app/resources"
+	"app/settings"
 	"context"
 
 	laravel "go.laravel.com"
@@ -21,6 +22,7 @@ type Services struct {
 	FirstAdmin FirstAdmin
 
 	Translator *i18n.Translator
+	Settings   *settings.Store
 }
 
 type FirstAdmin struct {
@@ -39,6 +41,7 @@ func New(env *config.Env, app *laravel.App) Services {
 
 	return Services{
 		Translator:   translator,
+		Settings:     settings.NewStore(),
 		Registration: env.Bool("REGISTRATION_ENABLED", false),
 		FirstAdmin: FirstAdmin{
 			Name:     env.String("ADMIN_NAME", "Administrator"),

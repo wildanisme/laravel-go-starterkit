@@ -20,7 +20,10 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 9 | Impersonate (khusus super-admin) | 5 | 5 |
 | 10 | Secure by design | 8 | 8 |
 | 11 | i18n (multi-bahasa) | 12 | 12 |
-| **Total** | | **120** | **120 (100%)** |
+| 12 | Pengaturan situs & identitas | 8 | 1 |
+| 13 | Kerangka situs publik | 8 | 0 |
+| 14 | Media library | 7 | 0 |
+| **Total** | | **143** | **121 (84%)** |
 
 ---
 
@@ -202,16 +205,38 @@ Permission tetap wajib terikat ke menu halaman (yang punya path); grup tidak pun
 
 ---
 
-## Rencana berikutnya (belum dipecah jadi task)
+## Fase 12 — Pengaturan situs & identitas
 
-- **Fase 12 — Pengaturan situs & identitas**, permission per bagian. Termasuk bagian **Penyimpanan** (lihat Fase 14).
-- **Fase 13 — Kerangka situs publik**: layout, tema dari warna brand, menu publik, SEO, sitemap, SSR, prefix `/en/...` dan `hreflang`.
-- **Fase 14 — Media library**, dengan penyimpanan yang bisa diatur dari panel:
-  - Pengaturan S3-compatible (tidak harus AWS: MinIO, Cloudflare R2, DigitalOcean Spaces, Wasabi, dst.): endpoint, region, bucket, access key, secret key, path-style, URL publik opsional.
-  - Secret key disimpan terenkripsi dengan `APP_KEY`, tidak pernah dikirim balik ke browser (form hanya menampilkan "tersimpan").
-  - Saat disimpan, koneksi diuji (tulis, baca, hapus objek uji). Gagal → tidak disimpan, pesan error dari provider ditampilkan.
-  - Ada kredensial S3 yang valid dan aktif → upload baru ke S3. Tidak ada → ke disk lokal (`storage/app/public`).
-  - Setiap media mencatat disk-nya, jadi file lama tetap terbaca setelah pindah ke S3 atau kembali ke lokal.
-  - S3 bermasalah saat upload → upload gagal dengan pesan jelas, tidak diam-diam jatuh ke lokal (supaya file tidak tercecer di dua tempat).
-  - Bucket privat didukung: file disajikan lewat temporary URL bertanda tangan.
-  - Perintah `media:move --to=s3|local` untuk memindahkan file yang sudah ada, dicatat di audit log.
+- [x] 12.1 Penyimpanan pengaturan: tabel `settings` (per bagian, JSONB, blame, audit), struct bertipe per bagian, cache ber-versi seperti terjemahan
+- [ ] 12.2 Halaman Pengaturan Situs di grup Pengaturan, satu tab per bagian, permission `site-settings.<bagian>`
+- [ ] 12.3 Bagian Umum: nama situs, tagline, deskripsi (bisa diterjemahkan), kontak (email, telepon, alamat)
+- [ ] 12.4 Bagian Penyimpanan: S3-compatible (endpoint, region, bucket, key, secret terenkripsi, path-style, URL publik), uji koneksi saat simpan; disk media memilih S3 atau lokal
+- [ ] 12.5 Bagian Identitas: logo terang/gelap, favicon, warna brand; diunggah ke disk media
+- [ ] 12.6 Bagian Media sosial: tautan profil
+- [ ] 12.7 Identitas dipakai di panel: nama & logo di sidebar dan halaman masuk, favicon, judul tab, email
+- [ ] 12.8 Dokumentasi
+
+---
+
+## Fase 13 — Kerangka situs publik
+
+- [ ] 13.1 Layout publik (header, navigasi, footer) dan beranda dasar menggantikan Welcome
+- [ ] 13.2 URL per bahasa: bahasa default di `/`, bahasa lain di `/<kode>/...`; switcher bahasa publik
+- [ ] 13.3 Tema dari warna brand: palet terang/gelap diturunkan otomatis, kontras dijaga
+- [ ] 13.4 Menu publik: item (label bisa diterjemahkan, tautan, induk, urutan, aktif) dengan halaman kelola dan permission
+- [ ] 13.5 SEO: judul, deskripsi, canonical, Open Graph, `hreflang`, `robots.txt`
+- [ ] 13.6 `sitemap.xml` dengan alternatif per bahasa
+- [ ] 13.7 SSR untuk halaman publik (`INERTIA_SSR`), halaman 404 publik
+- [ ] 13.8 Dokumentasi
+
+---
+
+## Fase 14 — Media library
+
+- [ ] 14.1 Tabel `media` (disk, path, nama, tipe, ukuran, dimensi, teks alt bisa diterjemahkan, pengunggah) dan model
+- [ ] 14.2 Unggah media (banyak sekaligus), validasi tipe & ukuran, ke disk media aktif (S3 atau lokal)
+- [ ] 14.3 Halaman Media: grid, cari, saring tipe, panel detail (alt per bahasa, salin URL), hapus beserta filenya
+- [ ] 14.4 URL file: URL publik, atau temporary URL bertanda tangan untuk bucket privat
+- [ ] 14.5 Komponen pemilih media; logo dan favicon dipilih dari media library
+- [ ] 14.6 Perintah `media:move --to=s3|local` untuk memindahkan file lama, dicatat di audit log
+- [ ] 14.7 Dokumentasi
