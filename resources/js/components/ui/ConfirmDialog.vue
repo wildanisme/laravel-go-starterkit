@@ -2,6 +2,9 @@
 import { ref, watch } from 'vue';
 
 import Button from './Button.vue';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 const props = withDefaults(
     defineProps<{
@@ -12,7 +15,7 @@ const props = withDefaults(
         processing?: boolean;
         tone?: 'danger' | 'primary';
     }>(),
-    { description: '', confirmLabel: 'Confirm', processing: false, tone: 'danger' },
+    { description: '', confirmLabel: undefined, processing: false, tone: 'danger' },
 );
 const emit = defineEmits<{ confirm: []; cancel: [] }>();
 
@@ -34,8 +37,10 @@ watch(
         <p v-if="description" class="mt-2 text-sm text-muted">{{ description }}</p>
         <slot />
         <div class="mt-6 flex justify-end gap-2">
-            <Button variant="secondary" @click="emit('cancel')">Cancel</Button>
-            <Button :variant="tone" :disabled="processing" @click="emit('confirm')">{{ confirmLabel }}</Button>
+            <Button variant="secondary" @click="emit('cancel')">{{ t('Cancel') }}</Button>
+            <Button :variant="tone" :disabled="processing" @click="emit('confirm')">{{
+                confirmLabel ?? t('Confirm')
+            }}</Button>
         </div>
     </dialog>
 </template>

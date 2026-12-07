@@ -23,6 +23,7 @@ export interface SharedProps {
     adminPath: string;
     features: { registration: boolean };
     locale: string;
+    translations: Record<string, string>;
     languages: { code: string; name: string }[];
     [key: string]: unknown;
 }

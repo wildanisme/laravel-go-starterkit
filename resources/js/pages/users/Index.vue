@@ -15,6 +15,9 @@ import { useCan } from '@/composables/useCan';
 import { useToasts } from '@/composables/useToasts';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { Column, Paginated, Role, SharedProps, UserWithRoles } from '@/types';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 const props = defineProps<{
     users: Paginated<UserWithRoles>;
@@ -40,12 +43,12 @@ watch(filters, () => {
     );
 });
 
-const columns: Column[] = [
-    { key: 'name', label: 'User' },
-    { key: 'roles', label: 'Roles' },
-    { key: 'status', label: 'Status' },
+const columns = computed<Column[]>(() => [
+    { key: 'name', label: t('User') },
+    { key: 'roles', label: t('Roles') },
+    { key: 'status', label: t('Status') },
     { key: 'actions', label: '', class: 'text-right' },
-];
+]);
 
 type Pending = { user: UserWithRoles; action: 'trash' | 'restore' | 'delete' | 'impersonate' };
 const pending = ref<Pending | null>(null);
@@ -65,21 +68,26 @@ function canImpersonate(user: UserWithRoles): boolean {
 
 const confirmText = computed(() => ({
     trash: {
-        title: 'Move user to trash?',
-        confirm: 'Move to trash',
-        description: 'They will no longer be able to log in. You can restore them later.',
+        title: t('Move user to trash?'),
+        confirm: t('Move to trash'),
+        description: t('They will no longer be able to log in. You can restore them later.'),
     },
     restore: {
-        title: 'Restore user?',
-        confirm: 'Restore',
-        description: 'They will be able to log in again if their account is active.',
+        title: t('Restore user?'),
+        confirm: t('Restore'),
+        description: t('They will be able to log in again if their account is active.'),
     },
-    delete: { title: 'Delete user permanently?', confirm: 'Delete permanently', description: 'This cannot be undone.' },
+    delete: {
+        title: t('Delete user permanently?'),
+        confirm: t('Delete permanently'),
+        description: t('This cannot be undone.'),
+    },
     impersonate: {
-        title: `Sign in as ${pending.value?.user.name ?? 'this user'}?`,
-        confirm: 'Impersonate',
-        description:
+        title: t('Sign in as :name?', { name: pending.value?.user.name ?? '' }),
+        confirm: t('Impersonate'),
+        description: t(
             'You’ll see the panel exactly as they do. Anything you change is recorded under their name and yours. Stop from the bar at the top of every page.',
+        ),
     },
 }));
 
@@ -93,7 +101,8 @@ function confirm() {
             processing.value = false;
             pending.value = null;
         },
-        onError: (errors: Record<string, string>) => push(Object.values(errors)[0] ?? 'Something went wrong.', 'error'),
+        onError: (errors: Record<string, string>) =>
+            push(Object.values(errors)[0] ?? t('Something went wrong.'), 'error'),
     };
 
     if (action === 'trash') router.delete(admin(`/users/${user.id}`), options);
@@ -108,11 +117,11 @@ function tabClass(active: boolean): string {
 </script>
 
 <template>
-    <AppLayout title="Users">
+    <AppLayout :title="t('Users')">
         <template #actions>
             <Button v-if="can('users.create')" :href="admin('/users/create')">
                 <Plus class="size-4" aria-hidden="true" />
-                New user
+                {{ t('New user') }}
             </Button>
         </template>
 
@@ -122,7 +131,7 @@ function tabClass(active: boolean): string {
                 class="-mb-px rounded-t-chip border-b-2 pb-2.5 transition-colors duration-(--dur-micro) focus-visible:outline-2 focus-visible:outline-focus"
                 :class="tabClass(!props.filters.trashed)"
             >
-                Users
+                {{ t('Users') }}
             </Link>
             <Link
                 v-if="can('users.restore') || can('users.delete')"
@@ -130,28 +139,28 @@ function tabClass(active: boolean): string {
                 class="-mb-px rounded-t-chip border-b-2 pb-2.5 transition-colors duration-(--dur-micro) focus-visible:outline-2 focus-visible:outline-focus"
                 :class="tabClass(props.filters.trashed)"
             >
-                Trash
+                {{ t('Trash') }}
             </Link>
         </div>
 
         <div class="mb-4 flex flex-wrap items-center gap-3">
-            <SearchInput v-model="filters.search" placeholder="Search name or email" />
+            <SearchInput v-model="filters.search" :placeholder="t('Search name or email')" />
             <div class="w-40">
-                <Select v-model="filters.role" aria-label="Filter by role">
-                    <option value="">All roles</option>
+                <Select v-model="filters.role" :aria-label="t('Filter by role')">
+                    <option value="">{{ t('All roles') }}</option>
                     <option v-for="role in roles" :key="role.id" :value="role.id">{{ role.label }}</option>
                 </Select>
             </div>
             <div class="w-36">
-                <Select v-model="filters.status" aria-label="Filter by status">
-                    <option value="">Any status</option>
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
+                <Select v-model="filters.status" :aria-label="t('Filter by status')">
+                    <option value="">{{ t('Any status') }}</option>
+                    <option value="active">{{ t('Active') }}</option>
+                    <option value="inactive">{{ t('Inactive') }}</option>
                 </Select>
             </div>
         </div>
 
-        <DataTable :columns="columns" :rows="users.data" empty="No users match these filters.">
+        <DataTable :columns="columns" :rows="users.data" :empty="t('No users match these filters.')">
             <template #name="{ row }">
                 <p class="font-medium">{{ row.name }}</p>
                 <p class="text-xs text-muted">{{ row.email }}</p>
@@ -159,13 +168,13 @@ function tabClass(active: boolean): string {
             <template #roles="{ row }">
                 <div class="flex flex-wrap gap-1">
                     <Badge v-for="role in row.roles" :key="role.id">{{ role.label }}</Badge>
-                    <span v-if="!row.roles?.length" class="text-muted">None</span>
+                    <span v-if="!row.roles?.length" class="text-muted">{{ t('None') }}</span>
                 </div>
             </template>
             <template #status="{ row }">
-                <Badge v-if="row.deleted_at" tone="danger">Trashed</Badge>
-                <Badge v-else-if="row.is_active" tone="success">Active</Badge>
-                <Badge v-else>Inactive</Badge>
+                <Badge v-if="row.deleted_at" tone="danger">{{ t('Trashed') }}</Badge>
+                <Badge v-else-if="row.is_active" tone="success">{{ t('Active') }}</Badge>
+                <Badge v-else>{{ t('Inactive') }}</Badge>
             </template>
             <template #actions="{ row }">
                 <div class="flex justify-end gap-1">
@@ -177,7 +186,7 @@ function tabClass(active: boolean): string {
                             @click="pending = { user: row, action: 'restore' }"
                         >
                             <ArchiveRestore class="size-4" aria-hidden="true" />
-                            Restore
+                            {{ t('Restore') }}
                         </Button>
                         <Button
                             v-if="can('users.delete') && props.manageable.includes(row.id)"
@@ -187,7 +196,7 @@ function tabClass(active: boolean): string {
                             @click="pending = { user: row, action: 'delete' }"
                         >
                             <Trash2 class="size-4" aria-hidden="true" />
-                            Delete
+                            {{ t('Delete') }}
                         </Button>
                     </template>
                     <template v-else>
@@ -198,7 +207,7 @@ function tabClass(active: boolean): string {
                             @click="pending = { user: row, action: 'impersonate' }"
                         >
                             <UserRoundSearch class="size-4" aria-hidden="true" />
-                            Impersonate
+                            {{ t('Impersonate') }}
                         </Button>
                         <Button
                             v-if="can('users.update') && props.manageable.includes(row.id)"
@@ -207,7 +216,7 @@ function tabClass(active: boolean): string {
                             :href="admin(`/users/${row.id}/edit`)"
                         >
                             <Pencil class="size-4" aria-hidden="true" />
-                            Edit
+                            {{ t('Edit') }}
                         </Button>
                         <Button
                             v-if="can('users.soft-delete') && props.manageable.includes(row.id)"
@@ -217,7 +226,7 @@ function tabClass(active: boolean): string {
                             @click="pending = { user: row, action: 'trash' }"
                         >
                             <Trash2 class="size-4" aria-hidden="true" />
-                            Trash
+                            {{ t('Trash') }}
                         </Button>
                     </template>
                 </div>

@@ -10,6 +10,9 @@ import UserMenu from '@/components/UserMenu.vue';
 import { admin } from '@/composables/useAdmin';
 import { useSidebar } from '@/composables/useSidebar';
 import type { SharedProps } from '@/types';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 defineProps<{ title: string }>();
 
@@ -56,7 +59,7 @@ const iconButton =
             <div class="flex h-14 shrink-0 items-center px-4 rail:justify-center rail:px-0">
                 <Link
                     :href="admin('/dashboard')"
-                    :aria-label="'Dashboard'"
+                    :aria-label="t('Dashboard')"
                     class="min-w-0 rounded-pill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
                     <AppLogo />
@@ -67,13 +70,13 @@ const iconButton =
 
         <dialog
             ref="drawer"
-            aria-label="Menu"
+            :aria-label="t('Menu')"
             class="m-0 h-dvh max-h-none w-72 max-w-[85vw] border-r border-rule bg-paper-2 p-0 text-ink backdrop:bg-paper-3/75 nav:hidden"
             @click.self="closeDrawer"
         >
             <div class="flex h-14 items-center justify-between px-4">
                 <AppLogo />
-                <button type="button" :class="iconButton" aria-label="Close menu" @click="closeDrawer">
+                <button type="button" :class="iconButton" :aria-label="t('Close menu')" @click="closeDrawer">
                     <X class="size-5" aria-hidden="true" />
                 </button>
             </div>
@@ -87,8 +90,8 @@ const iconButton =
         >
             <UserRoundSearch class="size-4 shrink-0 text-accent" aria-hidden="true" />
             <p class="min-w-0 flex-1">
-                You’re signed in as <strong class="font-medium">{{ auth.user?.name }}</strong>. Your own account is
-                {{ auth.impersonator.name }}.
+                {{ t('You’re signed in as') }} <strong class="font-medium">{{ auth.user?.name }}</strong>.
+                {{ t('Your own account is :name.', { name: auth.impersonator.name }) }}
             </p>
             <Link
                 :href="admin('/impersonation')"
@@ -97,21 +100,21 @@ const iconButton =
                 class="inline-flex h-8 shrink-0 items-center gap-2 rounded-pill bg-accent px-3 font-medium whitespace-nowrap text-accent-ink transition-colors duration-(--dur-micro) hover:bg-accent/88 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
                 <LogOut class="size-4" aria-hidden="true" />
-                Stop impersonating
+                {{ t('Stop impersonating') }}
             </Link>
         </div>
 
         <header
             class="sticky top-0 z-(--z-sticky) flex h-14 items-center gap-2 border-b border-rule bg-paper px-4 nav:px-6"
         >
-            <button type="button" :class="[iconButton, 'nav:hidden']" aria-label="Open menu" @click="openDrawer">
+            <button type="button" :class="[iconButton, 'nav:hidden']" :aria-label="t('Open menu')" @click="openDrawer">
                 <Menu class="size-5" aria-hidden="true" />
             </button>
             <button
                 type="button"
                 :class="[iconButton, 'hidden nav:grid']"
-                :aria-label="rail ? 'Expand sidebar' : 'Collapse sidebar'"
-                :title="rail ? 'Expand sidebar (Ctrl+B)' : 'Collapse sidebar (Ctrl+B)'"
+                :aria-label="rail ? t('Expand sidebar') : t('Collapse sidebar')"
+                :title="rail ? t('Expand sidebar (Ctrl+B)') : t('Collapse sidebar (Ctrl+B)')"
                 @click="toggleRail"
             >
                 <PanelLeftOpen v-if="rail" class="size-5" aria-hidden="true" />

@@ -1,5 +1,8 @@
 <script setup lang="ts" generic="Row extends { id: number }">
 import type { Column } from '@/types';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 defineProps<{ columns: Column[]; rows: Row[]; empty?: string }>();
 </script>
@@ -37,7 +40,7 @@ defineProps<{ columns: Column[]; rows: Row[]; empty?: string }>();
                 </tr>
                 <tr v-if="rows.length === 0">
                     <td :colspan="columns.length" class="py-14 text-center text-muted">
-                        <slot name="empty">{{ empty ?? 'Nothing here yet.' }}</slot>
+                        <slot name="empty">{{ empty ?? t('Nothing here yet.') }}</slot>
                     </td>
                 </tr>
             </tbody>

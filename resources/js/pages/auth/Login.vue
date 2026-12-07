@@ -9,6 +9,9 @@ import Field from '@/components/ui/Field.vue';
 import Input from '@/components/ui/Input.vue';
 import GuestLayout from '@/layouts/GuestLayout.vue';
 import type { SharedProps } from '@/types';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 const form = useForm({ email: '', password: '', remember: false });
 const registration = usePage<SharedProps>().props.features.registration;
@@ -19,9 +22,9 @@ function submit() {
 </script>
 
 <template>
-    <GuestLayout title="Log in to your account" description="Enter your email and password below.">
+    <GuestLayout :title="t('Log in to your account')" :description="t('Enter your email and password below.')">
         <form class="grid gap-4" @submit.prevent="submit">
-            <Field label="Email address" for="email" :error="form.errors.email">
+            <Field :label="t('Email address')" for="email" :error="form.errors.email">
                 <Input
                     id="email"
                     v-model="form.email"
@@ -33,13 +36,13 @@ function submit() {
                 />
             </Field>
 
-            <Field label="Password" for="password" :error="form.errors.password">
+            <Field :label="t('Password')" for="password" :error="form.errors.password">
                 <template #hint>
                     <Link
                         :href="admin('/forgot-password')"
                         class="rounded-chip text-sm text-muted underline-offset-4 hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                     >
-                        Forgot password?
+                        {{ t('Forgot password?') }}
                     </Link>
                 </template>
                 <Input
@@ -54,22 +57,22 @@ function submit() {
 
             <label class="flex items-center gap-2 text-sm text-ink-2">
                 <Checkbox v-model="form.remember" name="remember" />
-                Remember me
+                {{ t('Remember me') }}
             </label>
 
             <Button type="submit" class="w-full" :disabled="form.processing">
                 <LogIn class="size-4" aria-hidden="true" />
-                Log in
+                {{ t('Log in') }}
             </Button>
         </form>
 
         <template v-if="registration" #footer>
-            Don’t have an account?
+            {{ t('Don’t have an account?') }}
             <Link
                 :href="admin('/register')"
                 class="rounded-chip font-medium text-ink underline underline-offset-4 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
-                Sign up
+                {{ t('Sign up') }}
             </Link>
         </template>
     </GuestLayout>

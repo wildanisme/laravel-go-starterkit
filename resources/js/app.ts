@@ -7,7 +7,8 @@ import { pushFlash } from '@/composables/useToasts';
 
 router.on('flash', (event) => pushFlash(event.detail.flash as Record<string, unknown>));
 router.on('navigate', (event) => {
-    document.documentElement.lang = String(event.detail.page.props.locale ?? 'en');
+    const locale = event.detail.page.props.locale;
+    document.documentElement.lang = typeof locale === 'string' ? locale : 'en';
 });
 
 void createInertiaApp({

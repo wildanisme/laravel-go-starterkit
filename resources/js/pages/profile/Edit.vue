@@ -11,6 +11,9 @@ import Field from '@/components/ui/Field.vue';
 import Input from '@/components/ui/Input.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { SharedProps } from '@/types';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 const user = usePage<SharedProps>().props.auth.user!;
 const impersonating = Boolean(usePage<SharedProps>().props.auth.impersonator);
@@ -55,11 +58,14 @@ function deleteAccount() {
 </script>
 
 <template>
-    <AppLayout title="Profile">
+    <AppLayout :title="t('Profile')">
         <div class="grid max-w-5xl gap-6">
-            <Card title="Profile information" description="Your name and the email address you log in with.">
+            <Card
+                :title="t('Profile information')"
+                :description="t('Your name and the email address you log in with.')"
+            >
                 <form class="grid max-w-md gap-4" @submit.prevent="updateProfile">
-                    <Field label="Name" for="name" :error="profile.errors.name">
+                    <Field :label="t('Name')" for="name" :error="profile.errors.name">
                         <Input
                             id="name"
                             v-model="profile.name"
@@ -68,7 +74,7 @@ function deleteAccount() {
                             :invalid="!!profile.errors.name"
                         />
                     </Field>
-                    <Field label="Email address" for="email" :error="profile.errors.email">
+                    <Field :label="t('Email address')" for="email" :error="profile.errors.email">
                         <Input
                             id="email"
                             v-model="profile.email"
@@ -80,11 +86,13 @@ function deleteAccount() {
                     </Field>
                     <Field
                         v-if="changingEmail"
-                        label="Current password"
+                        :label="t('Current password')"
                         for="profile_current_password"
                         :error="profile.errors.current_password"
                     >
-                        <template #hint><span class="text-xs text-muted">Needed to change your email</span></template>
+                        <template #hint
+                            ><span class="text-xs text-muted">{{ t('Needed to change your email') }}</span></template
+                        >
                         <Input
                             id="profile_current_password"
                             v-model="profile.current_password"
@@ -95,29 +103,38 @@ function deleteAccount() {
                         />
                     </Field>
                     <div>
-                        <Button type="submit" :disabled="profile.processing || !profile.isDirty">Save</Button>
+                        <Button type="submit" :disabled="profile.processing || !profile.isDirty">{{
+                            t('Save')
+                        }}</Button>
                     </div>
                 </form>
             </Card>
 
             <Card
                 v-if="impersonating"
-                title="Password and account"
-                description="Only the account’s owner can change these."
+                :title="t('Password and account')"
+                :description="t('Only the account’s owner can change these.')"
             >
                 <p class="text-muted">
-                    Changing the password, logging out other devices and deleting the account are hidden while you
-                    impersonate. Stop impersonating to return to your own account.
+                    {{
+                        t(
+                            'Changing the password, logging out other devices and deleting the account are hidden while you impersonate. Stop impersonating to return to your own account.',
+                        )
+                    }}
                 </p>
             </Card>
 
             <Card
                 v-if="!impersonating"
-                title="Password"
-                description="Changing your password logs you out on every other device."
+                :title="t('Password')"
+                :description="t('Changing your password logs you out on every other device.')"
             >
                 <form class="grid max-w-md gap-4" @submit.prevent="updatePassword">
-                    <Field label="Current password" for="current_password" :error="password.errors.current_password">
+                    <Field
+                        :label="t('Current password')"
+                        for="current_password"
+                        :error="password.errors.current_password"
+                    >
                         <Input
                             id="current_password"
                             v-model="password.current_password"
@@ -127,7 +144,7 @@ function deleteAccount() {
                             :invalid="!!password.errors.current_password"
                         />
                     </Field>
-                    <Field label="New password" for="password" :error="password.errors.password">
+                    <Field :label="t('New password')" for="password" :error="password.errors.password">
                         <Input
                             id="password"
                             v-model="password.password"
@@ -137,7 +154,7 @@ function deleteAccount() {
                             :invalid="!!password.errors.password"
                         />
                     </Field>
-                    <Field label="Confirm new password" for="password_confirmation">
+                    <Field :label="t('Confirm new password')" for="password_confirmation">
                         <Input
                             id="password_confirmation"
                             v-model="password.password_confirmation"
@@ -147,24 +164,30 @@ function deleteAccount() {
                         />
                     </Field>
                     <div>
-                        <Button type="submit" variant="secondary" :disabled="password.processing"
-                            >Update password</Button
-                        >
+                        <Button type="submit" variant="secondary" :disabled="password.processing">{{
+                            t('Update password')
+                        }}</Button>
                     </div>
                 </form>
             </Card>
 
-            <Card title="Appearance" description="Saved in this browser.">
+            <Card :title="t('Appearance')" :description="t('Saved in this browser.')">
                 <AppearanceToggle />
             </Card>
 
             <Card
                 v-if="!impersonating"
-                title="Other devices"
-                description="If you stayed logged in somewhere else, such as a shared computer, log out there from here."
+                :title="t('Other devices')"
+                :description="
+                    t('If you stayed logged in somewhere else, such as a shared computer, log out there from here.')
+                "
             >
                 <form class="grid max-w-md gap-4" @submit.prevent="logoutOtherDevices">
-                    <Field label="Confirm your password" for="sessions_password" :error="sessions.errors.password">
+                    <Field
+                        :label="t('Confirm your password')"
+                        for="sessions_password"
+                        :error="sessions.errors.password"
+                    >
                         <Input
                             id="sessions_password"
                             v-model="sessions.password"
@@ -175,28 +198,32 @@ function deleteAccount() {
                         />
                     </Field>
                     <div>
-                        <Button type="submit" variant="secondary" :disabled="sessions.processing"
-                            >Log out other devices</Button
-                        >
+                        <Button type="submit" variant="secondary" :disabled="sessions.processing">{{
+                            t('Log out other devices')
+                        }}</Button>
                     </div>
                 </form>
             </Card>
 
             <Card
                 v-if="!impersonating"
-                title="Delete account"
-                description="Your account is deactivated right away. An administrator can still restore it from the trash."
+                :title="t('Delete account')"
+                :description="
+                    t('Your account is deactivated right away. An administrator can still restore it from the trash.')
+                "
                 tone="danger"
             >
-                <Button variant="secondary" class="text-bad" @click="confirmingDeletion = true">Delete account</Button>
+                <Button variant="secondary" class="text-bad" @click="confirmingDeletion = true">{{
+                    t('Delete account')
+                }}</Button>
             </Card>
         </div>
 
         <ConfirmDialog
             :open="confirmingDeletion"
-            title="Delete your account?"
-            description="You will be logged out immediately. Enter your password to confirm."
-            confirm-label="Delete account"
+            :title="t('Delete your account?')"
+            :description="t('You will be logged out immediately. Enter your password to confirm.')"
+            :confirm-label="t('Delete account')"
             :processing="deletion.processing"
             @confirm="deleteAccount"
             @cancel="
@@ -205,7 +232,7 @@ function deleteAccount() {
                 deletion.clearErrors();
             "
         >
-            <Field label="Password" for="delete_password" :error="deletion.errors.password" class="mt-4">
+            <Field :label="t('Password')" for="delete_password" :error="deletion.errors.password" class="mt-4">
                 <Input
                     id="delete_password"
                     v-model="deletion.password"

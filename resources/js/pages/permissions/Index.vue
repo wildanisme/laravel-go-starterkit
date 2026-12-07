@@ -2,7 +2,7 @@
 import { admin } from '@/composables/useAdmin';
 import { router } from '@inertiajs/vue3';
 import { Pencil, Plus, Trash2 } from 'lucide-vue-next';
-import { reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 
 import Badge from '@/components/ui/Badge.vue';
 import Button from '@/components/ui/Button.vue';
@@ -16,6 +16,9 @@ import { menuTitle } from '@/composables/useMenuTitle';
 import { useToasts } from '@/composables/useToasts';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { Column, Menu, Paginated, Permission } from '@/types';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 const props = defineProps<{
     permissions: Paginated<Permission>;
@@ -33,12 +36,12 @@ watch(filters, () => {
     router.get(admin('/permissions'), query, { preserveState: true, preserveScroll: true, replace: true });
 });
 
-const columns: Column[] = [
-    { key: 'name', label: 'Permission' },
-    { key: 'menu', label: 'Menu' },
-    { key: 'roles_count', label: 'Roles' },
+const columns = computed<Column[]>(() => [
+    { key: 'name', label: t('Permission') },
+    { key: 'menu', label: t('Menu') },
+    { key: 'roles_count', label: t('Roles') },
     { key: 'actions', label: '', class: 'text-right' },
-];
+]);
 
 const deleting = ref<Permission | null>(null);
 const processing = ref(false);
@@ -52,50 +55,59 @@ function destroy() {
             processing.value = false;
             deleting.value = null;
         },
-        onError: (errors) => push(Object.values(errors)[0] ?? 'Something went wrong.', 'error'),
+        onError: (errors) => push(Object.values(errors)[0] ?? t('Something went wrong.'), 'error'),
     });
 }
 
 function deleteDescription(permission: Permission | null): string {
     if (!permission) return '';
     const roles = permission.roles_count ?? 0;
-    const impact = roles ? `${roles} role${roles === 1 ? '' : 's'} will lose it.` : 'No role has it yet.';
+    const impact =
+        roles === 0
+            ? t('No role has it yet.')
+            : roles === 1
+              ? t('1 role will lose it.')
+              : t(':count roles will lose it.', { count: roles });
 
-    return `${permission.name} will be deleted permanently. ${impact} Routes that check it will deny everyone except super admins.`;
+    return [
+        t(':name will be deleted permanently.', { name: permission.name }),
+        impact,
+        t('Routes that check it will deny everyone except super admins.'),
+    ].join(' ');
 }
 </script>
 
 <template>
-    <AppLayout title="Permissions">
+    <AppLayout :title="t('Permissions')">
         <template #actions>
             <Button
                 v-if="can('permissions.create')"
                 :href="filters.menu ? admin(`/permissions/create?menu=${filters.menu}`) : admin('/permissions/create')"
             >
                 <Plus class="size-4" aria-hidden="true" />
-                New permission
+                {{ t('New permission') }}
             </Button>
         </template>
 
         <div class="mb-4 flex flex-wrap items-center gap-3">
-            <SearchInput v-model="filters.search" placeholder="Search name or label" />
+            <SearchInput v-model="filters.search" :placeholder="t('Search name or label')" />
             <div class="w-64">
-                <Select v-model="filters.menu" aria-label="Filter by menu">
-                    <option value="">All menus</option>
+                <Select v-model="filters.menu" :aria-label="t('Filter by menu')">
+                    <option value="">{{ t('All menus') }}</option>
                     <option v-for="menu in menus" :key="menu.id" :value="menu.id">{{ menuTitle(menu) }}</option>
                 </Select>
             </div>
         </div>
 
-        <DataTable :columns="columns" :rows="permissions.data" empty="No permissions match these filters.">
+        <DataTable :columns="columns" :rows="permissions.data" :empty="t('No permissions match these filters.')">
             <template #name="{ row }">
                 <p class="measured text-xs font-medium text-cool">{{ row.name }}</p>
                 <p class="text-xs text-muted">{{ row.label }}</p>
             </template>
             <template #menu="{ row }">
                 <span>{{ menuTitle(row.menu) }}</span>
-                <Badge v-if="row.menu?.deleted_at" tone="danger" class="ml-2">Trashed</Badge>
-                <Badge v-else-if="row.menu && !row.menu.is_active" class="ml-2">Inactive</Badge>
+                <Badge v-if="row.menu?.deleted_at" tone="danger" class="ml-2">{{ t('Trashed') }}</Badge>
+                <Badge v-else-if="row.menu && !row.menu.is_active" class="ml-2">{{ t('Inactive') }}</Badge>
             </template>
             <template #actions="{ row }">
                 <div class="flex justify-end gap-1">
@@ -106,7 +118,7 @@ function deleteDescription(permission: Permission | null): string {
                         :href="admin(`/permissions/${row.id}/edit`)"
                     >
                         <Pencil class="size-4" aria-hidden="true" />
-                        Edit
+                        {{ t('Edit') }}
                     </Button>
                     <Button
                         v-if="can('permissions.delete')"
@@ -116,7 +128,7 @@ function deleteDescription(permission: Permission | null): string {
                         @click="deleting = row"
                     >
                         <Trash2 class="size-4" aria-hidden="true" />
-                        Delete
+                        {{ t('Delete') }}
                     </Button>
                 </div>
             </template>
@@ -132,9 +144,9 @@ function deleteDescription(permission: Permission | null): string {
 
         <ConfirmDialog
             :open="deleting !== null"
-            title="Delete permission?"
+            :title="t('Delete permission?')"
             :description="deleteDescription(deleting)"
-            confirm-label="Delete permission"
+            :confirm-label="t('Delete permission')"
             :processing="processing"
             @confirm="destroy"
             @cancel="deleting = null"

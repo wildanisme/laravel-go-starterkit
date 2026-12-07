@@ -1,20 +1,24 @@
 <script setup lang="ts">
 import { Monitor, Moon, Sun } from 'lucide-vue-next';
+import { computed } from 'vue';
 
 import { type Appearance, useAppearance } from '@/composables/useAppearance';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 const { appearance, set } = useAppearance();
-const choices: { value: Appearance; label: string; icon: typeof Sun }[] = [
-    { value: 'light', label: 'Light', icon: Sun },
-    { value: 'dark', label: 'Dark', icon: Moon },
-    { value: 'system', label: 'System', icon: Monitor },
-];
+const choices = computed<{ value: Appearance; label: string; icon: typeof Sun }[]>(() => [
+    { value: 'light', label: t('Light'), icon: Sun },
+    { value: 'dark', label: t('Dark'), icon: Moon },
+    { value: 'system', label: t('System'), icon: Monitor },
+]);
 </script>
 
 <template>
     <div
         role="radiogroup"
-        aria-label="Theme"
+        :aria-label="t('Theme')"
         class="inline-flex gap-0.5 rounded-pill border border-rule bg-paper-3 p-0.5"
     >
         <button

@@ -1,6 +1,7 @@
 package bootstrap
 
 import (
+	"context"
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
@@ -94,6 +95,8 @@ func share(r *web.Request) (inertia.Props, error) {
 	}
 
 	translator := services.From(r).Translator
+	locale := i18n.Locale(r, translator.Default())
+	version, _ := translator.Version()
 
 	return inertia.Props{
 		"name":              config.From(r).App.Name,
@@ -106,8 +109,13 @@ func share(r *web.Request) (inertia.Props, error) {
 		"navigation":        navigation,
 		"adminPath":         routes.AdminPrefix,
 		"features":          map[string]bool{"registration": services.From(r).Registration},
-		"locale":            i18n.Locale(r, translator.Default()),
-		"languages":         nonNil(translator.Languages()),
+		"locale":            locale,
+		// The browser keeps the dictionary between visits; a new language or
+		// an edited translation changes the key, and with it the dictionary...
+		"translations": inertia.Once(inertia.Func(func(context.Context) (any, error) {
+			return translator.Resolved(locale, i18n.UI), nil
+		})).As("i18n." + locale + "." + version),
+		"languages": nonNil(translator.Languages()),
 	}, nil
 }
 

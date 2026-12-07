@@ -107,3 +107,10 @@ func TestALanguageWithoutTranslationsYetBorrowsTheDefault(t *testing.T) {
 		Put("/administrator/profile", url.Values{"name": {""}, "email": {user.Email}}).
 		AssertInvalidMessage("name", "Kolom nama wajib diisi.")
 }
+
+func TestPagesCarryTheDictionaryForTheirLanguage(t *testing.T) {
+	client := withLanguages(t)
+
+	client.Get("/administrator/login").AssertOK().AssertProp("translations.Log in", "Masuk")
+	client.WithCookie("locale", "en").Get("/administrator/login").AssertOK().AssertPropMissing("translations.Log in")
+}

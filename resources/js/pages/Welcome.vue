@@ -9,6 +9,9 @@ import type { SharedProps } from '@/types';
 
 import laravel from '../../images/laravel.svg';
 import sky from '../../images/sky.webp';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 defineProps<{
     laravelVersion: string;
@@ -27,10 +30,10 @@ const registration = computed(() => usePage<SharedProps>().props.features?.regis
         />
 
         <nav class="absolute top-6 right-6 z-10 flex items-center gap-2 text-sm font-medium">
-            <Button v-if="user" :href="admin('/dashboard')">Dashboard</Button>
+            <Button v-if="user" :href="admin('/dashboard')">{{ t('Dashboard') }}</Button>
             <template v-else>
-                <Button variant="ghost" :href="admin('/login')">Log in</Button>
-                <Button v-if="registration" :href="admin('/register')">Register</Button>
+                <Button variant="ghost" :href="admin('/login')">{{ t('Log in') }}</Button>
+                <Button v-if="registration" :href="admin('/register')">{{ t('Register') }}</Button>
             </template>
         </nav>
 
@@ -47,7 +50,7 @@ const registration = computed(() => usePage<SharedProps>().props.features?.regis
                 rel="noopener"
                 class="rounded-chip text-xs font-medium text-muted underline decoration-rule-2 underline-offset-4 transition-colors duration-(--dur-micro) hover:text-ink hover:decoration-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
-                Documentation
+                {{ t('Documentation') }}
             </a>
         </footer>
     </div>

@@ -4,6 +4,9 @@ import { computed } from 'vue';
 
 import AppLogo from '@/components/AppLogo.vue';
 import type { SharedProps } from '@/types';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 defineProps<{ title: string; description?: string }>();
 
@@ -20,7 +23,7 @@ const status = computed(() => {
         <header class="flex h-14 items-center justify-between border-b border-rule px-4 sm:px-6">
             <Link
                 href="/"
-                aria-label="Home"
+                :aria-label="t('Home')"
                 class="rounded-pill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
                 <AppLogo />

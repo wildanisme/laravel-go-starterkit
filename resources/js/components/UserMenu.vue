@@ -6,6 +6,9 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
 import AppearanceToggle from '@/components/AppearanceToggle.vue';
 import type { SharedProps } from '@/types';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 const user = computed(() => usePage<SharedProps>().props.auth.user);
 const open = ref(false);
@@ -64,7 +67,7 @@ onBeforeUnmount(() => {
                 class="flex h-9 items-center gap-2 rounded-pill px-3 text-sm text-ink-2 transition-colors duration-(--dur-micro) hover:bg-paper-3 hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
             >
                 <UserRound class="size-4" aria-hidden="true" />
-                Profile
+                {{ t('Profile') }}
             </Link>
             <Link
                 :href="admin('/logout')"
@@ -74,7 +77,7 @@ onBeforeUnmount(() => {
                 class="flex h-9 w-full items-center gap-2 rounded-pill px-3 text-sm text-ink-2 transition-colors duration-(--dur-micro) hover:bg-paper-3 hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
             >
                 <LogOut class="size-4" aria-hidden="true" />
-                Log out
+                {{ t('Log out') }}
             </Link>
         </div>
     </div>

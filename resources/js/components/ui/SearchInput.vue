@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { Search } from 'lucide-vue-next';
 import { onBeforeUnmount, ref, watch } from 'vue';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 const props = withDefaults(defineProps<{ modelValue?: string | null; placeholder?: string }>(), {
     modelValue: '',
-    placeholder: 'Search…',
+    placeholder: undefined,
 });
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>();
 
@@ -31,7 +34,7 @@ onBeforeUnmount(() => clearTimeout(timer));
             type="search"
             name="search"
             autocomplete="off"
-            :placeholder="placeholder"
+            :placeholder="placeholder ?? t('Search…')"
             class="h-10 w-full rounded-pill border border-rule-2 bg-paper-3 pr-3 pl-9 text-md text-ink outline-none placeholder:text-muted hover:border-muted focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-focus sm:text-sm"
         />
     </label>

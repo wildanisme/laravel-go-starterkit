@@ -6,6 +6,9 @@ import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import Button from '@/components/ui/Button.vue';
 import type { SharedProps } from '@/types';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 const props = defineProps<{
     error: {
@@ -14,17 +17,24 @@ const props = defineProps<{
     };
 }>();
 
-const copy: Record<number, { title: string; description: string }> = {
-    403: { title: 'Access denied', description: 'You don’t have permission to view this page.' },
-    404: { title: 'Page not found', description: 'The page you’re looking for doesn’t exist or was moved.' },
-    419: { title: 'Page expired', description: 'Your session expired. Refresh the page and try again.' },
-    429: { title: 'Too many requests', description: 'Slow down a little, then try again.' },
-    500: { title: 'Something went wrong', description: 'An unexpected error occurred on our side. Please try again.' },
-    503: { title: 'Down for maintenance', description: 'We’ll be back shortly.' },
-};
+const copy = computed<Record<number, { title: string; description: string }>>(() => ({
+    403: { title: t('Access denied'), description: t('You don’t have permission to view this page.') },
+    404: { title: t('Page not found'), description: t('The page you’re looking for doesn’t exist or was moved.') },
+    419: { title: t('Page expired'), description: t('Your session expired. Refresh the page and try again.') },
+    429: { title: t('Too many requests'), description: t('Slow down a little, then try again.') },
+    500: {
+        title: t('Something went wrong'),
+        description: t('An unexpected error occurred on our side. Please try again.'),
+    },
+    503: { title: t('Down for maintenance'), description: t('We’ll be back shortly.') },
+}));
 
 const content = computed(
-    () => copy[props.error.status] ?? { title: 'Error', description: props.error.message || 'Something went wrong.' },
+    () =>
+        copy.value[props.error.status] ?? {
+            title: t('Error'),
+            description: props.error.message || t('Something went wrong.'),
+        },
 );
 function reload() {
     window.location.reload();
@@ -46,12 +56,12 @@ const signedIn = computed(() => Boolean(usePage<SharedProps>().props.auth?.user)
                 {{ error.status === 403 && error.message ? error.message : content.description }}
             </p>
             <div class="mt-8 flex gap-2">
-                <Button v-if="error.status === 419" @click="reload">Refresh</Button>
+                <Button v-if="error.status === 419" @click="reload">{{ t('Refresh') }}</Button>
                 <Button
                     :variant="error.status === 419 ? 'secondary' : 'primary'"
                     :href="signedIn ? admin('/dashboard') : '/'"
                 >
-                    {{ signedIn ? 'Back to dashboard' : 'Go home' }}
+                    {{ signedIn ? t('Back to dashboard') : t('Go home') }}
                 </Button>
             </div>
         </main>

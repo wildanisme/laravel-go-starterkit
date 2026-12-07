@@ -6,6 +6,9 @@ import Field from '@/components/ui/Field.vue';
 import Input from '@/components/ui/Input.vue';
 import InputError from '@/components/ui/InputError.vue';
 import type { Role } from '@/types';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 export interface UserFormData {
     name: string;
@@ -22,10 +25,10 @@ defineProps<{ form: InertiaForm<UserFormData>; roles: Role[]; editing?: boolean 
 <template>
     <div class="grid gap-6 rounded-card border border-rule p-6">
         <div class="grid gap-4 sm:grid-cols-2">
-            <Field label="Name" for="name" :error="form.errors.name">
+            <Field :label="t('Name')" for="name" :error="form.errors.name">
                 <Input id="name" v-model="form.name" autocomplete="off" required :invalid="!!form.errors.name" />
             </Field>
-            <Field label="Email address" for="email" :error="form.errors.email">
+            <Field :label="t('Email address')" for="email" :error="form.errors.email">
                 <Input
                     id="email"
                     v-model="form.email"
@@ -35,18 +38,18 @@ defineProps<{ form: InertiaForm<UserFormData>; roles: Role[]; editing?: boolean 
                     :invalid="!!form.errors.email"
                 />
             </Field>
-            <Field :label="editing ? 'New password' : 'Password'" for="password" :error="form.errors.password">
+            <Field :label="editing ? t('New password') : t('Password')" for="password" :error="form.errors.password">
                 <Input
                     id="password"
                     v-model="form.password"
                     type="password"
                     autocomplete="new-password"
                     :required="!editing"
-                    :placeholder="editing ? 'Leave blank to keep the current password' : ''"
+                    :placeholder="editing ? t('Leave blank to keep the current password') : ''"
                     :invalid="!!form.errors.password"
                 />
             </Field>
-            <Field label="Confirm password" for="password_confirmation">
+            <Field :label="t('Confirm password')" for="password_confirmation">
                 <Input
                     id="password_confirmation"
                     v-model="form.password_confirmation"
@@ -58,7 +61,7 @@ defineProps<{ form: InertiaForm<UserFormData>; roles: Role[]; editing?: boolean 
         </div>
 
         <fieldset class="grid gap-2">
-            <legend class="mb-2 text-sm font-medium">Roles</legend>
+            <legend class="mb-2 text-sm font-medium">{{ t('Roles') }}</legend>
             <div class="grid gap-2 sm:grid-cols-3">
                 <label
                     v-for="role in roles"
@@ -75,7 +78,7 @@ defineProps<{ form: InertiaForm<UserFormData>; roles: Role[]; editing?: boolean 
         <div class="grid gap-1">
             <label class="flex items-center gap-2 text-sm">
                 <Checkbox v-model="form.is_active" />
-                Active (inactive users can’t log in)
+                {{ t('Active (inactive users can’t log in)') }}
             </label>
             <InputError :message="form.errors.is_active" />
         </div>

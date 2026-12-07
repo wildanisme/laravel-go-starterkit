@@ -3,6 +3,9 @@ import { Check, ChevronDown } from 'lucide-vue-next';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 
 import NavIcon, { navIcons } from '@/components/NavIcon.vue';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 const props = defineProps<{ id: string; invalid?: boolean }>();
 const model = defineModel<string>({ default: '' });
@@ -19,7 +22,7 @@ function optionId(index: number): string {
 }
 
 function label(name: string): string {
-    return name || 'None';
+    return name || t('None');
 }
 
 async function show() {

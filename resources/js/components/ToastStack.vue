@@ -2,6 +2,9 @@
 import { CircleAlert, CircleCheck, X } from 'lucide-vue-next';
 
 import { useToasts } from '@/composables/useToasts';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 const { toasts, dismiss } = useToasts();
 </script>
@@ -30,7 +33,7 @@ const { toasts, dismiss } = useToasts();
                 <button
                     type="button"
                     class="-m-1 rounded-chip p-1 text-muted transition-colors duration-(--dur-micro) hover:text-ink focus-visible:outline-2 focus-visible:outline-focus"
-                    aria-label="Dismiss"
+                    :aria-label="t('Dismiss')"
                     @click="dismiss(toast.id)"
                 >
                     <X class="size-4" aria-hidden="true" />

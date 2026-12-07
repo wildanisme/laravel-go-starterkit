@@ -7,6 +7,9 @@ import Button from '@/components/ui/Button.vue';
 import Field from '@/components/ui/Field.vue';
 import Input from '@/components/ui/Input.vue';
 import GuestLayout from '@/layouts/GuestLayout.vue';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 const props = defineProps<{ token: string; email: string }>();
 
@@ -18,13 +21,16 @@ function submit() {
 </script>
 
 <template>
-    <GuestLayout title="Choose a new password" description="Your new password must be at least 8 characters.">
+    <GuestLayout
+        :title="t('Choose a new password')"
+        :description="t('Your new password must be at least 8 characters.')"
+    >
         <form class="grid gap-4" @submit.prevent="submit">
-            <Field label="Email address" for="email" :error="form.errors.email">
+            <Field :label="t('Email address')" for="email" :error="form.errors.email">
                 <Input id="email" v-model="form.email" type="email" autocomplete="username" readonly />
             </Field>
 
-            <Field label="New password" for="password" :error="form.errors.password">
+            <Field :label="t('New password')" for="password" :error="form.errors.password">
                 <Input
                     id="password"
                     v-model="form.password"
@@ -36,7 +42,7 @@ function submit() {
                 />
             </Field>
 
-            <Field label="Confirm password" for="password_confirmation">
+            <Field :label="t('Confirm password')" for="password_confirmation">
                 <Input
                     id="password_confirmation"
                     v-model="form.password_confirmation"
@@ -48,7 +54,7 @@ function submit() {
 
             <Button type="submit" class="w-full" :disabled="form.processing">
                 <KeyRound class="size-4" aria-hidden="true" />
-                Reset password
+                {{ t('Reset password') }}
             </Button>
         </form>
     </GuestLayout>

@@ -7,6 +7,9 @@ import NavIcon from '@/components/NavIcon.vue';
 import { admin } from '@/composables/useAdmin';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { NavItem, SharedProps } from '@/types';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 const page = usePage<SharedProps>();
 const user = computed(() => page.props.auth.user);
@@ -26,11 +29,13 @@ const pages = computed(() => {
 </script>
 
 <template>
-    <AppLayout title="Dashboard">
-        <h2 class="text-display">Welcome back, {{ user?.name }}</h2>
+    <AppLayout :title="t('Dashboard')">
+        <h2 class="text-display">{{ t('Welcome back, :name', { name: user?.name ?? '' }) }}</h2>
         <p class="mt-2 text-muted">
-            <template v-if="pages.length">These are the pages your roles let you open.</template>
-            <template v-else>Your roles don’t open any other pages yet. Ask an administrator for access.</template>
+            <template v-if="pages.length">{{ t('These are the pages your roles let you open.') }}</template>
+            <template v-else>{{
+                t('Your roles don’t open any other pages yet. Ask an administrator for access.')
+            }}</template>
         </p>
 
         <ul v-if="pages.length" class="mt-8 grid max-w-2xl border-t border-rule">
@@ -41,7 +46,7 @@ const pages = computed(() => {
                 >
                     <NavIcon :name="item.icon" class="text-muted" />
                     <span class="font-medium">{{ item.title }}</span>
-                    <span v-if="group" class="text-sm text-muted">in {{ group }}</span>
+                    <span v-if="group" class="text-sm text-muted">{{ t('in :group', { group }) }}</span>
                     <span class="measured ml-auto text-xs text-muted">{{ admin(item.path!) }}</span>
                     <ChevronRight class="size-4 text-muted group-hover:text-ink" aria-hidden="true" />
                 </Link>

@@ -6,6 +6,9 @@ import MenuForm, { type MenuFormData } from '@/components/menus/MenuForm.vue';
 import Button from '@/components/ui/Button.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { Menu } from '@/types';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 const props = defineProps<{ menu: Menu; parents: Menu[] }>();
 
@@ -22,12 +25,12 @@ const form = useForm<MenuFormData>({
 </script>
 
 <template>
-    <AppLayout :title="`Edit ${menu.title}`">
+    <AppLayout :title="t('Edit :name', { name: menu.title })">
         <form class="grid max-w-3xl gap-6" @submit.prevent="form.put(admin(`/menus/${menu.id}`))">
             <MenuForm :form="form" :parents="parents" editing />
             <div class="flex justify-end gap-2">
-                <Button variant="secondary" :href="admin('/menus')">Cancel</Button>
-                <Button type="submit" :disabled="form.processing">Save changes</Button>
+                <Button variant="secondary" :href="admin('/menus')">{{ t('Cancel') }}</Button>
+                <Button type="submit" :disabled="form.processing">{{ t('Save changes') }}</Button>
             </div>
         </form>
     </AppLayout>

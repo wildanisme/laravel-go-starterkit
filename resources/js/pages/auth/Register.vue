@@ -7,6 +7,9 @@ import Button from '@/components/ui/Button.vue';
 import Field from '@/components/ui/Field.vue';
 import Input from '@/components/ui/Input.vue';
 import GuestLayout from '@/layouts/GuestLayout.vue';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 const form = useForm({ name: '', email: '', password: '', password_confirmation: '' });
 
@@ -16,9 +19,9 @@ function submit() {
 </script>
 
 <template>
-    <GuestLayout title="Create an account" description="Enter your details below to get started.">
+    <GuestLayout :title="t('Create an account')" :description="t('Enter your details below to get started.')">
         <form class="grid gap-4" @submit.prevent="submit">
-            <Field label="Name" for="name" :error="form.errors.name">
+            <Field :label="t('Name')" for="name" :error="form.errors.name">
                 <Input
                     id="name"
                     v-model="form.name"
@@ -29,7 +32,7 @@ function submit() {
                 />
             </Field>
 
-            <Field label="Email address" for="email" :error="form.errors.email">
+            <Field :label="t('Email address')" for="email" :error="form.errors.email">
                 <Input
                     id="email"
                     v-model="form.email"
@@ -40,7 +43,7 @@ function submit() {
                 />
             </Field>
 
-            <Field label="Password" for="password" :error="form.errors.password">
+            <Field :label="t('Password')" for="password" :error="form.errors.password">
                 <Input
                     id="password"
                     v-model="form.password"
@@ -51,7 +54,11 @@ function submit() {
                 />
             </Field>
 
-            <Field label="Confirm password" for="password_confirmation" :error="form.errors.password_confirmation">
+            <Field
+                :label="t('Confirm password')"
+                for="password_confirmation"
+                :error="form.errors.password_confirmation"
+            >
                 <Input
                     id="password_confirmation"
                     v-model="form.password_confirmation"
@@ -63,17 +70,17 @@ function submit() {
 
             <Button type="submit" class="w-full" :disabled="form.processing">
                 <UserPlus class="size-4" aria-hidden="true" />
-                Create account
+                {{ t('Create account') }}
             </Button>
         </form>
 
         <template #footer>
-            Already have an account?
+            {{ t('Already have an account?') }}
             <Link
                 :href="admin('/login')"
                 class="rounded-chip font-medium text-ink underline underline-offset-4 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
-                Log in
+                {{ t('Log in') }}
             </Link>
         </template>
     </GuestLayout>

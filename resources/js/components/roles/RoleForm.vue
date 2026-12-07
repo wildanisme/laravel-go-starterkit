@@ -7,6 +7,9 @@ import Field from '@/components/ui/Field.vue';
 import Input from '@/components/ui/Input.vue';
 import InputError from '@/components/ui/InputError.vue';
 import type { Menu } from '@/types';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 export interface RoleFormData {
     name: string;
@@ -80,19 +83,19 @@ function inactive(menu: Menu | null): boolean {
 <template>
     <div class="grid gap-6">
         <div class="grid gap-4 rounded-card border border-rule p-6 sm:grid-cols-2">
-            <Field label="Label" for="label" :error="form.errors.label">
+            <Field :label="t('Label')" for="label" :error="form.errors.label">
                 <Input id="label" v-model="form.label" required :invalid="!!form.errors.label" />
             </Field>
-            <Field label="Name" for="name" :error="form.errors.name">
+            <Field :label="t('Name')" for="name" :error="form.errors.name">
                 <Input
                     id="name"
                     v-model="form.name"
                     required
                     :disabled="nameLocked"
-                    placeholder="e.g. editor"
+                    :placeholder="t('e.g. editor')"
                     :invalid="!!form.errors.name"
                 />
-                <template #hint><span class="text-xs text-muted">Lowercase, numbers, dashes</span></template>
+                <template #hint><span class="text-xs text-muted">{{ t('Lowercase, numbers, dashes') }}</span></template>
             </Field>
         </div>
 
@@ -100,8 +103,8 @@ function inactive(menu: Menu | null): boolean {
             <table class="w-full text-sm">
                 <thead class="border-b border-rule-2 text-sm text-muted">
                     <tr>
-                        <th scope="col" class="w-10 px-3 py-3"><span class="sr-only">All</span></th>
-                        <th scope="col" class="px-2 py-3 text-left font-medium">Menu</th>
+                        <th scope="col" class="w-10 px-3 py-3"><span class="sr-only">{{ t('All') }}</span></th>
+                        <th scope="col" class="px-2 py-3 text-left font-medium">{{ t('Menu') }}</th>
                         <th
                             v-for="action in actions"
                             :key="action"
@@ -123,7 +126,7 @@ function inactive(menu: Menu | null): boolean {
                                     type="checkbox"
                                     :checked="state(idsOf(section.pages)) === 'all'"
                                     v-indeterminate="state(idsOf(section.pages)) === 'some'"
-                                    :aria-label="`All ${section.group.title} permissions`"
+                                    :aria-label="t('All :name permissions', { name: section.group.title })"
                                     class="size-4 accent-accent"
                                     @change="toggle(idsOf(section.pages))"
                                 />
@@ -136,11 +139,11 @@ function inactive(menu: Menu | null): boolean {
                                 <span class="inline-flex items-center gap-2">
                                     <NavIcon :name="section.group.icon" class="size-4 text-muted" />
                                     {{ section.group.title }}
-                                    <span class="text-xs font-normal text-muted">group</span>
+                                    <span class="text-xs font-normal text-muted">{{ t('group') }}</span>
                                     <span
                                         v-if="inactive(section.group)"
                                         class="rounded-chip border border-rule px-1.5 text-xs font-normal text-muted"
-                                        >inactive</span
+                                        >{{ t('inactive') }}</span
                                     >
                                 </span>
                             </th>
@@ -151,7 +154,7 @@ function inactive(menu: Menu | null): boolean {
                                     type="checkbox"
                                     :checked="state(idsOf([menu])) === 'all'"
                                     v-indeterminate="state(idsOf([menu])) === 'some'"
-                                    :aria-label="`All ${menu.title} permissions`"
+                                    :aria-label="t('All :name permissions', { name: menu.title })"
                                     class="size-4 accent-accent"
                                     @change="toggle(idsOf([menu]))"
                                 />
@@ -167,7 +170,7 @@ function inactive(menu: Menu | null): boolean {
                                     <span
                                         v-if="inactive(menu)"
                                         class="rounded-chip border border-rule px-1.5 text-xs font-normal text-muted"
-                                        >inactive</span
+                                        >{{ t('inactive') }}</span
                                     >
                                 </span>
                             </th>
@@ -186,7 +189,7 @@ function inactive(menu: Menu | null): boolean {
                     </template>
                     <tr v-if="sections.length === 0">
                         <td :colspan="actions.length + 2" class="px-4 py-10 text-center text-muted">
-                            No permissions yet. Create them from the Permissions page.
+                            {{ t('No permissions yet. Create them from the Permissions page.') }}
                         </td>
                     </tr>
                 </tbody>

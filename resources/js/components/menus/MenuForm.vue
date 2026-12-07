@@ -8,6 +8,9 @@ import Input from '@/components/ui/Input.vue';
 import InputError from '@/components/ui/InputError.vue';
 import Select from '@/components/ui/Select.vue';
 import type { Menu } from '@/types';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 export interface MenuFormData {
     parent_id: number | null;
@@ -25,58 +28,62 @@ defineProps<{ form: InertiaForm<MenuFormData>; parents: Menu[]; editing?: boolea
 
 <template>
     <div class="grid gap-4 rounded-card border border-rule p-6 sm:grid-cols-2">
-        <Field label="Title" for="title" :error="form.errors.title">
+        <Field :label="t('Title')" for="title" :error="form.errors.title">
             <Input id="title" v-model="form.title" required :invalid="!!form.errors.title" />
         </Field>
-        <Field label="Key" for="key" :error="form.errors.key">
+        <Field :label="t('Key')" for="key" :error="form.errors.key">
             <Input
                 id="key"
                 v-model="form.key"
                 :required="!editing"
                 :disabled="editing"
-                placeholder="e.g. reports"
+                :placeholder="t('e.g. reports')"
                 :invalid="!!form.errors.key"
             />
             <template #hint>
                 <span class="text-xs text-muted">{{
-                    editing ? 'Fixed: permissions use it' : 'Prefixes permissions'
+                    editing ? t('Fixed: permissions use it') : t('Prefixes permissions')
                 }}</span>
             </template>
         </Field>
-        <Field label="Group" for="parent_id" :error="form.errors.parent_id">
+        <Field :label="t('Group')" for="parent_id" :error="form.errors.parent_id">
             <Select id="parent_id" v-model="form.parent_id">
-                <option :value="null">None (top level)</option>
+                <option :value="null">{{ t('None (top level)') }}</option>
                 <option v-for="parent in parents" :key="parent.id" :value="parent.id">{{ parent.title }}</option>
             </Select>
         </Field>
-        <Field label="Path" for="path" :error="form.errors.path">
+        <Field :label="t('Path')" for="path" :error="form.errors.path">
             <Input id="path" v-model="form.path" placeholder="/reports" :invalid="!!form.errors.path" />
             <template #hint>
                 <span class="text-xs text-muted">{{
-                    form.parent_id ? 'Required inside a group' : 'Blank makes a group'
+                    form.parent_id ? t('Required inside a group') : t('Blank makes a group')
                 }}</span>
             </template>
         </Field>
-        <Field label="Icon" for="icon" :error="form.errors.icon">
+        <Field :label="t('Icon')" for="icon" :error="form.errors.icon">
             <IconPicker id="icon" v-model="form.icon" :invalid="!!form.errors.icon" />
         </Field>
-        <Field label="Sort order" for="sort_order" :error="form.errors.sort_order">
+        <Field :label="t('Sort order')" for="sort_order" :error="form.errors.sort_order">
             <Input id="sort_order" v-model.number="form.sort_order" type="number" min="0" />
         </Field>
         <div class="grid gap-1 sm:col-span-2">
             <label class="flex items-center gap-2 text-sm">
                 <Checkbox v-model="form.is_active" />
-                Active (inactive menus are hidden and their permissions stop working)
+                {{ t('Active (inactive menus are hidden and their permissions stop working)') }}
             </label>
             <InputError :message="form.errors.is_active" />
         </div>
         <label v-if="!editing && form.path" class="flex items-start gap-2 text-sm sm:col-span-2">
             <Checkbox v-model="form.create_view_permission" class="mt-0.5" />
             <span>
-                Create the <code class="measured text-xs">{{ form.key || 'key' }}.view</code> permission
+                {{ t('Create the view permission') }}
+                <code class="measured text-xs">{{ form.key || 'key' }}.view</code>
                 <span class="block text-xs text-muted">
-                    A page shows in the sidebar only for roles holding its view permission. Add other permissions from
-                    the Permissions page.
+                    {{
+                        t(
+                            'A page shows in the sidebar only for roles holding its view permission. Add other permissions from the Permissions page.',
+                        )
+                    }}
                 </span>
             </span>
         </label>

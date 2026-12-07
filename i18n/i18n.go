@@ -11,6 +11,7 @@ import (
 	"io/fs"
 	"maps"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync/atomic"
@@ -22,6 +23,8 @@ import (
 const SourceLocale = "en"
 
 const (
+	// UI holds the text the frontend shows.
+	UI         = "ui"
 	Validation = "validation"
 	Attributes = "attributes"
 )
@@ -109,6 +112,23 @@ func (t *Translator) Default() string {
 // Shipped reports the dictionary for locale that ships with the code.
 func (t *Translator) Shipped(locale string) Dictionary {
 	return t.files[locale]
+}
+
+// Resolved returns every translation of group as locale reads it: the
+// default language's entries with locale's own laid over them. English
+// gets none, since its source text already is the translation.
+func (t *Translator) Resolved(locale, group string) map[string]string {
+	s := t.current.Load()
+	resolved := map[string]string{}
+	for _, code := range slices.Backward(s.chain(locale)) {
+		for source, translated := range s.dictionaries[code][group] {
+			if translated != "" {
+				resolved[source] = translated
+			}
+		}
+	}
+
+	return resolved
 }
 
 // Text returns text's translation in group, or text itself.

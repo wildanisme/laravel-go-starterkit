@@ -10,6 +10,9 @@ import Select from '@/components/ui/Select.vue';
 import { menuTitle } from '@/composables/useMenuTitle';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { Menu } from '@/types';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 const props = defineProps<{ menus: Menu[]; menuId: number }>();
 
@@ -40,22 +43,24 @@ watch(
 </script>
 
 <template>
-    <AppLayout title="New permission">
+    <AppLayout :title="t('New permission')">
         <form class="grid max-w-2xl gap-6" @submit.prevent="form.post(admin('/permissions'))">
             <div class="grid gap-4 rounded-card border border-rule p-6">
-                <Field label="Menu" for="menu_id" :error="form.errors.menu_id">
+                <Field :label="t('Menu')" for="menu_id" :error="form.errors.menu_id">
                     <Select id="menu_id" v-model="form.menu_id" required :invalid="!!form.errors.menu_id">
-                        <option :value="null" disabled>Pick a page menu…</option>
+                        <option :value="null" disabled>{{ t('Pick a page menu…') }}</option>
                         <option v-for="item in menus" :key="item.id" :value="item.id">{{ menuTitle(item) }}</option>
                     </Select>
-                    <template #hint><span class="text-xs text-muted">Groups have no permissions</span></template>
+                    <template #hint
+                        ><span class="text-xs text-muted">{{ t('Groups have no permissions') }}</span></template
+                    >
                 </Field>
-                <Field label="Action" for="action" :error="form.errors.action">
+                <Field :label="t('Action')" for="action" :error="form.errors.action">
                     <Input
                         id="action"
                         v-model="form.action"
                         required
-                        placeholder="e.g. export"
+                        :placeholder="t('e.g. export')"
                         :invalid="!!form.errors.action"
                     />
                 </Field>
@@ -70,7 +75,7 @@ watch(
                         {{ action }}
                     </button>
                 </div>
-                <Field label="Label" for="label" :error="form.errors.label">
+                <Field :label="t('Label')" for="label" :error="form.errors.label">
                     <Input
                         id="label"
                         v-model="form.label"
@@ -80,16 +85,16 @@ watch(
                     />
                 </Field>
                 <p class="rounded-pill bg-paper-3 px-3 py-2 text-sm">
-                    Permission name:
+                    {{ t('Permission name:') }}
                     <code class="measured font-medium">{{ menu?.key ?? 'menu' }}.{{ form.action || 'action' }}</code>
                     <span class="block text-xs text-muted">
-                        The menu and action can’t change later, because routes check this name.
+                        {{ t('The menu and action can’t change later, because routes check this name.') }}
                     </span>
                 </p>
             </div>
             <div class="flex justify-end gap-2">
-                <Button variant="secondary" :href="admin('/permissions')">Cancel</Button>
-                <Button type="submit" :disabled="form.processing">Create permission</Button>
+                <Button variant="secondary" :href="admin('/permissions')">{{ t('Cancel') }}</Button>
+                <Button type="submit" :disabled="form.processing">{{ t('Create permission') }}</Button>
             </div>
         </form>
     </AppLayout>

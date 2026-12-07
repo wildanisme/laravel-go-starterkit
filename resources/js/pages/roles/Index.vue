@@ -2,7 +2,7 @@
 import { admin } from '@/composables/useAdmin';
 import { router } from '@inertiajs/vue3';
 import { Lock, Pencil, Plus, Trash2 } from 'lucide-vue-next';
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import Badge from '@/components/ui/Badge.vue';
 import Button from '@/components/ui/Button.vue';
@@ -14,6 +14,9 @@ import { useCan } from '@/composables/useCan';
 import { useToasts } from '@/composables/useToasts';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { Column, Paginated, Role } from '@/types';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 const props = defineProps<{ roles: Paginated<Role>; filters: { search: string }; locked: string[] }>();
 
@@ -29,12 +32,12 @@ watch(search, (value) => {
     );
 });
 
-const columns: Column[] = [
-    { key: 'label', label: 'Role' },
-    { key: 'users_count', label: 'Users' },
-    { key: 'permissions_count', label: 'Permissions' },
+const columns = computed<Column[]>(() => [
+    { key: 'label', label: t('Role') },
+    { key: 'users_count', label: t('Users') },
+    { key: 'permissions_count', label: t('Permissions') },
     { key: 'actions', label: '', class: 'text-right' },
-];
+]);
 
 const deleting = ref<Role | null>(null);
 const processing = ref(false);
@@ -48,31 +51,31 @@ function destroy() {
             processing.value = false;
             deleting.value = null;
         },
-        onError: (errors) => push(Object.values(errors)[0] ?? 'Something went wrong.', 'error'),
+        onError: (errors) => push(Object.values(errors)[0] ?? t('Something went wrong.'), 'error'),
     });
 }
 </script>
 
 <template>
-    <AppLayout title="Roles">
+    <AppLayout :title="t('Roles')">
         <template #actions>
             <Button v-if="can('roles.create')" :href="admin('/roles/create')">
                 <Plus class="size-4" aria-hidden="true" />
-                New role
+                {{ t('New role') }}
             </Button>
         </template>
 
         <div class="mb-4">
-            <SearchInput v-model="search" placeholder="Search roles" />
+            <SearchInput v-model="search" :placeholder="t('Search roles')" />
         </div>
 
-        <DataTable :columns="columns" :rows="roles.data" empty="No roles found.">
+        <DataTable :columns="columns" :rows="roles.data" :empty="t('No roles found.')">
             <template #label="{ row }">
                 <p class="font-medium">{{ row.label }}</p>
                 <p class="measured text-xs text-muted">{{ row.name }}</p>
             </template>
             <template #permissions_count="{ row }">
-                <Badge v-if="row.name === 'super-admin'" tone="success">All</Badge>
+                <Badge v-if="row.name === 'super-admin'" tone="success">{{ t('All') }}</Badge>
                 <template v-else>{{ row.permissions_count }}</template>
             </template>
             <template #actions="{ row }">
@@ -80,10 +83,10 @@ function destroy() {
                     <span
                         v-if="row.name === 'super-admin'"
                         class="inline-flex items-center gap-1 px-2 text-xs text-muted"
-                        title="The super admin role always has every permission."
+                        :title="t('The super admin role always has every permission.')"
                     >
                         <Lock class="size-3.5" aria-hidden="true" />
-                        Locked
+                        {{ t('Locked') }}
                     </span>
                     <template v-else>
                         <Button
@@ -93,7 +96,7 @@ function destroy() {
                             :href="admin(`/roles/${row.id}/edit`)"
                         >
                             <Pencil class="size-4" aria-hidden="true" />
-                            Edit
+                            {{ t('Edit') }}
                         </Button>
                         <Button
                             v-if="can('roles.delete') && !locked.includes(row.name)"
@@ -103,7 +106,7 @@ function destroy() {
                             @click="deleting = row"
                         >
                             <Trash2 class="size-4" aria-hidden="true" />
-                            Delete
+                            {{ t('Delete') }}
                         </Button>
                     </template>
                 </div>
@@ -114,9 +117,11 @@ function destroy() {
 
         <ConfirmDialog
             :open="deleting !== null"
-            title="Delete role?"
-            :description="deleting ? `${deleting.label} will be deleted permanently. This cannot be undone.` : ''"
-            confirm-label="Delete role"
+            :title="t('Delete role?')"
+            :description="
+                deleting ? t(':name will be deleted permanently. This cannot be undone.', { name: deleting.label }) : ''
+            "
+            :confirm-label="t('Delete role')"
             :processing="processing"
             @confirm="destroy"
             @cancel="deleting = null"

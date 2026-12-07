@@ -12,6 +12,9 @@ import { useCan } from '@/composables/useCan';
 import { useToasts } from '@/composables/useToasts';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { Menu } from '@/types';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 const props = defineProps<{ menus: Menu[]; filters: { trashed: boolean } }>();
 
@@ -45,23 +48,27 @@ type Pending = { menu: Menu; action: 'trash' | 'restore' | 'delete' };
 const pending = ref<Pending | null>(null);
 const processing = ref(false);
 
-const confirmText = {
+const confirmText = computed(() => ({
     trash: {
-        title: 'Move menu to trash?',
-        confirm: 'Move to trash',
-        description: 'It disappears from the sidebar and its permissions stop working, along with its children’s.',
+        title: t('Move menu to trash?'),
+        confirm: t('Move to trash'),
+        description: t('It disappears from the sidebar and its permissions stop working, along with its children’s.'),
     },
-    restore: { title: 'Restore menu?', confirm: 'Restore', description: 'Its permissions start working again.' },
+    restore: {
+        title: t('Restore menu?'),
+        confirm: t('Restore'),
+        description: t('Its permissions start working again.'),
+    },
     delete: {
-        title: 'Delete menu permanently?',
-        confirm: 'Delete permanently',
-        description: 'Its permissions are removed from every role. This cannot be undone.',
+        title: t('Delete menu permanently?'),
+        confirm: t('Delete permanently'),
+        description: t('Its permissions are removed from every role. This cannot be undone.'),
     },
-};
+}));
 
 const options = {
     preserveScroll: true,
-    onError: (errors: Record<string, string>) => push(Object.values(errors)[0] ?? 'Something went wrong.', 'error'),
+    onError: (errors: Record<string, string>) => push(Object.values(errors)[0] ?? t('Something went wrong.'), 'error'),
 };
 
 function confirm() {
@@ -91,11 +98,11 @@ function tabClass(active: boolean): string {
 </script>
 
 <template>
-    <AppLayout title="Menus">
+    <AppLayout :title="t('Menus')">
         <template #actions>
             <Button v-if="can('menus.create')" :href="admin('/menus/create')">
                 <Plus class="size-4" aria-hidden="true" />
-                New menu
+                {{ t('New menu') }}
             </Button>
         </template>
 
@@ -104,7 +111,7 @@ function tabClass(active: boolean): string {
                 :href="admin('/menus')"
                 class="-mb-px rounded-t-chip border-b-2 pb-2.5 transition-colors duration-(--dur-micro) focus-visible:outline-2 focus-visible:outline-focus"
                 :class="tabClass(!filters.trashed)"
-                >Menus</Link
+                >{{ t('Menus') }}</Link
             >
             <Link
                 v-if="can('menus.restore') || can('menus.delete')"
@@ -112,7 +119,7 @@ function tabClass(active: boolean): string {
                 class="-mb-px rounded-t-chip border-b-2 pb-2.5 transition-colors duration-(--dur-micro) focus-visible:outline-2 focus-visible:outline-focus"
                 :class="tabClass(filters.trashed)"
             >
-                Trash
+                {{ t('Trash') }}
             </Link>
         </div>
 
@@ -120,10 +127,10 @@ function tabClass(active: boolean): string {
             <table class="w-full text-left text-sm">
                 <thead class="border-b border-rule-2 text-sm text-muted">
                     <tr>
-                        <th scope="col" class="px-3 py-3 font-medium">Menu</th>
-                        <th scope="col" class="px-3 py-3 font-medium">Path</th>
-                        <th scope="col" class="px-3 py-3 font-medium">Permissions</th>
-                        <th scope="col" class="px-3 py-3 font-medium">Status</th>
+                        <th scope="col" class="px-3 py-3 font-medium">{{ t('Menu') }}</th>
+                        <th scope="col" class="px-3 py-3 font-medium">{{ t('Path') }}</th>
+                        <th scope="col" class="px-3 py-3 font-medium">{{ t('Permissions') }}</th>
+                        <th scope="col" class="px-3 py-3 font-medium">{{ t('Status') }}</th>
                         <th scope="col" class="px-3 py-3" />
                     </tr>
                 </thead>
@@ -141,28 +148,30 @@ function tabClass(active: boolean): string {
                         </td>
                         <td class="px-3 py-3">
                             <span v-if="menu.path" class="measured text-xs">{{ menu.path }}</span>
-                            <span v-else class="text-muted">Group</span>
+                            <span v-else class="text-muted">{{ t('Group') }}</span>
                         </td>
                         <td class="px-3 py-3">
-                            <span v-if="!menu.path" class="text-xs text-muted">Group</span>
+                            <span v-if="!menu.path" class="text-xs text-muted">{{ t('Group') }}</span>
                             <div v-else class="flex flex-wrap items-center gap-1">
                                 <Badge v-for="permission in menu.permissions" :key="permission.id">{{
                                     permission.action
                                 }}</Badge>
-                                <span v-if="!menu.permissions?.length" class="text-xs text-accent">No permissions</span>
+                                <span v-if="!menu.permissions?.length" class="text-xs text-accent">{{
+                                    t('No permissions')
+                                }}</span>
                                 <Link
                                     v-if="can('permissions.view') && !menu.deleted_at"
                                     :href="admin(`/permissions?menu=${menu.id}`)"
                                     class="ml-1 text-xs text-muted underline underline-offset-4 hover:text-ink"
                                 >
-                                    Manage
+                                    {{ t('Manage') }}
                                 </Link>
                             </div>
                         </td>
                         <td class="px-3 py-3">
-                            <Badge v-if="menu.deleted_at" tone="danger">Trashed</Badge>
-                            <Badge v-else-if="menu.is_active" tone="success">Active</Badge>
-                            <Badge v-else>Inactive</Badge>
+                            <Badge v-if="menu.deleted_at" tone="danger">{{ t('Trashed') }}</Badge>
+                            <Badge v-else-if="menu.is_active" tone="success">{{ t('Active') }}</Badge>
+                            <Badge v-else>{{ t('Inactive') }}</Badge>
                         </td>
                         <td class="px-3 py-3">
                             <div class="flex justify-end gap-1">
@@ -174,7 +183,7 @@ function tabClass(active: boolean): string {
                                         @click="pending = { menu, action: 'restore' }"
                                     >
                                         <ArchiveRestore class="size-4" aria-hidden="true" />
-                                        Restore
+                                        {{ t('Restore') }}
                                     </Button>
                                     <Button
                                         v-if="can('menus.delete')"
@@ -184,7 +193,7 @@ function tabClass(active: boolean): string {
                                         @click="pending = { menu, action: 'delete' }"
                                     >
                                         <Trash2 class="size-4" aria-hidden="true" />
-                                        Delete
+                                        {{ t('Delete') }}
                                     </Button>
                                 </template>
                                 <template v-else>
@@ -193,7 +202,7 @@ function tabClass(active: boolean): string {
                                             variant="ghost"
                                             size="sm"
                                             :disabled="first"
-                                            aria-label="Move up"
+                                            :aria-label="t('Move up')"
                                             @click="move(menu, 'up')"
                                         >
                                             <ArrowUp class="size-4" aria-hidden="true" />
@@ -202,14 +211,14 @@ function tabClass(active: boolean): string {
                                             variant="ghost"
                                             size="sm"
                                             :disabled="last"
-                                            aria-label="Move down"
+                                            :aria-label="t('Move down')"
                                             @click="move(menu, 'down')"
                                         >
                                             <ArrowDown class="size-4" aria-hidden="true" />
                                         </Button>
                                         <Button variant="ghost" size="sm" :href="admin(`/menus/${menu.id}/edit`)">
                                             <Pencil class="size-4" aria-hidden="true" />
-                                            Edit
+                                            {{ t('Edit') }}
                                         </Button>
                                     </template>
                                     <Button
@@ -220,7 +229,7 @@ function tabClass(active: boolean): string {
                                         @click="pending = { menu, action: 'trash' }"
                                     >
                                         <Trash2 class="size-4" aria-hidden="true" />
-                                        Trash
+                                        {{ t('Trash') }}
                                     </Button>
                                 </template>
                             </div>
@@ -228,7 +237,7 @@ function tabClass(active: boolean): string {
                     </tr>
                     <tr v-if="rows.length === 0">
                         <td colspan="5" class="px-4 py-12 text-center text-muted">
-                            {{ filters.trashed ? 'Trash is empty.' : 'No menus yet.' }}
+                            {{ filters.trashed ? t('Trash is empty.') : t('No menus yet.') }}
                         </td>
                     </tr>
                 </tbody>

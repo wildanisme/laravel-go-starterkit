@@ -6,6 +6,9 @@ import Button from '@/components/ui/Button.vue';
 import UserForm, { type UserFormData } from '@/components/users/UserForm.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { Role } from '@/types';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 defineProps<{ roles: Role[] }>();
 
@@ -20,12 +23,12 @@ const form = useForm<UserFormData>({
 </script>
 
 <template>
-    <AppLayout title="New user">
+    <AppLayout :title="t('New user')">
         <form class="grid max-w-3xl gap-6" @submit.prevent="form.post(admin('/users'))">
             <UserForm :form="form" :roles="roles" />
             <div class="flex justify-end gap-2">
-                <Button variant="secondary" :href="admin('/users')">Cancel</Button>
-                <Button type="submit" :disabled="form.processing">Create user</Button>
+                <Button variant="secondary" :href="admin('/users')">{{ t('Cancel') }}</Button>
+                <Button type="submit" :disabled="form.processing">{{ t('Create user') }}</Button>
             </div>
         </form>
     </AppLayout>
