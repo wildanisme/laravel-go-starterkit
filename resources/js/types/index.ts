@@ -87,6 +87,7 @@ export interface Menu {
     parent_id: number | null;
     key: string;
     title: string;
+    title_translations: Record<string, string>;
     icon: string | null;
     path: string | null;
     sort_order: number;

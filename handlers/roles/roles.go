@@ -217,13 +217,16 @@ func guardPermissions(r *web.Request, permissionIDs []int64) *web.Response {
 }
 
 func permissionMatrix(r *web.Request) ([]models.Menu, error) {
-	return model.Query[models.Menu]().
+	menus, err := model.Query[models.Menu]().
 		Scope(models.WithoutTrashed).
 		Has("permissions").
 		With("parent", "permissions").
 		OrderBy("sort_order").
 		OrderBy("id").
 		Get(r)
+	models.LocalizeMenus(r, menus)
+
+	return menus, err
 }
 
 func anySlice(ids []int64) []any {

@@ -16,6 +16,7 @@ const form = useForm<MenuFormData>({
     parent_id: null,
     key: '',
     title: '',
+    title_translations: {},
     icon: '',
     path: '',
     sort_order: 0,

@@ -73,6 +73,9 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	for i := range permissions.Items() {
+		permissions.Items()[i].Localize(r)
+	}
 
 	menus, err := pageMenus(r)
 	if err != nil {
@@ -118,7 +121,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if taken {
-		return web.Invalid("action", i18n.T(r, "The :menu menu already has this permission.", i18n.Args{"menu": menu.Title}))
+		return web.Invalid("action", i18n.T(r, "The :menu menu already has this permission.", i18n.Args{"menu": menu.TitleTranslations.V.In(r, menu.Title)}))
 	}
 
 	if _, err := actions.CreatePermission(r, &menu, form.Action, form.Label); err != nil {
@@ -135,6 +138,7 @@ func Edit(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	permission.Localize(r)
 
 	head.Merge(r, head.Head{Title: i18n.T(r, "Edit :name", i18n.Args{"name": permission.Name})})
 
@@ -187,6 +191,7 @@ func pageMenus(r *web.Request) ([]models.Menu, error) {
 	if menus == nil {
 		menus = []models.Menu{}
 	}
+	models.LocalizeMenus(r, menus)
 
 	return menus, err
 }

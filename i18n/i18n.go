@@ -109,6 +109,16 @@ func (t *Translator) Languages() []Language {
 	return t.current.Load().languages
 }
 
+// Codes lists the offered languages' codes, the default first.
+func (t *Translator) Codes() []string {
+	var codes []string
+	for _, language := range t.Languages() {
+		codes = append(codes, language.Code)
+	}
+
+	return codes
+}
+
 // Default returns the default language's code, or SourceLocale when no
 // language is stored.
 func (t *Translator) Default() string {

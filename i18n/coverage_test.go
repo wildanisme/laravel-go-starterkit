@@ -16,7 +16,7 @@ var (
 	// frontendText matches t('...') with the single quotes the formatter writes.
 	frontendText = regexp.MustCompile(`\bt\(\s*'((?:[^'\\]|\\.)*)'`)
 	// serverText matches i18n.T(ctx, "...") and a rule's own .Message("...").
-	serverText = regexp.MustCompile(`(?:\bi18n\.T\(\s*\w+,\s*|\.Message\()("(?:[^"\\]|\\.)*")`)
+	serverText = regexp.MustCompile(`(?:\bi18n\.T\(\s*\w+,\s*|\.\s*Message\()("(?:[^"\\]|\\.)*")`)
 	// fieldLabel matches a validated field's .Label("...").
 	fieldLabel = regexp.MustCompile(`\.Label\(("(?:[^"\\]|\\.)*")\)`)
 )

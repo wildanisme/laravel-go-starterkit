@@ -7,6 +7,7 @@ import Field from '@/components/ui/Field.vue';
 import Input from '@/components/ui/Input.vue';
 import InputError from '@/components/ui/InputError.vue';
 import Select from '@/components/ui/Select.vue';
+import TranslationFields from '@/components/ui/TranslationFields.vue';
 import type { Menu } from '@/types';
 import { useI18n } from '@/composables/useI18n';
 
@@ -16,6 +17,7 @@ export interface MenuFormData {
     parent_id: number | null;
     key: string;
     title: string;
+    title_translations: Record<string, string>;
     icon: string;
     path: string;
     sort_order: number;
@@ -29,7 +31,7 @@ defineProps<{ form: InertiaForm<MenuFormData>; parents: Menu[]; editing?: boolea
 <template>
     <div class="grid gap-4 rounded-card border border-rule p-6 sm:grid-cols-2">
         <Field :label="t('Title')" for="title" :error="form.errors.title">
-            <Input id="title" v-model="form.title" required :invalid="!!form.errors.title" />
+            <Input id="title" v-model="form.title" required maxlength="100" :invalid="!!form.errors.title" />
         </Field>
         <Field :label="t('Key')" for="key" :error="form.errors.key">
             <Input
@@ -60,6 +62,14 @@ defineProps<{ form: InertiaForm<MenuFormData>; parents: Menu[]; editing?: boolea
                 }}</span>
             </template>
         </Field>
+        <TranslationFields
+            id="title_translations"
+            v-model="form.title_translations"
+            field="title_translations"
+            :label="t('Title')"
+            :errors="form.errors as Record<string, string | undefined>"
+            :maxlength="100"
+        />
         <Field :label="t('Icon')" for="icon" :error="form.errors.icon">
             <IconPicker id="icon" v-model="form.icon" :invalid="!!form.errors.icon" />
         </Field>

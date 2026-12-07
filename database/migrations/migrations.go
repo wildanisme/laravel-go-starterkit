@@ -16,4 +16,5 @@ var All = []db.Migration{
 	{Name: "2026_12_07_132408_create_languages_table", Run: createLanguagesTable},
 	{Name: "2026_12_07_132411_add_locale_to_users_table", Run: addLocaleToUsersTable},
 	{Name: "2026_12_07_132640_create_translations_table", Run: createTranslationsTable},
+	{Name: "2026_12_07_140054_add_title_translations_to_menus_table", Run: addTitleTranslationsToMenusTable},
 }

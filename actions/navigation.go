@@ -30,6 +30,8 @@ func Navigation(ctx context.Context, access models.Access) ([]NavItem, error) {
 		return nil, fmt.Errorf("load menus: %w", err)
 	}
 
+	models.LocalizeMenus(ctx, menus)
+
 	return navItems(menus, nil, access), nil
 }
 

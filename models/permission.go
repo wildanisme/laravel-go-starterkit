@@ -1,6 +1,9 @@
 package models
 
-import "time"
+import (
+	"context"
+	"time"
+)
 
 type Permission struct {
 	ID        int64     `json:"id"`
@@ -14,4 +17,11 @@ type Permission struct {
 	Menu       *Menu  `json:"menu,omitzero" model:"belongs_to"`
 	Roles      []Role `json:"roles,omitzero" model:"belongs_to_many"`
 	RolesCount *int   `json:"roles_count,omitzero" model:"count"`
+}
+
+// Localize shows the permission's menu in ctx's language.
+func (p *Permission) Localize(ctx context.Context) {
+	if p.Menu != nil {
+		p.Menu.Localize(ctx)
+	}
 }

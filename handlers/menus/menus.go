@@ -14,6 +14,7 @@ import (
 	"app/actions"
 	"app/i18n"
 	"app/models"
+	"app/services"
 )
 
 // managementMenu is the menu for this page; hiding it would lock admins out
@@ -27,19 +28,23 @@ type Filters struct {
 }
 
 type MenuForm struct {
-	ParentID  *int64  `json:"parent_id"`
-	Key       string  `json:"key"`
-	Title     string  `json:"title"`
-	Icon      *string `json:"icon"`
-	Path      *string `json:"path"`
-	SortOrder int64   `json:"sort_order"`
-	IsActive  bool    `json:"is_active"`
+	ParentID *int64 `json:"parent_id"`
+	Key      string `json:"key"`
+	Title    string `json:"title"`
+	// TitleTranslations holds the title in each offered language; a blank
+	// one falls back to Title.
+	TitleTranslations map[string]*string `json:"title_translations"`
+	Icon              *string            `json:"icon"`
+	Path              *string            `json:"path"`
+	SortOrder         int64              `json:"sort_order"`
+	IsActive          bool               `json:"is_active"`
 
 	// CreateViewPermission only applies when creating a page menu, which
 	// stays out of the sidebar until some role holds <key>.view...
 	CreateViewPermission bool `json:"create_view_permission"`
 
-	menu *models.Menu
+	menu   *models.Menu
+	titles i18n.Translations
 }
 
 func (f *MenuForm) Rules() validation.Rules {
@@ -61,6 +66,7 @@ func (f *MenuForm) Rules() validation.Rules {
 		rule.Field(&f.ParentID, parent).Label("parent menu"),
 		rule.Field(&f.Key, key...),
 		rule.Field(&f.Title, rule.Required, rule.Max(100)),
+		rule.Field(&f.TitleTranslations, rule.Max(20), rule.Each(rule.Max(100)).Label("title")),
 		rule.Field(&f.Icon, rule.Max(50), rule.Regex(`^[A-Z][A-Za-z0-9]*$`).Message("Pick an icon from the list.")),
 		rule.Field(&f.Path, rule.When(f.ParentID != nil, rule.Required), rule.Max(255), rule.Regex(`^/[A-Za-z0-9/_-]*$`).Message("Paths start with a slash, like /reports.")),
 		rule.Field(&f.SortOrder, rule.Min(0), rule.Max(100000)),
@@ -69,12 +75,13 @@ func (f *MenuForm) Rules() validation.Rules {
 
 func (f *MenuForm) values() db.Values {
 	return db.Values{
-		"parent_id":  f.ParentID,
-		"title":      f.Title,
-		"icon":       blankToNil(f.Icon),
-		"path":       blankToNil(f.Path),
-		"sort_order": f.SortOrder,
-		"is_active":  f.IsActive,
+		"parent_id":          f.ParentID,
+		"title":              f.Title,
+		"title_translations": db.JSON[i18n.Translations]{V: f.titles},
+		"icon":               blankToNil(f.Icon),
+		"path":               blankToNil(f.Path),
+		"sort_order":         f.SortOrder,
+		"is_active":          f.IsActive,
 	}
 }
 
@@ -89,6 +96,7 @@ func Index(r *web.Request) *web.Response {
 		query = model.Query[models.Menu]().Scope(models.OnlyTrashed)
 	}
 	menus, err := query.With("permissions").OrderBy("sort_order").OrderBy("id").Get(r)
+	models.LocalizeMenus(r, menus)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -115,14 +123,16 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	form.titles = i18n.Collect(form.TitleTranslations, services.From(r).Translator.Codes())
 	menu := models.Menu{
-		ParentID:  form.ParentID,
-		Key:       form.Key,
-		Title:     form.Title,
-		Icon:      blankToNil(form.Icon),
-		Path:      blankToNil(form.Path),
-		SortOrder: form.SortOrder,
-		IsActive:  &form.IsActive,
+		ParentID:          form.ParentID,
+		Key:               form.Key,
+		Title:             form.Title,
+		TitleTranslations: db.JSON[i18n.Translations]{V: form.titles},
+		Icon:              blankToNil(form.Icon),
+		Path:              blankToNil(form.Path),
+		SortOrder:         form.SortOrder,
+		IsActive:          &form.IsActive,
 	}
 	err := db.Transaction(r, func(ctx context.Context) error {
 		if err := model.Create(ctx, &menu); err != nil {
@@ -153,7 +163,7 @@ func Edit(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	head.Merge(r, head.Head{Title: i18n.T(r, "Edit :name", i18n.Args{"name": menu.Title})})
+	head.Merge(r, head.Head{Title: i18n.T(r, "Edit :name", i18n.Args{"name": menu.TitleTranslations.V.In(r, menu.Title)})})
 
 	return inertia.Render("menus/Edit", inertia.Props{"menu": menu, "parents": parents})
 }
@@ -175,6 +185,7 @@ func Update(r *web.Request) *web.Response {
 		return res
 	}
 
+	form.titles = i18n.Collect(form.TitleTranslations, services.From(r).Translator.Codes())
 	if err := model.Update(r, &menu, form.values()); err != nil {
 		return web.Fail(err)
 	}
@@ -235,6 +246,7 @@ func parentOptions(r *web.Request, except int64) ([]models.Menu, error) {
 		OrderBy("sort_order").
 		OrderBy("id").
 		Get(r)
+	models.LocalizeMenus(r, menus)
 
 	return nonNil(menus), err
 }
