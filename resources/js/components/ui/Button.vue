@@ -8,9 +8,11 @@ const props = withDefaults(
         size?: 'sm' | 'md';
         type?: 'button' | 'submit';
         href?: string;
+        // download links to a file, which Inertia can't visit.
+        download?: boolean;
         disabled?: boolean;
     }>(),
-    { variant: 'primary', size: 'md', type: 'button', href: undefined, disabled: false },
+    { variant: 'primary', size: 'md', type: 'button', href: undefined, download: false, disabled: false },
 );
 
 const variants = {
@@ -30,6 +32,7 @@ const classes = computed(() => [
 </script>
 
 <template>
-    <Link v-if="href" :href="href" :class="classes"><slot /></Link>
+    <a v-if="href && download" :href="href" download :class="classes"><slot /></a>
+    <Link v-else-if="href" :href="href" :class="classes"><slot /></Link>
     <button v-else :type="type" :disabled="disabled" :class="classes"><slot /></button>
 </template>

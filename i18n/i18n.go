@@ -157,6 +157,19 @@ func Placeholders(text string) []string {
 	return slices.Compact(names)
 }
 
+// Own returns the translations locale has of its own in group, shipped
+// or edited, without what it would borrow from the default language.
+func (t *Translator) Own(locale, group string) map[string]string {
+	own := map[string]string{}
+	for source, translated := range t.current.Load().dictionaries[locale][group] {
+		if translated != "" {
+			own[source] = translated
+		}
+	}
+
+	return own
+}
+
 // Resolved returns every translation of group as locale reads it: the
 // default language's entries with locale's own laid over them. English
 // gets none, since its source text already is the translation.

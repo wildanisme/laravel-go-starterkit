@@ -25,6 +25,8 @@ import (
 	"app/handlers/registrations"
 	"app/handlers/roles"
 	"app/handlers/sessions"
+	"app/handlers/translationexports"
+	"app/handlers/translationimports"
 	"app/handlers/translations"
 	"app/handlers/trashedmenus"
 	"app/handlers/trashedusers"
@@ -96,6 +98,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Get("/translations", translations.Index).Name("translations.index").Middleware(appmiddleware.Can("translations.view"))
 			route.Put("/translations", translations.Update).Name("translations.update").Middleware(appmiddleware.Can("translations.update"))
 			route.Delete("/translations/{translation}", translations.Destroy).Name("translations.destroy").Middleware(appmiddleware.Can("translations.update"))
+			route.Get("/translation-exports/{locale}", translationexports.Show).Name("translation-exports.show").Middleware(appmiddleware.Can("translations.view"))
+			route.Post("/translation-imports", translationimports.Store).Name("translation-imports.store").Middleware(appmiddleware.Can("translations.update"))
 
 			route.Get("/roles", roles.Index).Name("roles.index").Middleware(appmiddleware.Can("roles.view"))
 			route.Get("/roles/create", roles.Create).Name("roles.create").Middleware(appmiddleware.Can("roles.create"))

@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { router, usePage } from '@inertiajs/vue3';
-import { computed, reactive, watch } from 'vue';
+import { Download, Upload } from 'lucide-vue-next';
+import { computed, reactive, ref, watch } from 'vue';
 
 import TranslationRow, { type TranslationRowData } from '@/components/translations/TranslationRow.vue';
+import Button from '@/components/ui/Button.vue';
 import Pagination from '@/components/ui/Pagination.vue';
 import SearchInput from '@/components/ui/SearchInput.vue';
 import Select from '@/components/ui/Select.vue';
 import { admin } from '@/composables/useAdmin';
+import { useCan } from '@/composables/useCan';
 import { useI18n } from '@/composables/useI18n';
+import { useToasts } from '@/composables/useToasts';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { Paginated, SharedProps } from '@/types';
 
@@ -28,7 +32,32 @@ const groupLabels = computed<Record<string, string>>(() => ({
     attributes: t('Field names'),
 }));
 
+const can = useCan();
+const { push } = useToasts();
 const filters = reactive({ ...props.filters });
+const picker = ref<HTMLInputElement | null>(null);
+const importing = ref(false);
+
+function importFile(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    router.post(
+        admin('/translation-imports'),
+        { locale: props.filters.locale, file },
+        {
+            forceFormData: true,
+            preserveScroll: true,
+            onStart: () => (importing.value = true),
+            onFinish: () => {
+                importing.value = false;
+                input.value = '';
+            },
+            onError: (errors) => push(Object.values(errors)[0] ?? t('Something went wrong.'), 'error'),
+        },
+    );
+}
 
 watch(filters, () => {
     router.get(
@@ -46,6 +75,27 @@ watch(filters, () => {
 
 <template>
     <AppLayout :title="t('Translations')">
+        <template #actions>
+            <Button variant="secondary" :href="admin(`/translation-exports/${props.filters.locale}`)" download>
+                <Download class="size-4" aria-hidden="true" />
+                {{ t('Export JSON') }}
+            </Button>
+            <template v-if="can('translations.update')">
+                <input
+                    ref="picker"
+                    type="file"
+                    accept=".json,application/json"
+                    class="sr-only"
+                    tabindex="-1"
+                    :aria-label="t('Translations file')"
+                    @change="importFile"
+                />
+                <Button variant="secondary" :disabled="importing" @click="picker?.click()">
+                    <Upload class="size-4" aria-hidden="true" />
+                    {{ t('Import JSON') }}
+                </Button>
+            </template>
+        </template>
         <p class="mb-6 max-w-2xl text-sm text-muted">
             {{
                 t(
