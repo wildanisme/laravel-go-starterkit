@@ -39,7 +39,7 @@ func TestEachLanguageHasItsOwnAddress(t *testing.T) {
 		AssertProp("publicLocale.alternates.1.current", true)
 
 	client.WithoutRedirects().Get("/id").AssertStatus(301).AssertHeader("Location", "/")
-	client.Get("/fr").AssertNotFound().AssertInertia("Error")
+	client.Get("/fr").AssertNotFound().AssertInertia("public/NotFound")
 	client.Get("/up").AssertOK()
 	client.Get("/favicon.ico").AssertOK()
 }

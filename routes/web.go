@@ -2,6 +2,7 @@ package routes
 
 import (
 	"net/http"
+	"strings"
 
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
@@ -59,7 +60,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	route.Redirect(AdminPrefix, AdminPrefix+"/dashboard")
 
-	route.Prefix(AdminPrefix).Group(func(route *routing.Router) {
+	route.Prefix(AdminPrefix).Middleware(appmiddleware.ClientRendered{}).Group(func(route *routing.Router) {
 		route.Put("/locale", locale.Update).Name("locale.update").
 			Middleware(middleware.ThrottlePerMinute(30).WithBucket("locale"))
 
@@ -162,7 +163,12 @@ func Web(route *routing.Router, cfg *config.Config) {
 		})
 	})
 
-	route.Fallback(func(*web.Request) *web.Response {
-		return web.Abort(http.StatusNotFound)
+	// A missing public page keeps the site's header, navigation, and footer.
+	route.Fallback(func(r *web.Request) *web.Response {
+		if strings.HasPrefix(r.URL.Path, AdminPrefix) {
+			return web.Abort(http.StatusNotFound)
+		}
+
+		return home.NotFound(r)
 	})
 }
