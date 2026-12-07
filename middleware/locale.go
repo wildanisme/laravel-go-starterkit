@@ -1,6 +1,8 @@
 package middleware
 
 import (
+	"slices"
+
 	"go.laravel.com/web"
 
 	"app/actions"
@@ -13,8 +15,8 @@ import (
 const LocaleCookie = "locale"
 
 // SetLocale picks the language each request is shown in: the logged-in
-// user's choice, then the visitor's cookie, then their browser's languages,
-// then the default. Only active languages count, so switching one off
+// user's choice, then the visitor's cookie (the other way round while
+// impersonating), then their browser's languages, then the default. Only active languages count, so switching one off
 // moves its users to the next choice rather than to a half-shown page.
 type SetLocale struct{}
 
@@ -32,12 +34,19 @@ func resolveLocale(r *web.Request, translator *i18n.Translator) string {
 		active[language.Code] = true
 	}
 
-	var wanted []string
+	var account, browser []string
 	if user := models.CurrentUser(r); user != nil && user.Locale != nil {
-		wanted = append(wanted, *user.Locale)
+		account = append(account, *user.Locale)
 	}
 	if c, err := r.Cookie(LocaleCookie); err == nil {
-		wanted = append(wanted, c.Value)
+		browser = append(browser, c.Value)
+	}
+
+	// A super-admin impersonating someone keeps their own language, which
+	// the switcher stores only in this browser's cookie...
+	wanted := slices.Concat(account, browser)
+	if _, impersonating := models.Impersonator(r); impersonating {
+		wanted = slices.Concat(browser, account)
 	}
 	wanted = append(wanted, i18n.Preferred(r.Header.Get("Accept-Language"))...)
 

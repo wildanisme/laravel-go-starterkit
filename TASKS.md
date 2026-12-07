@@ -19,8 +19,8 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 8 | Redesain (Hallmark · Console) | 10 | 10 |
 | 9 | Impersonate (khusus super-admin) | 5 | 5 |
 | 10 | Secure by design | 8 | 8 |
-| 11 | i18n (multi-bahasa) | 12 | 4 |
-| **Total** | | **120** | **112 (93%)** |
+| 11 | i18n (multi-bahasa) | 12 | 5 |
+| **Total** | | **120** | **113 (94%)** |
 
 ---
 
@@ -192,7 +192,7 @@ Permission tetap wajib terikat ke menu halaman (yang punya path); grup tidak pun
 - [x] 11.3 Translator berlapis: database → file → default → teks asli, dengan cache ber-versi
 - [x] 11.4 Kamus frontend dari endpoint ber-versi; teks Vue dipindah ke kamus
 - [ ] 11.5 Pesan validasi kustom, label field, dan pesan server lain memakai kamus
-- [ ] 11.6 Switcher bahasa di header admin dan Profile (`users.locale`)
+- [x] 11.6 Switcher bahasa di header admin dan Profile (`users.locale`)
 - [ ] 11.7 Email dalam bahasa penerima
 - [ ] 11.8 Field terjemahan (`Translatable`, JSONB) — pertama untuk label menu
 - [ ] 11.9 Kelola bahasa: tambah, aktifkan, default, urutan

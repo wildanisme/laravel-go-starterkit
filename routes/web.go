@@ -12,6 +12,7 @@ import (
 	"app/handlers/auditlogs"
 	"app/handlers/dashboard"
 	"app/handlers/impersonations"
+	"app/handlers/locale"
 	"app/handlers/menupositions"
 	"app/handlers/menus"
 	"app/handlers/othersessions"
@@ -40,6 +41,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Redirect(AdminPrefix, AdminPrefix+"/dashboard")
 
 	route.Prefix(AdminPrefix).Group(func(route *routing.Router) {
+		route.Put("/locale", locale.Update).Name("locale.update").
+			Middleware(middleware.ThrottlePerMinute(30).WithBucket("locale"))
+
 		route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
 			route.Get("/login", sessions.Create).Name("login")
 			route.Post("/login", sessions.Store)

@@ -6,6 +6,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import SidebarNav from '@/components/SidebarNav.vue';
 import ToastStack from '@/components/ToastStack.vue';
+import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
 import UserMenu from '@/components/UserMenu.vue';
 import { admin } from '@/composables/useAdmin';
 import { useSidebar } from '@/composables/useSidebar';
@@ -123,6 +124,7 @@ const iconButton =
             <h1 class="min-w-0 truncate text-title">{{ title }}</h1>
             <div class="ml-auto flex items-center gap-2">
                 <slot name="toolbar" />
+                <LanguageSwitcher />
                 <UserMenu />
             </div>
         </header>

@@ -4,6 +4,7 @@ import { useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
 import AppearanceToggle from '@/components/AppearanceToggle.vue';
+import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
 import Button from '@/components/ui/Button.vue';
 import Card from '@/components/ui/Card.vue';
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
@@ -17,6 +18,7 @@ const { t } = useI18n();
 
 const user = usePage<SharedProps>().props.auth.user!;
 const impersonating = Boolean(usePage<SharedProps>().props.auth.impersonator);
+const languages = usePage<SharedProps>().props.languages ?? [];
 
 const profile = useForm({ name: user.name, email: user.email, current_password: '' });
 const changingEmail = computed(() => profile.email.trim().toLowerCase() !== user.email.toLowerCase());
@@ -173,6 +175,18 @@ function deleteAccount() {
 
             <Card :title="t('Appearance')" :description="t('Saved in this browser.')">
                 <AppearanceToggle />
+            </Card>
+
+            <Card
+                v-if="languages.length > 1"
+                :title="t('Language')"
+                :description="
+                    impersonating
+                        ? t('Saved in this browser only, so their own choice stays as it is.')
+                        : t('Saved to your account, so it follows you to other devices.')
+                "
+            >
+                <LanguageSwitcher />
             </Card>
 
             <Card

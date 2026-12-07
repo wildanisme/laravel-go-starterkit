@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 import AppLogo from '@/components/AppLogo.vue';
+import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
 import type { SharedProps } from '@/types';
 import { useI18n } from '@/composables/useI18n';
 
@@ -28,7 +29,10 @@ const status = computed(() => {
             >
                 <AppLogo />
             </Link>
-            <span class="measured text-xs text-muted">{{ page.props.adminPath }}</span>
+            <div class="flex items-center gap-3">
+                <span class="measured hidden text-xs text-muted sm:inline">{{ page.props.adminPath }}</span>
+                <LanguageSwitcher />
+            </div>
         </header>
 
         <main class="mx-auto flex w-full max-w-[22rem] flex-1 flex-col justify-center px-4 py-12">
