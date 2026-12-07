@@ -35,6 +35,7 @@ var defaultMenus = []menuSeed{
 		{key: "permissions", title: "Permissions", titles: i18n.Translations{"id": "Izin"}, icon: "Lock", path: "/permissions", actions: crud},
 	}},
 	{key: "website", title: "Website", titles: i18n.Translations{"id": "Situs web"}, icon: "Monitor", children: []menuSeed{
+		{key: "media", title: "Media", titles: i18n.Translations{"id": "Media"}, icon: "Image", path: "/media", actions: []string{"view", "upload", "update", "delete"}},
 		{key: "public-menu", title: "Public menu", titles: i18n.Translations{"id": "Menu publik"}, icon: "PanelTop", path: "/public-menu", actions: crud},
 	}},
 	{key: "settings", title: "Settings", titles: i18n.Translations{"id": "Pengaturan"}, icon: "Settings", children: []menuSeed{

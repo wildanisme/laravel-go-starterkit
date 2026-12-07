@@ -18,6 +18,7 @@ import (
 	"app/handlers/impersonations"
 	"app/handlers/languages"
 	"app/handlers/locale"
+	"app/handlers/media"
 	"app/handlers/menupositions"
 	"app/handlers/menus"
 	"app/handlers/othersessions"
@@ -111,6 +112,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Post("/site-settings/identity", identitysettings.Update).Name("site-settings.identity.update").Middleware(appmiddleware.Can("site-settings.identity"))
 			route.Get("/site-settings/social", socialsettings.Edit).Name("site-settings.social.edit").Middleware(appmiddleware.Can("site-settings.view"))
 			route.Put("/site-settings/social", socialsettings.Update).Name("site-settings.social.update").Middleware(appmiddleware.Can("site-settings.social"))
+			route.Post("/media", media.Store).Name("media.store").Middleware(appmiddleware.Can("media.upload"))
 			route.Get("/public-menu", publicmenu.Index).Name("public-menu.index").Middleware(appmiddleware.Can("public-menu.view"))
 			route.Get("/public-menu/create", publicmenu.Create).Name("public-menu.create").Middleware(appmiddleware.Can("public-menu.create"))
 			route.Post("/public-menu", publicmenu.Store).Name("public-menu.store").Middleware(appmiddleware.Can("public-menu.create"))

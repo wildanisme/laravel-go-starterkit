@@ -71,7 +71,7 @@ func TestInactiveMenusAreHidden(t *testing.T) {
 	}
 
 	got := keys(navigationFor(t, client, admin))
-	want := []string{"dashboard", "access", "access>users", "access>roles", "access>menus", "access>permissions", "website", "website>public-menu", "settings", "settings>site-settings", "settings>languages", "settings>translations"}
+	want := []string{"dashboard", "access", "access>users", "access>roles", "access>menus", "access>permissions", "website", "website>media", "website>public-menu", "settings", "settings>site-settings", "settings>languages", "settings>translations"}
 	if !slices.Equal(got, want) {
 		t.Errorf("got %v, want %v", got, want)
 	}

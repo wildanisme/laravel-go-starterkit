@@ -3,9 +3,12 @@ package feature_test
 import (
 	"testing"
 
+	"go.laravel.com/laraveltest"
 	"go.laravel.com/model"
+	"go.laravel.com/webtest"
 
 	"app/models"
+	"app/tests"
 )
 
 func TestMediaRecordsWhoUploadedIt(t *testing.T) {
@@ -22,5 +25,50 @@ func TestMediaRecordsWhoUploadedIt(t *testing.T) {
 	}
 	if loaded.Creator == nil || loaded.Creator.ID != admin.ID || !loaded.IsImage() {
 		t.Errorf("loaded %+v", loaded)
+	}
+}
+
+func TestManyFilesAreUploadedAtOnce(t *testing.T) {
+	client := tests.New(t, laraveltest.FakeDisk("public"))
+	client.Seed("languages", "menus")
+	admin := superAdmin(t, client)
+
+	client.ActingAs(&admin).WithoutRedirects().From("/administrator/media").
+		Upload("/administrator/media", nil,
+			pngFile(t, "files[0]"),
+			webtest.File{Field: "files[1]", Name: "perda.pdf", Content: []byte("%PDF-1.4\n%âãÏÓ\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF")}).
+		AssertRedirect("/administrator/media")
+
+	files, err := model.Query[models.Media]().OrderBy("id").Get(client.Context())
+	if err != nil || len(files) != 2 {
+		t.Fatalf("stored %d files (%v)", len(files), err)
+	}
+	if files[0].Width == nil || *files[0].Width != 4 || files[1].MimeType != "application/pdf" || files[1].Width != nil {
+		t.Errorf("recorded %+v and %+v", files[0], files[1])
+	}
+	client.Disk("public").AssertExists(files[0].Path)
+
+	client.ActingAs(&admin).Upload("/administrator/media", nil,
+		webtest.File{Field: "files[0]", Name: "x.svg", Content: []byte(`<svg xmlns="http://www.w3.org/2000/svg"></svg>`)}).
+		AssertInvalid("files.0")
+
+	viewer := userWithPermissions(t, client, "media.view")
+	client.ActingAs(&viewer).Upload("/administrator/media", nil, pngFile(t, "files[0]")).AssertForbidden()
+}
+
+func TestWebpSizesAreRead(t *testing.T) {
+	// A 1x1 lossless WebP.
+	webp := []byte{0x52, 0x49, 0x46, 0x46, 0x1a, 0, 0, 0, 0x57, 0x45, 0x42, 0x50, 0x56, 0x50, 0x38, 0x4c, 0x0d, 0, 0, 0, 0x2f, 0, 0, 0, 0x10, 0x07, 0x10, 0x11, 0x11, 0x88, 0x88, 0xfe, 0x07, 0}
+	client := tests.New(t, laraveltest.FakeDisk("public"))
+	client.Seed("languages", "menus")
+	admin := superAdmin(t, client)
+
+	client.ActingAs(&admin).Upload("/administrator/media", nil, webtest.File{Field: "files[0]", Name: "dot.webp", Content: webp})
+	media, err := model.Query[models.Media]().First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if media.Width == nil || *media.Width != 1 || *media.Height != 1 {
+		t.Errorf("read %v x %v", media.Width, media.Height)
 	}
 }
