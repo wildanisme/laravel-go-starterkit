@@ -130,6 +130,33 @@ func (t *Translator) Shipped(locale string) Dictionary {
 	return t.files[locale]
 }
 
+// Sources lists, in order, every text of group that ships with a
+// translation in some language: the texts the translation editor offers.
+func (t *Translator) Sources(group string) []string {
+	var sources []string
+	for _, dictionary := range t.files {
+		for source := range dictionary[group] {
+			sources = append(sources, source)
+		}
+	}
+	slices.Sort(sources)
+
+	return slices.Compact(sources)
+}
+
+// Placeholders lists the distinct :names in text, lowercased and sorted, so
+// a translation can be checked to keep its source's. Case is ignored since
+// :Attribute and :attribute fill in the same value.
+func Placeholders(text string) []string {
+	var names []string
+	for _, match := range placeholder.FindAllStringSubmatch(text, -1) {
+		names = append(names, strings.ToLower(match[1]))
+	}
+	slices.Sort(names)
+
+	return slices.Compact(names)
+}
+
 // Resolved returns every translation of group as locale reads it: the
 // default language's entries with locale's own laid over them. English
 // gets none, since its source text already is the translation.

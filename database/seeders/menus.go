@@ -36,6 +36,7 @@ var defaultMenus = []menuSeed{
 	}},
 	{key: "settings", title: "Settings", titles: i18n.Translations{"id": "Pengaturan"}, icon: "Settings", children: []menuSeed{
 		{key: "languages", title: "Languages", titles: i18n.Translations{"id": "Bahasa"}, icon: "Languages", path: "/languages", actions: crud},
+		{key: "translations", title: "Translations", titles: i18n.Translations{"id": "Terjemahan"}, icon: "Globe", path: "/translations", actions: []string{"view", "update"}},
 	}},
 	{key: "audit-logs", title: "Audit Logs", titles: i18n.Translations{"id": "Log Audit"}, icon: "History", path: "/audit-logs", actions: []string{"view"}},
 }

@@ -15,4 +15,5 @@ var All = slices.Concat(
 	audited[models.Menu]("menus"),
 	audited[models.Permission]("permissions"),
 	audited[models.Language]("languages"),
+	audited[models.Translation]("translations"),
 )
