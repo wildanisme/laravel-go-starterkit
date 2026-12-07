@@ -256,7 +256,6 @@
     "Delete your account?": "Hapus akun Anda?",
     "Description": "Deskripsi",
     "Dismiss": "Tutup",
-    "Documentation": "Dokumentasi",
     "Don’t have an account?": "Belum punya akun?",
     "Down for maintenance": "Sedang dalam pemeliharaan",
     "Edit": "Ubah",
@@ -287,6 +286,7 @@
     "Filter by user": "Saring menurut pengguna",
     "Fixed: permissions use it": "Tetap: dipakai oleh izin",
     "Fixed: translations use it": "Tetap: dipakai oleh terjemahan",
+    "Follow us": "Ikuti kami",
     "Forgot password?": "Lupa kata sandi?",
     "Forgot your password?": "Lupa kata sandi?",
     "From date": "Dari tanggal",
@@ -391,7 +391,6 @@
     "Public URL": "URL publik",
     "Refresh": "Muat ulang",
     "Region": "Region",
-    "Register": "Daftar",
     "Remember me": "Ingat saya",
     "Remembered it?": "Sudah ingat?",
     "Remove": "Hapus",
@@ -427,6 +426,7 @@
     "Site": "Situs",
     "Site name": "Nama situs",
     "Site settings": "Pengaturan situs",
+    "Skip to content": "Langsung ke konten",
     "Slow down a little, then try again.": "Tunggu sebentar, lalu coba lagi.",
     "Social media": "Media sosial",
     "Something went wrong": "Terjadi kesalahan",
@@ -495,7 +495,8 @@
     "e.g. reports": "mis. reports",
     "group": "grup",
     "in :group": "di :group",
-    "inactive": "nonaktif"
+    "inactive": "nonaktif",
+    "© :year :name": "© :year :name"
   },
   "validation": {
     "The :attribute failed to upload.": ":Attribute gagal diunggah.",

@@ -12,6 +12,7 @@ import (
 	"app/handlers/auditlogs"
 	"app/handlers/dashboard"
 	"app/handlers/generalsettings"
+	"app/handlers/home"
 	"app/handlers/identitysettings"
 	"app/handlers/impersonations"
 	"app/handlers/languages"
@@ -36,7 +37,6 @@ import (
 	"app/handlers/trashedmenus"
 	"app/handlers/trashedusers"
 	"app/handlers/users"
-	"app/handlers/welcome"
 	appmiddleware "app/middleware"
 )
 
@@ -45,7 +45,7 @@ import (
 const AdminPrefix = "/administrator"
 
 func Web(route *routing.Router, cfg *config.Config) {
-	route.Get("/", welcome.Show).Name("home")
+	route.Get("/", home.Show).Name("home")
 
 	route.Redirect(AdminPrefix, AdminPrefix+"/dashboard")
 

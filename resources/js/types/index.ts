@@ -18,6 +18,14 @@ export interface Site {
     brand_color: string;
 }
 
+export interface PublicProps {
+    public: {
+        description: string;
+        contact: { email: string; phone: string; address: string };
+        social: { network: string; url: string }[];
+    };
+}
+
 export interface SharedProps {
     name: string;
     site: Site;
