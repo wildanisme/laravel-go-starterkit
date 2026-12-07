@@ -20,10 +20,10 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 9 | Impersonate (khusus super-admin) | 5 | 5 |
 | 10 | Secure by design | 8 | 8 |
 | 11 | i18n (multi-bahasa) | 12 | 12 |
-| 12 | Pengaturan situs & identitas | 8 | 7 |
+| 12 | Pengaturan situs & identitas | 8 | 8 |
 | 13 | Kerangka situs publik | 8 | 0 |
 | 14 | Media library | 7 | 0 |
-| **Total** | | **143** | **127 (88%)** |
+| **Total** | | **143** | **128 (89%)** |
 
 ---
 
@@ -214,7 +214,7 @@ Permission tetap wajib terikat ke menu halaman (yang punya path); grup tidak pun
 - [x] 12.5 Bagian Identitas: logo terang/gelap, favicon, warna brand; diunggah ke disk media
 - [x] 12.6 Bagian Media sosial: tautan profil
 - [x] 12.7 Identitas dipakai di panel: nama & logo di sidebar dan halaman masuk, favicon, judul tab, email
-- [ ] 12.8 Dokumentasi
+- [x] 12.8 Dokumentasi
 
 ---
 

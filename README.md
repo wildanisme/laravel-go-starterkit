@@ -17,6 +17,7 @@ An admin starter kit built on [Laravel for Go](https://laravel.com/go/docs), wit
 - **Blameable**: `created_by`, `updated_by`, and `deleted_by` are filled automatically from the logged-in user (during an impersonation, the impersonated user; the audit log carries the super-admin).
 - **Profile**: edit name and email, change password, log out other devices, delete your own account, and switch between light, dark, and system themes.
 - **Languages**: the panel ships in Indonesian (the default) and English. Visitors switch from the header or the sign-in pages, users from their profile too, and admins add languages, edit any translation, and export or import them as JSON. Emails go out in the recipient's language. See [Languages and translations](#languages-and-translations).
+- **Site settings**: the site's name, tagline, description and contact details (per language), its logos, favicon and brand colour, its social accounts, and where uploads are stored: on the server, or in any S3-compatible bucket. Each section has its own permission. See [Site settings](#site-settings).
 - **Console theme**: a restrained admin look (Host Grotesk text, Atkinson Hyperlegible Mono for values the system wrote such as permission names, paths, timestamps and IPs) with a light "paper" and dark "graphite" colourway. All colours and fonts are tokens in `resources/css/tokens.css`.
 
 ## Requirements
@@ -188,13 +189,44 @@ To ship a new language with the code, export it after translating it in the pane
 
 After pulling these changes into an existing database, run `go run . migrate` and `go run . db:seed`.
 
+## Site settings
+
+**Settings → Site settings** groups what describes the site into sections. `site-settings.view` opens the page and shows every section; changing one takes that section's own permission, `site-settings.general`, `.identity`, `.social` or `.storage`, so an editor can keep the name current without reaching the storage keys.
+
+| Section | Holds | Used by |
+| --- | --- | --- |
+| General | Name, tagline and description, each per language; contact email, phone and address | The sidebar, sign-in pages, browser tabs (`Page · Name`), and emails. Until it's set, the app goes by `APP_NAME`. |
+| Identity | Logo for light backgrounds, an optional one for dark, favicon (PNG or ICO), brand colour | The sidebar and sign-in pages, the favicon and `theme-color`, and the accent colour of buttons, links and focus rings. SVG isn't accepted, since an SVG served from the site's own address can run scripts. |
+| Social media | A link per network the site uses | Public pages |
+| Storage | An S3-compatible bucket | Where new uploads go |
+
+**Storage.** With no bucket, uploads go to the `public` disk on the server (`storage/app/public`, served at `/storage`). Connect any S3-compatible service, such as Amazon S3, MinIO, Cloudflare R2, DigitalOcean Spaces or Wasabi, with its endpoint (blank for Amazon S3), region (`auto` for R2), bucket, access and secret keys, path-style addresses (MinIO needs them), an optional public URL such as a CDN, and whether the bucket is private. Saving writes, reads back and deletes a test file with those keys first, and refuses the settings, showing the provider's error, if any step fails, so uploads never start going somewhere they can't. The secret key is encrypted with `APP_KEY`, hidden in the audit log, and never sent to the browser; leave it blank to keep the saved one. Files in a private bucket are shown through links that expire after an hour.
+
+Every stored file records the disk it went to, so files uploaded before a switch stay where they were and keep working. Stopping the bucket sends new uploads back to the server; files already in it stay there, reachable only while the bucket is connected.
+
+**In code**, a section is a struct with a `Section()` name in `settings/`, saved as JSON in the `settings` table:
+
+```go
+general, err := actions.Settings[settings.General](ctx) // cached; reloaded on every server when saved
+err = actions.SaveSettings(ctx, general)                // audited as settings.general
+
+disk, name, err := actions.MediaDisk(ctx) // the disk new uploads go to, and its name to store with the file
+url, err := actions.FileURL(ctx, name, path)
+site, err := actions.SiteIdentity(ctx)   // name, logos, favicon and colour, in ctx's language
+```
+
+A section with secrets implements `settings.Redactor` to hide them from the audit log. To add a section, add its struct, a handler package beside `generalsettings`, a tab in `SettingsTabs.vue`, and its action to the `site-settings` menu in `database/seeders/menus.go`.
+
+After pulling these changes into an existing database, run `go run . migrate` and `go run . db:seed menus`.
+
 ## Project layout
 
 | Path | Contents |
 | --- | --- |
-| `actions/` | Domain operations shared by handlers and seeders: `CreateUser`, `SaveRole`, `CreatePermission`, `EnsureMenuPermissions`, `MoveMenu`, `Navigation`, `StartImpersonating`/`StopImpersonating`, soft delete and restore |
+| `actions/` | Domain operations shared by handlers and seeders: `CreateUser`, `SaveRole`, `CreatePermission`, `EnsureMenuPermissions`, `MoveMenu`, `Navigation`, `StartImpersonating`/`StopImpersonating`, soft delete and restore, `Settings`/`SaveSettings`, `MediaDisk`/`FileURL`, and `SiteIdentity` |
 | `audit/` | `audit.Record` and the middleware that captures IP address and user agent |
-| `handlers/` | One package per resource. Restore and permanent delete live in the `trashed*` packages, menu reordering in `menupositions`, starting or stopping an impersonation in `impersonations`, switching language in `locale`, and translation files in `translationexports` and `translationimports` |
+| `handlers/` | One package per resource. Restore and permanent delete live in the `trashed*` packages, menu reordering in `menupositions`, starting or stopping an impersonation in `impersonations`, switching language in `locale`, translation files in `translationexports` and `translationimports`, and each site settings section in `<section>settings` |
+| `settings/` | The site settings sections (`General`, `Identity`, `Social`, `Storage`) and the cached store they're read from |
 | `i18n/` | The translator (shipped dictionaries with edits laid over them), `T`, `Translations`, and the tests that keep the dictionaries complete |
 | `mails/` | Emails, each written in its recipient's language |
 | `middleware/` | `Can`, which guards routes by permission, and `NotImpersonating`, which keeps owner-only account actions out of an impersonated session |
