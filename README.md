@@ -176,6 +176,33 @@ For events that aren't model changes, call `audit.Record(ctx, audit.Entry{Event:
 | `resources/css/` | `tokens.css` (Console theme tokens, both colourways), `base.css`, and `app.css` |
 | `tests/feature/` | HTTP feature tests |
 
+## Deploying to production
+
+Set these before the first request reaches the server:
+
+| Variable | Value | Why |
+| --- | --- | --- |
+| `APP_ENV` | `production` | Turns on host checking, HSTS, and keeps the development accounts out of `db:seed`. |
+| `APP_DEBUG` | `false` | Error pages stop showing stack traces and configuration. |
+| `APP_KEY` | from `go run . key:generate --show` | Encrypts sessions and cookies; keep it secret and stable. |
+| `APP_URL` | `https://admin.example.com` | Only this host (and its subdomains) is answered; reset links are built from it. |
+| `SESSION_SECURE_COOKIE` | `true` | The session cookie is sent over HTTPS only. |
+| `SESSION_ENCRYPT` | `true` | Session data is encrypted where it's stored. |
+| `TRUSTED_PROXIES` | your load balancer's IPs or networks | Without it, every request seems to come from the proxy, so the login limit and the audit log can't tell visitors apart. Use `*` only when a single proxy you don't know the address of sits in front. |
+| `REGISTRATION_ENABLED` | `false` (default) | Leave it off unless strangers should sign up. |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | only for the first deploy | Lets `db:seed` or `admin:create -n` create the first super-admin; remove the password afterwards. |
+
+Then:
+
+```bash
+go run . migrate --force
+go run . db:seed --force       # menus and roles, plus the ADMIN_EMAIL super-admin if set
+go run . admin:create          # or create the first super-admin by hand
+npm ci && npm run build
+```
+
+Serve the app over HTTPS only: production responses send `Strict-Transport-Security`, which tells browsers to refuse plain HTTP for a year.
+
 ## Development
 
 ```bash

@@ -1,8 +1,10 @@
 package feature_test
 
 import (
+	"net/url"
 	"testing"
 
+	"go.laravel.com/db"
 	"go.laravel.com/laraveltest"
 
 	"app/tests"
@@ -33,4 +35,20 @@ func TestErrorPagesCarryThePolicyToo(t *testing.T) {
 	client := tests.New(t, laraveltest.Env(map[string]string{"APP_ENV": "production", "APP_URL": "https://admin.test"}))
 
 	client.Get("/administrator/login").AssertStatus(400).AssertHeaderPresent("Content-Security-Policy")
+}
+
+func TestTheVisitorsAddressComesOnlyThroughATrustedProxy(t *testing.T) {
+	forwarded := func(client *laraveltest.Client) {
+		client.WithHeader("X-Forwarded-For", "203.0.113.9").
+			Post("/administrator/login", url.Values{"email": {"nobody@example.com"}, "password": {"guess"}}).
+			AssertInvalid("email")
+	}
+
+	trusting := tests.New(t, laraveltest.Env(map[string]string{"TRUSTED_PROXIES": "0.0.0.0/0,::/0"}))
+	forwarded(trusting)
+	trusting.AssertDatabaseHas("audit_logs", db.Values{"event": "login-failed", "ip_address": "203.0.113.9"})
+
+	untrusting := tests.New(t)
+	forwarded(untrusting)
+	untrusting.AssertDatabaseMissing("audit_logs", db.Values{"ip_address": "203.0.113.9"})
 }

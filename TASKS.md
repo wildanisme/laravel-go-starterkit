@@ -18,8 +18,8 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 7 | Menu & Permission terpisah | 6 | 6 |
 | 8 | Redesain (Hallmark · Console) | 10 | 10 |
 | 9 | Impersonate (khusus super-admin) | 5 | 5 |
-| 10 | Secure by design | 8 | 0 |
-| **Total** | | **108** | **100 (93%)** |
+| 10 | Secure by design | 8 | 8 |
+| **Total** | | **108** | **108 (100%)** |
 
 ---
 
@@ -181,5 +181,5 @@ Permission tetap wajib terikat ke menu halaman (yang punya path); grup tidak pun
 - [x] 10.4 Registrasi default mati
 - [x] 10.5 Batas login per IP; audit `login-failed` dan `password-reset`
 - [x] 10.6 Font di-host sendiri; header keamanan dan CSP
-- [ ] 10.7 Trusted proxy dan panduan konfigurasi production
+- [x] 10.7 Trusted proxy dan panduan konfigurasi production
 - [x] 10.8 Hapus `vgpu`; halaman Welcome statis

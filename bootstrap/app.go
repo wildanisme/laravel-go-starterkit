@@ -26,7 +26,15 @@ import (
 )
 
 func Options() laravel.Options {
+	// TRUSTED_PROXIES lists the load balancers allowed to report the
+	// visitor's IP and scheme; without it the login throttle and the audit
+	// log would see only the proxy's address...
+	var proxies []string
+
 	return laravel.Options{
+		Configure: func(cfg *config.Config, env *config.Env) {
+			proxies = env.List("TRUSTED_PROXIES")
+		},
 		Routes: laravel.Routes{
 			Web:      routes.Web,
 			API:      routes.API,
@@ -34,6 +42,9 @@ func Options() laravel.Options {
 			Health:   "/up",
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+			if len(proxies) > 0 {
+				m.Proxies = proxies
+			}
 			m.Global.Prepend(appmiddleware.SecurityHeaders{HSTS: cfg.App.Env == config.Production})
 			m.Web.Append(audit.Capture{})
 			m.Web.Append(auth.Session[models.User]{})
