@@ -112,7 +112,11 @@ function save() {
                         </Button>
                     </div>
                     <template #hint>
-                        <span class="text-xs text-muted">{{ t('Buttons, links and highlights use it') }}</span>
+                        <span class="text-xs text-muted">{{
+                            t(
+                                'Buttons, links and highlights use it, made lighter or darker where text needs it to stay readable',
+                            )
+                        }}</span>
                     </template>
                 </Field>
             </fieldset>

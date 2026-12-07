@@ -21,9 +21,9 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 10 | Secure by design | 8 | 8 |
 | 11 | i18n (multi-bahasa) | 12 | 12 |
 | 12 | Pengaturan situs & identitas | 8 | 8 |
-| 13 | Kerangka situs publik | 8 | 2 |
+| 13 | Kerangka situs publik | 8 | 3 |
 | 14 | Media library | 7 | 0 |
-| **Total** | | **143** | **130 (90%)** |
+| **Total** | | **143** | **131 (91%)** |
 
 ---
 
@@ -222,7 +222,7 @@ Permission tetap wajib terikat ke menu halaman (yang punya path); grup tidak pun
 
 - [x] 13.1 Layout publik (header, navigasi, footer) dan beranda dasar menggantikan Welcome
 - [x] 13.2 URL per bahasa: bahasa default di `/`, bahasa lain di `/<kode>/...`; switcher bahasa publik
-- [ ] 13.3 Tema dari warna brand: palet terang/gelap diturunkan otomatis, kontras dijaga
+- [x] 13.3 Tema dari warna brand: palet terang/gelap diturunkan otomatis, kontras dijaga
 - [ ] 13.4 Menu publik: item (label bisa diterjemahkan, tautan, induk, urutan, aktif) dengan halaman kelola dan permission
 - [ ] 13.5 SEO: judul, deskripsi, canonical, Open Graph, `hreflang`, `robots.txt`
 - [ ] 13.6 `sitemap.xml` dengan alternatif per bahasa

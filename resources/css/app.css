@@ -56,3 +56,18 @@
         font-variant-numeric: tabular-nums slashed-zero;
     }
 }
+
+/* The site's brand colour, worked into readable accents by brand/brand.go
+   and set by useBrand. */
+.brand {
+  --color-accent: var(--brand-light-accent);
+  --color-accent-ink: var(--brand-light-ink);
+  --color-accent-soft: var(--brand-light-soft);
+  --color-focus: var(--brand-light-accent);
+}
+.dark.brand, .dark .brand {
+  --color-accent: var(--brand-dark-accent);
+  --color-accent-ink: var(--brand-dark-ink);
+  --color-accent-soft: var(--brand-dark-soft);
+  --color-focus: var(--brand-dark-accent);
+}

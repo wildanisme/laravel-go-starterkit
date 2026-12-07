@@ -16,6 +16,18 @@ export interface Site {
     logo_dark: string;
     favicon: string;
     brand_color: string;
+    theme: BrandPalette | null;
+}
+
+export interface BrandTones {
+    accent: string;
+    ink: string;
+    soft: string;
+}
+
+export interface BrandPalette {
+    light: BrandTones;
+    dark: BrandTones;
 }
 
 export interface PublicLocale {

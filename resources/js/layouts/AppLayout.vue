@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useBrand } from '@/composables/useBrand';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { LogOut, Menu, PanelLeftClose, PanelLeftOpen, UserRoundSearch, X } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
@@ -49,10 +50,12 @@ onBeforeUnmount(() => {
 
 const iconButton =
     'grid size-9 place-items-center rounded-pill text-muted transition-colors duration-(--dur-micro) hover:bg-paper-3 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+
+const brandTheme = useBrand();
 </script>
 
 <template>
-    <div class="min-h-screen bg-paper nav:pl-(--aside)">
+    <div class="min-h-screen bg-paper nav:pl-(--aside)" :class="brandTheme.class" :style="brandTheme.style">
         <aside
             data-aside
             class="fixed inset-y-0 left-0 z-(--z-sticky-nav) hidden w-(--aside) flex-col border-r border-rule bg-paper nav:flex"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useBrand } from '@/composables/useBrand';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
@@ -31,11 +32,13 @@ const networks: Record<string, string> = {
 
 const link =
     'rounded-chip underline decoration-rule-2 underline-offset-4 transition-colors duration-(--dur-micro) hover:text-ink hover:decoration-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+
+const brandTheme = useBrand();
 </script>
 
 <template>
     <Head v-if="title" :title="title" />
-    <div class="flex min-h-screen flex-col bg-paper text-ink">
+    <div class="flex min-h-screen flex-col bg-paper text-ink" :class="brandTheme.class" :style="brandTheme.style">
         <a
             href="#content"
             class="sr-only rounded-chip bg-accent px-3 py-2 text-accent-ink focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50"

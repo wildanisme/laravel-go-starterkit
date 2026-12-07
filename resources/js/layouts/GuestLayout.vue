@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useBrand } from '@/composables/useBrand';
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
@@ -17,10 +18,12 @@ const status = computed(() => {
 
     return typeof flashed === 'string' ? flashed : page.props.status;
 });
+
+const brandTheme = useBrand();
 </script>
 
 <template>
-    <div class="flex min-h-screen flex-col bg-paper">
+    <div class="flex min-h-screen flex-col bg-paper" :class="brandTheme.class" :style="brandTheme.style">
         <header class="flex h-14 items-center justify-between border-b border-rule px-4 sm:px-6">
             <Link
                 href="/"

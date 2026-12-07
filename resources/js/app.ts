@@ -5,12 +5,13 @@ import { createInertiaApp, router } from '@inertiajs/vue3';
 
 import { applyBrand } from '@/composables/useBrand';
 import { pushFlash } from '@/composables/useToasts';
+import type { Site } from '@/types';
 
 router.on('flash', (event) => pushFlash(event.detail.flash as Record<string, unknown>));
 router.on('navigate', (event) => {
     const locale = event.detail.page.props.locale;
     document.documentElement.lang = typeof locale === 'string' ? locale : 'en';
-    applyBrand((event.detail.page.props.site as { brand_color?: string } | undefined)?.brand_color);
+    applyBrand((event.detail.page.props.site as Site | undefined)?.theme);
 });
 
 void createInertiaApp({

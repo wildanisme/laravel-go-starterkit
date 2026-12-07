@@ -29,7 +29,8 @@ func TestThePanelGoesByTheSitesName(t *testing.T) {
 		AssertProp("site.brand_color", "#1d4ed8").
 		AssertSee("Masuk · JDIH Kabupaten").
 		AssertSee(`rel="icon"`).
-		AssertSee(`name="theme-color" content="#1d4ed8"`)
+		AssertProp("site.theme.light.accent", "#1d4ed8").
+		AssertSee(`content="#1d4ed8" media="(prefers-color-scheme: light)"`)
 
 	client.WithCookie("locale", "en").Get("/administrator/login").AssertSee("Log in · Regency Legal Archive")
 }

@@ -1,20 +1,43 @@
-// applyBrand swaps the theme's accent for the site's brand colour. The text
-// on it turns dark or light by the colour's own lightness, so a pale brand
-// stays readable.
-export function applyBrand(color: unknown) {
-    const root = document.documentElement.style;
-    const names = ['--color-accent', '--color-accent-ink', '--color-accent-soft', '--color-focus'];
-    if (typeof color !== 'string' || !/^#[0-9a-f]{6}$/i.test(color)) {
-        names.forEach((name) => root.removeProperty(name));
-        return;
+import { usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
+
+import type { BrandPalette, SharedProps } from '@/types';
+
+// The server works the brand colour into accents that stay readable in
+// each theme (brand/brand.go); the brand class in app.css swaps them in
+// for the theme's own, light or dark.
+function variables(theme: BrandPalette) {
+    return {
+        '--brand-light-accent': theme.light.accent,
+        '--brand-light-ink': theme.light.ink,
+        '--brand-light-soft': theme.light.soft,
+        '--brand-dark-accent': theme.dark.accent,
+        '--brand-dark-ink': theme.dark.ink,
+        '--brand-dark-soft': theme.dark.soft,
+    };
+}
+
+// applyBrand puts the palette on the whole document, so dialogs and toasts
+// outside a layout take it too.
+export function applyBrand(theme: BrandPalette | null | undefined) {
+    const root = document.documentElement;
+    root.classList.toggle('brand', Boolean(theme));
+    for (const [name, value] of Object.entries(theme ? variables(theme) : variables(blank))) {
+        if (theme) root.style.setProperty(name, value);
+        else root.style.removeProperty(name);
     }
+}
 
-    const [r, g, b] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16) / 255);
-    const linear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-    const luminance = 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+const blank: BrandPalette = { light: { accent: '', ink: '', soft: '' }, dark: { accent: '', ink: '', soft: '' } };
 
-    root.setProperty('--color-accent', color);
-    root.setProperty('--color-focus', color);
-    root.setProperty('--color-accent-ink', luminance > 0.4 ? 'oklch(18% 0.02 75)' : 'oklch(99% 0.01 85)');
-    root.setProperty('--color-accent-soft', `color-mix(in oklch, ${color} 16%, var(--color-paper))`);
+// useBrand binds the palette to a layout's root, so a page rendered on the
+// server shows the brand before any script runs.
+export function useBrand() {
+    const page = usePage<SharedProps>();
+
+    return computed(() => {
+        const theme = page.props.site?.theme;
+
+        return theme ? { class: 'brand', style: variables(theme) } : { class: '', style: {} };
+    });
 }
