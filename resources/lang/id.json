@@ -44,6 +44,7 @@
     "Edit :name": "Ubah :name",
     "Forgot password": "Lupa kata sandi",
     "If that email has an account, we've sent it a password reset link.": "Jika email itu terdaftar, kami sudah mengirimkan tautan reset kata sandi ke sana.",
+    "If the button doesn't work, paste this URL into your browser:": "Jika tombol tidak berfungsi, tempel URL ini di peramban Anda:",
     "Inactive users can't be impersonated.": "Anda tidak bisa menyamar sebagai pengguna nonaktif.",
     "Link expired": "Tautan kedaluwarsa",
     "Log in": "Masuk",
@@ -75,6 +76,7 @@
     "Register": "Daftar",
     "Remove this role from its users before deleting it.": "Lepaskan peran ini dari penggunanya sebelum menghapusnya.",
     "Reset password": "Atur ulang kata sandi",
+    "Reset your password": "Atur ulang kata sandi Anda",
     "Role created.": "Peran dibuat.",
     "Role deleted.": "Peran dihapus.",
     "Role updated.": "Peran diperbarui.",
@@ -87,6 +89,7 @@
     "The super admin role always has every permission and cannot be changed.": "Peran super admin selalu memiliki semua izin dan tidak bisa diubah.",
     "These credentials do not match our records.": "Email atau kata sandi tidak cocok dengan data kami.",
     "This account has been deactivated.": "Akun ini sudah dinonaktifkan.",
+    "This link expires in :minutes minutes. If you didn't ask to reset your password, you can ignore this email.": "Tautan ini kedaluwarsa dalam :minutes menit. Jika Anda tidak meminta reset kata sandi, abaikan email ini.",
     "This menu is a group for other menus, so it cannot have a path.": "Menu ini adalah grup untuk menu lain, jadi tidak bisa memiliki path.",
     "Use lowercase letters, numbers, and dashes only.": "Gunakan huruf kecil, angka, dan tanda hubung saja.",
     "User created.": "Pengguna dibuat.",
@@ -95,6 +98,7 @@
     "User restored.": "Pengguna dipulihkan.",
     "User updated.": "Pengguna diperbarui.",
     "Users": "Pengguna",
+    "We received a request to reset the password for your :app account. Use the button below to choose a new password.": "Kami menerima permintaan untuk mengatur ulang kata sandi akun :app Anda. Gunakan tombol di bawah untuk memilih kata sandi baru.",
     "You are the last super admin. Make someone else a super admin first.": "Anda super admin terakhir. Jadikan orang lain super admin terlebih dahulu.",
     "You can only give roles whose permissions you also have.": "Anda hanya bisa memberikan peran yang izinnya juga Anda miliki.",
     "You can only grant permissions you have yourself (:name).": "Anda hanya bisa memberikan izin yang Anda miliki sendiri (:name).",
@@ -107,7 +111,8 @@
     "You're back in your own account.": "Anda kembali ke akun sendiri.",
     "You're logged out on your other devices.": "Anda sudah keluar dari perangkat lain.",
     "You're now signed in as :name.": "Anda sekarang masuk sebagai :name.",
-    "Your password has been reset. You can log in now.": "Kata sandi Anda sudah direset. Silakan masuk."
+    "Your password has been reset. You can log in now.": "Kata sandi Anda sudah direset. Silakan masuk.",
+    "© :app. All rights reserved.": "© :app. Hak cipta dilindungi."
   },
   "ui": {
     "1 role will lose it.": "1 peran akan kehilangan izin ini.",

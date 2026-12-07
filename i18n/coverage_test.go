@@ -62,7 +62,7 @@ func frontendTexts(t *testing.T) []string {
 		[]string{".vue", ".ts"}, "../resources/js")
 }
 
-var serverDirs = []string{"../handlers", "../models", "../middleware", "../actions", "../bootstrap", "../mail", "../jobs", "../listeners"}
+var serverDirs = []string{"../handlers", "../models", "../middleware", "../actions", "../bootstrap", "../mails", "../jobs", "../listeners"}
 
 func serverTexts(t *testing.T) []string {
 	return collect(t, serverText, strconv.Unquote, []string{".go"}, existing(serverDirs)...)

@@ -6,11 +6,11 @@ import (
 	"strings"
 	"testing"
 
-	"go.laravel.com/auth"
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/mailtest"
 
 	"app/database/factories"
+	"app/mails"
 	"app/tests"
 )
 
@@ -29,7 +29,7 @@ func TestUsersCanRequestAResetLink(t *testing.T) {
 		AssertRedirect("/").
 		AssertFlash("status", "If that email has an account, we've sent it a password reset link.")
 
-	if sent := emails.Queued[auth.ResetPasswordEmail](); len(sent) != 1 || !sent[0].HasTo(user.Email) {
+	if sent := emails.Queued[mails.ResetPassword](); len(sent) != 1 || !sent[0].HasTo(user.Email) {
 		t.Fatalf("expected one reset email to %s, got %d", user.Email, len(sent))
 	}
 }
@@ -50,7 +50,7 @@ func requestResetToken(t *testing.T, client *laraveltest.Client, emails *mailtes
 
 	client.Post("/administrator/forgot-password", url.Values{"email": {email}}).AssertRedirect("/")
 
-	sent := emails.Queued[auth.ResetPasswordEmail]()
+	sent := emails.Queued[mails.ResetPassword]()
 	if len(sent) == 0 {
 		t.Fatal("expected a reset email")
 	}
