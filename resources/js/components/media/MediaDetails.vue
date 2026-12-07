@@ -12,6 +12,7 @@ import { admin } from '@/composables/useAdmin';
 import { useCan } from '@/composables/useCan';
 import { formatBytes, formatDateTime } from '@/composables/useFormat';
 import { useI18n } from '@/composables/useI18n';
+import { useToasts } from '@/composables/useToasts';
 import type { Media, SharedProps } from '@/types';
 
 const props = defineProps<{ media: Media }>();
@@ -19,6 +20,7 @@ const emit = defineEmits<{ close: [] }>();
 
 const { t } = useI18n();
 const can = useCan();
+const { push } = useToasts();
 const locale = usePage<SharedProps>().props.locale;
 
 const form = useForm({ alt: '', alt_translations: {} as Record<string, string> });
@@ -50,6 +52,7 @@ function destroy() {
             confirming.value = false;
         },
         onSuccess: () => emit('close'),
+        onError: (errors) => push(Object.values(errors)[0] ?? t('Something went wrong.'), 'error'),
     });
 }
 </script>

@@ -4,7 +4,7 @@ import { computed } from 'vue';
 
 import type { Media } from '@/types';
 
-const props = defineProps<{ media: Media; selected?: boolean }>();
+const props = defineProps<{ media: Media; selected?: boolean; disabled?: boolean }>();
 
 const icon = computed(() => {
     const type = props.media.mime_type;
@@ -22,6 +22,7 @@ const icon = computed(() => {
     <button
         type="button"
         :aria-pressed="selected"
+        :aria-disabled="disabled || undefined"
         class="group grid w-full content-start gap-2 rounded-card border p-2 text-left transition-colors duration-(--dur-micro) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         :class="selected ? 'border-accent bg-accent-soft' : 'border-rule hover:border-muted'"
     >

@@ -1,49 +1,58 @@
 // Package identitysettings edits the site's logos, favicon, and brand
-// colour.
+// colour, picked from the media library.
 package identitysettings
 
 import (
-	"context"
-
 	"go.laravel.com/head"
 	"go.laravel.com/inertia"
+	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
 	"app/actions"
 	"app/i18n"
+	"app/models"
 	"app/settings"
 )
 
-// SVG is left out on purpose: served from the site's own address, an SVG
-// file can run scripts.
-var images = []string{"png", "jpg", "webp"}
+// Favicons are the image types browsers take as a site's icon.
+var favicons = []string{"image/png", "image/x-icon", "image/vnd.microsoft.icon"}
 
 type IdentityForm struct {
-	Logo           *web.Upload `json:"logo"`
-	LogoDark       *web.Upload `json:"logo_dark"`
-	Favicon        *web.Upload `json:"favicon"`
-	RemoveLogo     bool        `json:"remove_logo"`
-	RemoveLogoDark bool        `json:"remove_logo_dark"`
-	RemoveFavicon  bool        `json:"remove_favicon"`
-	BrandColor     string      `json:"brand_color"`
+	LogoID     *int64 `json:"logo_id"`
+	LogoDarkID *int64 `json:"logo_dark_id"`
+	FaviconID  *int64 `json:"favicon_id"`
+	BrandColor string `json:"brand_color"`
 }
 
 func (f *IdentityForm) Rules() validation.Rules {
+	image := func() validation.Rule {
+		return model.Exists[models.Media]().
+			WhereGroup(func(q *model.Builder[models.Media]) *model.Builder[models.Media] {
+				return q.WhereLike("mime_type", "image/%", true).WhereNotIn("mime_type", []string{"image/x-icon", "image/vnd.microsoft.icon"})
+			}).
+			Message("Pick an image from the media library.")
+	}
+	favicon := model.Exists[models.Media]().
+		WhereGroup(func(q *model.Builder[models.Media]) *model.Builder[models.Media] {
+			return q.WhereIn("mime_type", favicons)
+		}).
+		Message("Pick a PNG or ICO file from the media library.")
+
 	return validation.For(f,
-		rule.Field(&f.Logo, rule.File, rule.Mimes(images...), rule.Max(2048)),
-		rule.Field(&f.LogoDark, rule.File, rule.Mimes(images...), rule.Max(2048)).Label("dark logo"),
-		rule.Field(&f.Favicon, rule.File, rule.Mimes("png", "ico"), rule.Max(512)),
+		rule.Field(&f.LogoID, image()).Label("logo"),
+		rule.Field(&f.LogoDarkID, image()).Label("dark logo"),
+		rule.Field(&f.FaviconID, favicon).Label("favicon"),
 		rule.Field(&f.BrandColor, rule.Regex(`^#[0-9a-fA-F]{6}$`).Message("Pick a colour like #1d4ed8.")).Label("brand colour"),
 	)
 }
 
-type view struct {
-	Logo       string `json:"logo"`
-	LogoDark   string `json:"logo_dark"`
-	Favicon    string `json:"favicon"`
-	BrandColor string `json:"brand_color"`
+// choice is a picked file as the picker shows it.
+type choice struct {
+	ID   int64  `json:"id"`
+	Name string `json:"name"`
+	URL  string `json:"url"`
 }
 
 func Edit(r *web.Request) *web.Response {
@@ -51,20 +60,23 @@ func Edit(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	var v view
-	v.BrandColor = identity.BrandColor
-	for target, file := range map[*string]settings.File{&v.Logo: identity.Logo, &v.LogoDark: identity.LogoDark, &v.Favicon: identity.Favicon} {
+
+	props := inertia.Props{"brand_color": identity.BrandColor}
+	for key, file := range map[string]settings.File{"logo": identity.Logo, "logo_dark": identity.LogoDark, "favicon": identity.Favicon} {
+		props[key] = nil
 		if file.Empty() {
 			continue
 		}
-		if *target, err = actions.FileURL(r, file.Disk, file.Path); err != nil {
+		url, err := actions.FileURL(r, file.Disk, file.Path)
+		if err != nil {
 			return web.Fail(err)
 		}
+		props[key] = choice{ID: file.MediaID, Name: file.Path, URL: url}
 	}
 
 	head.Merge(r, head.Head{Title: i18n.T(r, "Site settings")})
 
-	return inertia.Render("site-settings/Identity", inertia.Props{"identity": v})
+	return inertia.Render("site-settings/Identity", inertia.Props{"identity": props})
 }
 
 func Update(r *web.Request) *web.Response {
@@ -77,50 +89,37 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	next := current
-	next.BrandColor = form.BrandColor
-	var replaced []settings.File
+	next := settings.Identity{BrandColor: form.BrandColor}
 	for _, slot := range []struct {
-		file   *settings.File
-		upload *web.Upload
-		remove bool
+		file *settings.File
+		id   *int64
 	}{
-		{&next.Logo, form.Logo, form.RemoveLogo},
-		{&next.LogoDark, form.LogoDark, form.RemoveLogoDark},
-		{&next.Favicon, form.Favicon, form.RemoveFavicon},
+		{&next.Logo, form.LogoID},
+		{&next.LogoDark, form.LogoDarkID},
+		{&next.Favicon, form.FaviconID},
 	} {
-		if slot.upload == nil && !slot.remove {
+		if slot.id == nil {
 			continue
 		}
-		if !slot.file.Empty() {
-			replaced = append(replaced, *slot.file)
+		media, err := model.Find[models.Media](r, *slot.id)
+		if err != nil {
+			return web.Fail(err)
 		}
-		*slot.file = settings.File{}
-		if slot.upload != nil {
-			if *slot.file, err = store(r, slot.upload); err != nil {
-				return web.Fail(err)
-			}
-		}
+		*slot.file = settings.File{MediaID: media.ID, Disk: media.Disk, Path: media.Path}
 	}
 
 	if err := actions.SaveSettings(r, next); err != nil {
 		return web.Fail(err)
 	}
-	for _, old := range replaced {
-		_ = actions.DeleteFile(r, old.Disk, old.Path)
+	// Files uploaded here before the media library don't belong to it, so
+	// nothing else would ever remove them.
+	for _, old := range []settings.File{current.Logo, current.LogoDark, current.Favicon} {
+		if old.MediaID == 0 && !old.Empty() && old != next.Logo && old != next.LogoDark && old != next.Favicon {
+			_ = actions.DeleteFile(r, old.Disk, old.Path)
+		}
 	}
 
 	inertia.Flash(r, "toast", i18n.T(r, "Settings saved."))
 
 	return web.RedirectRoute("site-settings.identity.edit")
-}
-
-func store(ctx context.Context, upload *web.Upload) (settings.File, error) {
-	disk, name, err := actions.MediaDisk(ctx)
-	if err != nil {
-		return settings.File{}, err
-	}
-	path, err := upload.Store(ctx, disk, "identity")
-
-	return settings.File{Disk: name, Path: path}, err
 }

@@ -12,11 +12,12 @@ type Identity struct {
 
 func (Identity) Section() string { return "identity" }
 
-// File is an upload kept by the settings, with the disk it was stored on so
-// it stays reachable after uploads move to a bucket or back.
+// File is a media library file the settings use, with the disk and path
+// it had when picked, so pages show it without a query.
 type File struct {
-	Disk string `json:"disk"`
-	Path string `json:"path"`
+	MediaID int64  `json:"media_id"`
+	Disk    string `json:"disk"`
+	Path    string `json:"path"`
 }
 
 func (f File) Empty() bool { return f.Path == "" }

@@ -17,6 +17,7 @@ import (
 	"app/i18n"
 	"app/models"
 	"app/services"
+	"app/settings"
 )
 
 type Filters struct {
@@ -27,18 +28,8 @@ type Filters struct {
 func (f *Filters) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Search, rule.Max(100)),
-		rule.Field(&f.Type, rule.In("image", "document", "video", "audio")),
+		rule.Field(&f.Type, rule.In(models.MediaKinds...)),
 	)
-}
-
-// documents are the types the Documents filter shows.
-var documents = []string{
-	"application/pdf", "text/plain", "text/csv", "application/msword",
-	"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-	"application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-	"application/vnd.ms-powerpoint", "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-	"application/vnd.oasis.opendocument.text", "application/vnd.oasis.opendocument.spreadsheet",
-	"application/vnd.oasis.opendocument.presentation",
 }
 
 func Index(r *web.Request) *web.Response {
@@ -49,21 +40,7 @@ func Index(r *web.Request) *web.Response {
 
 	page, err := model.Query[models.Media]().
 		With("creator").
-		When(filters.Search != "", func(q *model.Builder[models.Media]) *model.Builder[models.Media] {
-			return q.WhereLike("name", "%"+filters.Search+"%", false)
-		}).
-		When(filters.Type == "image", func(q *model.Builder[models.Media]) *model.Builder[models.Media] {
-			return q.WhereLike("mime_type", "image/%", true)
-		}).
-		When(filters.Type == "video", func(q *model.Builder[models.Media]) *model.Builder[models.Media] {
-			return q.WhereLike("mime_type", "video/%", true)
-		}).
-		When(filters.Type == "audio", func(q *model.Builder[models.Media]) *model.Builder[models.Media] {
-			return q.WhereLike("mime_type", "audio/%", true)
-		}).
-		When(filters.Type == "document", func(q *model.Builder[models.Media]) *model.Builder[models.Media] {
-			return q.WhereIn("mime_type", documents)
-		}).
+		Scope(models.MediaMatching(filters.Search, filters.Type)).
 		OrderByDesc("id").
 		Paginate(r, r.Page(24))
 	if err != nil {
@@ -118,11 +95,21 @@ func Update(r *web.Request) *web.Response {
 	return web.Back()
 }
 
-// Destroy removes the file from its disk and the library.
+// Destroy removes the file from its disk and the library, unless the site
+// shows it as its logo or favicon.
 func Destroy(r *web.Request) *web.Response {
 	media, err := model.FromRoute[models.Media](r, "media")
 	if err != nil {
 		return web.Fail(err)
+	}
+	identity, err := actions.Settings[settings.Identity](r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	for _, file := range []settings.File{identity.Logo, identity.LogoDark, identity.Favicon} {
+		if file.MediaID == media.ID {
+			return web.Invalid("media", i18n.T(r, "The site uses this file as its logo or favicon. Pick another in Site settings first."))
+		}
 	}
 
 	if err := model.Delete(r, &media); err != nil {

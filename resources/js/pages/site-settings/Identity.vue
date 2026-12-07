@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
 
-import ImageField from '@/components/settings/ImageField.vue';
+import MediaPicker, { type MediaChoice } from '@/components/media/MediaPicker.vue';
 import SettingsTabs from '@/components/settings/SettingsTabs.vue';
 import Button from '@/components/ui/Button.vue';
 import Field from '@/components/ui/Field.vue';
@@ -12,7 +12,12 @@ import { useI18n } from '@/composables/useI18n';
 import AppLayout from '@/layouts/AppLayout.vue';
 
 const props = defineProps<{
-    identity: { logo: string; logo_dark: string; favicon: string; brand_color: string };
+    identity: {
+        logo: MediaChoice | null;
+        logo_dark: MediaChoice | null;
+        favicon: MediaChoice | null;
+        brand_color: string;
+    };
 }>();
 
 const { t } = useI18n();
@@ -20,23 +25,25 @@ const can = useCan();
 const editable = can('site-settings.identity');
 
 const form = useForm({
-    logo: null as File | null,
-    logo_dark: null as File | null,
-    favicon: null as File | null,
-    remove_logo: false,
-    remove_logo_dark: false,
-    remove_favicon: false,
+    logo: props.identity.logo,
+    logo_dark: props.identity.logo_dark,
+    favicon: props.identity.favicon,
     brand_color: props.identity.brand_color,
 });
 
+const logos = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+const favicons = ['image/png', 'image/x-icon', 'image/vnd.microsoft.icon'];
+
 function save() {
-    form.post(admin('/site-settings/identity'), {
-        forceFormData: true,
-        preserveScroll: true,
-        onSuccess: () =>
-            form.reset('logo', 'logo_dark', 'favicon', 'remove_logo', 'remove_logo_dark', 'remove_favicon'),
-    });
+    form.transform((data) => ({
+        logo_id: data.logo?.id ?? null,
+        logo_dark_id: data.logo_dark?.id ?? null,
+        favicon_id: data.favicon?.id ?? null,
+        brand_color: data.brand_color,
+    })).put(admin('/site-settings/identity'), { preserveScroll: true });
 }
+
+const errors = () => form.errors as Record<string, string | undefined>;
 </script>
 
 <template>
@@ -46,26 +53,22 @@ function save() {
         <form class="grid max-w-3xl gap-6" @submit.prevent="save">
             <fieldset :disabled="!editable" class="grid gap-6 rounded-card border border-rule p-6 sm:grid-cols-2">
                 <legend class="px-1 text-sm font-medium">{{ t('Logo') }}</legend>
-                <ImageField
+                <MediaPicker
                     id="logo"
-                    v-model:file="form.logo"
-                    v-model:removed="form.remove_logo"
+                    v-model="form.logo"
                     :label="t('Logo for light backgrounds')"
-                    :hint="t('PNG, JPG or WebP, up to 2 MB')"
-                    accept="image/png,image/jpeg,image/webp"
-                    :current="identity.logo"
-                    :error="form.errors.logo"
+                    :hint="t('An image from the media library')"
+                    :accept="logos"
+                    :error="errors().logo_id"
                     :disabled="!editable"
                 />
-                <ImageField
+                <MediaPicker
                     id="logo_dark"
-                    v-model:file="form.logo_dark"
-                    v-model:removed="form.remove_logo_dark"
+                    v-model="form.logo_dark"
                     :label="t('Logo for dark backgrounds')"
                     :hint="t('Blank uses the light one')"
-                    accept="image/png,image/jpeg,image/webp"
-                    :current="identity.logo_dark"
-                    :error="form.errors.logo_dark"
+                    :accept="logos"
+                    :error="errors().logo_dark_id"
                     :disabled="!editable"
                     dark
                 />
@@ -73,15 +76,13 @@ function save() {
 
             <fieldset :disabled="!editable" class="grid gap-6 rounded-card border border-rule p-6 sm:grid-cols-2">
                 <legend class="px-1 text-sm font-medium">{{ t('Browser and colour') }}</legend>
-                <ImageField
+                <MediaPicker
                     id="favicon"
-                    v-model:file="form.favicon"
-                    v-model:removed="form.remove_favicon"
+                    v-model="form.favicon"
                     :label="t('Favicon')"
-                    :hint="t('Square PNG or ICO, up to 512 KB')"
-                    accept="image/png,image/x-icon,.ico"
-                    :current="identity.favicon"
-                    :error="form.errors.favicon"
+                    :hint="t('A square PNG or ICO file')"
+                    :accept="favicons"
+                    :error="errors().favicon_id"
                     :disabled="!editable"
                 />
                 <Field :label="t('Brand colour')" for="brand_color" :error="form.errors.brand_color">

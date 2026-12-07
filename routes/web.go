@@ -20,6 +20,7 @@ import (
 	"app/handlers/languages"
 	"app/handlers/locale"
 	"app/handlers/media"
+	"app/handlers/mediachoices"
 	"app/handlers/menupositions"
 	"app/handlers/menus"
 	"app/handlers/othersessions"
@@ -111,9 +112,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Get("/site-settings/general", generalsettings.Edit).Name("site-settings.general.edit").Middleware(appmiddleware.Can("site-settings.view"))
 			route.Put("/site-settings/general", generalsettings.Update).Name("site-settings.general.update").Middleware(appmiddleware.Can("site-settings.general"))
 			route.Get("/site-settings/identity", identitysettings.Edit).Name("site-settings.identity.edit").Middleware(appmiddleware.Can("site-settings.view"))
-			route.Post("/site-settings/identity", identitysettings.Update).Name("site-settings.identity.update").Middleware(appmiddleware.Can("site-settings.identity"))
+			route.Put("/site-settings/identity", identitysettings.Update).Name("site-settings.identity.update").Middleware(appmiddleware.Can("site-settings.identity"))
 			route.Get("/site-settings/social", socialsettings.Edit).Name("site-settings.social.edit").Middleware(appmiddleware.Can("site-settings.view"))
 			route.Put("/site-settings/social", socialsettings.Update).Name("site-settings.social.update").Middleware(appmiddleware.Can("site-settings.social"))
+			route.Get("/media-choices", mediachoices.Index).Name("media-choices.index").Middleware(appmiddleware.Can("media.view"))
 			route.Get("/media", media.Index).Name("media.index").Middleware(appmiddleware.Can("media.view"))
 			route.Post("/media", media.Store).Name("media.store").Middleware(appmiddleware.Can("media.upload"))
 			route.Put("/media/{media}", media.Update).Name("media.update").Middleware(appmiddleware.Can("media.update"))

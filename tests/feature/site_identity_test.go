@@ -22,7 +22,9 @@ func TestThePanelGoesByTheSitesName(t *testing.T) {
 	client.ActingAs(&admin).Put("/administrator/site-settings/general", url.Values{
 		"name": {"JDIH Kabupaten"}, "name_translations[en]": {"Regency Legal Archive"},
 	})
-	client.ActingAs(&admin).Upload("/administrator/site-settings/identity", url.Values{"brand_color": {"#1d4ed8"}}, pngFile(t, "favicon"))
+	client.Seed("menus")
+	favicon := libraryFile(t, client, &admin, pngFile(t, ""))
+	client.ActingAs(&admin).Put("/administrator/site-settings/identity", url.Values{"favicon_id": {id(favicon)}, "brand_color": {"#1d4ed8"}})
 
 	client.Get("/administrator/login").
 		AssertProp("site.name", "JDIH Kabupaten").

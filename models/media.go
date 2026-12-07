@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"go.laravel.com/db"
+	"go.laravel.com/model"
 
 	"app/i18n"
 )
@@ -64,4 +65,35 @@ func (m *Media) LinkPath() string {
 // IsImage reports whether the file is a picture a page can show.
 func (m *Media) IsImage() bool {
 	return strings.HasPrefix(m.MimeType, "image/")
+}
+
+// MediaKinds are the kinds of file the library filters by.
+var MediaKinds = []string{"image", "document", "video", "audio"}
+
+// documentTypes are the files the library counts as documents.
+var documentTypes = []string{
+	"application/pdf", "text/plain", "text/csv", "application/msword",
+	"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+	"application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+	"application/vnd.ms-powerpoint", "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+	"application/vnd.oasis.opendocument.text", "application/vnd.oasis.opendocument.spreadsheet",
+	"application/vnd.oasis.opendocument.presentation",
+}
+
+// MediaMatching keeps files whose name contains search, of the given kind;
+// blank values keep everything.
+func MediaMatching(search, kind string) func(*model.Builder[Media]) *model.Builder[Media] {
+	return func(q *model.Builder[Media]) *model.Builder[Media] {
+		if search != "" {
+			q = q.WhereLike("name", "%"+search+"%", false)
+		}
+		switch kind {
+		case "image", "video", "audio":
+			q = q.WhereLike("mime_type", kind+"/%", true)
+		case "document":
+			q = q.WhereIn("mime_type", documentTypes)
+		}
+
+		return q
+	}
 }

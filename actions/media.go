@@ -23,7 +23,7 @@ import (
 // out on purpose: served from the site's own address, they can run
 // scripts.
 var MediaTypes = []string{
-	"png", "jpg", "webp", "gif",
+	"png", "jpg", "webp", "gif", "ico",
 	"pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "odp", "txt", "csv",
 	"mp3", "mp4", "zip",
 }
