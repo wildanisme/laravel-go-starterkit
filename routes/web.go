@@ -27,6 +27,7 @@ import (
 	"app/handlers/profile"
 	"app/handlers/publicmenu"
 	"app/handlers/registrations"
+	"app/handlers/robots"
 	"app/handlers/roles"
 	"app/handlers/sessions"
 	"app/handlers/sitesettings"
@@ -51,6 +52,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Middleware(appmiddleware.PublicLocale{}).Group(func(route *routing.Router) {
 		route.Get("/", home.Show).Name("home")
 	})
+
+	route.Get("/robots.txt", robots.Show(AdminPrefix)).Name("robots")
 
 	route.Redirect(AdminPrefix, AdminPrefix+"/dashboard")
 

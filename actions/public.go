@@ -59,6 +59,16 @@ func PublicPage(ctx context.Context, props inertia.Props) (inertia.Props, error)
 	return page, nil
 }
 
+// SiteDescription is the site's description in ctx's language.
+func SiteDescription(ctx context.Context) (string, error) {
+	general, err := Settings[settings.General](ctx)
+	if err != nil {
+		return "", err
+	}
+
+	return general.DescriptionTranslations.In(ctx, general.Description), nil
+}
+
 // PublicLink is a public menu item ready to show: labelled in the page's
 // language, and pointing at the page in that language.
 type PublicLink struct {

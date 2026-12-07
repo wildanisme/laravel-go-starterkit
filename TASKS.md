@@ -21,9 +21,9 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 10 | Secure by design | 8 | 8 |
 | 11 | i18n (multi-bahasa) | 12 | 12 |
 | 12 | Pengaturan situs & identitas | 8 | 8 |
-| 13 | Kerangka situs publik | 8 | 4 |
+| 13 | Kerangka situs publik | 8 | 5 |
 | 14 | Media library | 7 | 0 |
-| **Total** | | **143** | **132 (92%)** |
+| **Total** | | **143** | **133 (93%)** |
 
 ---
 
@@ -224,7 +224,7 @@ Permission tetap wajib terikat ke menu halaman (yang punya path); grup tidak pun
 - [x] 13.2 URL per bahasa: bahasa default di `/`, bahasa lain di `/<kode>/...`; switcher bahasa publik
 - [x] 13.3 Tema dari warna brand: palet terang/gelap diturunkan otomatis, kontras dijaga
 - [x] 13.4 Menu publik: item (label bisa diterjemahkan, tautan, induk, urutan, aktif) dengan halaman kelola dan permission
-- [ ] 13.5 SEO: judul, deskripsi, canonical, Open Graph, `hreflang`, `robots.txt`
+- [x] 13.5 SEO: judul, deskripsi, canonical, Open Graph, `hreflang`, `robots.txt`
 - [ ] 13.6 `sitemap.xml` dengan alternatif per bahasa
 - [ ] 13.7 SSR untuk halaman publik (`INERTIA_SSR`), halaman 404 publik
 - [ ] 13.8 Dokumentasi

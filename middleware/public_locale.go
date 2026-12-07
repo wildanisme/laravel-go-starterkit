@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 
+	"go.laravel.com/head"
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
@@ -83,7 +84,10 @@ type Alternate struct {
 }
 
 // PublicLocale shares, with a public page, the prefix its links take and
-// the page's address in every language, for the language switcher.
+// the page's address in every language, for the language switcher. It also
+// tells search engines about the page: its one address (canonical), the
+// same page in each language (hreflang, with the default as x-default),
+// and the site's description and logo for link previews.
 type PublicLocale struct{}
 
 func (PublicLocale) Handle(r *web.Request, next web.Next) *web.Response {
@@ -91,12 +95,36 @@ func (PublicLocale) Handle(r *web.Request, next web.Next) *web.Response {
 	locale := i18n.Locale(r, translator.Default())
 
 	alternates := []Alternate{}
+	links := []head.Link{}
 	for _, language := range translator.Languages() {
-		alternates = append(alternates, Alternate{
-			Code: language.Code, Name: language.Name, Current: language.Code == locale,
-			URL: i18n.PublicPath(translator.Default(), language.Code, r.URL.Path),
-		})
+		url := i18n.PublicPath(translator.Default(), language.Code, r.URL.Path)
+		alternates = append(alternates, Alternate{Code: language.Code, Name: language.Name, Current: language.Code == locale, URL: url})
+		links = append(links, head.Link{Rel: "alternate", Href: url, Hreflang: language.Code})
+		if language.Code == translator.Default() {
+			links = append(links, head.Link{Rel: "alternate", Href: url, Hreflang: "x-default"})
+		}
 	}
+
+	site, err := actions.SiteIdentity(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	description, err := actions.SiteDescription(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	page := head.Head{
+		Canonical:   head.CanonicalURL(i18n.PublicPath(translator.Default(), locale, r.URL.Path)),
+		Description: description,
+		Type:        "website",
+		TwitterCard: "summary",
+		Meta:        map[string]string{"og:locale": locale},
+		Links:       links,
+	}
+	if site.Logo != "" {
+		page.Images = []head.Image{{URL: site.Logo, Alt: site.Name}}
+	}
+	head.Merge(r, page)
 	inertia.Share(r, "publicLocale", map[string]any{
 		"prefix":     strings.TrimSuffix(i18n.PublicPath(translator.Default(), locale, "/"), "/"),
 		"alternates": alternates,
