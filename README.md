@@ -67,7 +67,7 @@ The admin path itself is `routes.AdminPrefix` in `routes/web.go`. Menu paths are
 
 ## Default accounts
 
-The seeders create these accounts. **Change or remove them before deploying.**
+Outside production, the seeders create these accounts for development:
 
 | Email | Password | Role |
 | --- | --- | --- |
@@ -75,6 +75,15 @@ The seeders create these accounts. **Change or remove them before deploying.**
 | `test@example.com` | `password` | user |
 
 Outside production, the `demo` seeder also adds 20 users (`demo01@demo.test` … `demo20@demo.test`, every fifth one inactive) so you have data to page through. Running it again adds nothing.
+
+**Production never gets these accounts.** There, `db:seed` creates only the super-admin named by `ADMIN_EMAIL` and `ADMIN_PASSWORD` (if set), or you create one yourself:
+
+```bash
+go run . admin:create        # asks for the name, email, and password (12+ characters)
+go run . admin:create -n     # unattended, from ADMIN_NAME, ADMIN_EMAIL, and ADMIN_PASSWORD
+```
+
+It never changes an existing account. Remove `ADMIN_PASSWORD` from the environment once the account exists.
 
 Seeders are safe to run more than once: they only add menus, permissions, roles, and users that are missing, and never overwrite changes you made in the UI.
 

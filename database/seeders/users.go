@@ -2,14 +2,18 @@ package seeders
 
 import (
 	"context"
+	"errors"
 
+	"go.laravel.com/config"
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/event"
 	"go.laravel.com/hash"
 	"go.laravel.com/model"
 
+	"app/actions"
 	"app/models"
+	"app/services"
 )
 
 type userSeed struct {
@@ -23,8 +27,15 @@ var defaultUsers = []userSeed{
 	{name: "Test User", email: "test@example.com", role: models.DefaultRole},
 }
 
+// users seeds the well-known development accounts below. Production never
+// gets them: there db:seed creates only the super-admin named by
+// ADMIN_EMAIL and ADMIN_PASSWORD, or no account at all...
 func users(ctx context.Context) error {
 	ctx = event.Muted(ctx)
+
+	if config.From(ctx).App.Env == config.Production {
+		return firstAdmin(ctx)
+	}
 
 	password, err := hash.Make(ctx, "password")
 	if err != nil {
@@ -53,4 +64,18 @@ func users(ctx context.Context) error {
 	}
 
 	return nil
+}
+
+func firstAdmin(ctx context.Context) error {
+	admin := services.From(ctx).FirstAdmin
+	if admin.Email == "" {
+		return nil
+	}
+
+	_, err := actions.CreateSuperAdmin(ctx, admin.Name, admin.Email, admin.Password)
+	if errors.Is(err, actions.ErrAdminExists) {
+		return nil
+	}
+
+	return err
 }

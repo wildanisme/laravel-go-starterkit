@@ -176,7 +176,7 @@ Permission tetap wajib terikat ke menu halaman (yang punya path); grup tidak pun
 ## Fase 10 — Secure by design
 
 - [x] 10.1 Manajemen user tanpa eskalasi: hanya kelola user dan beri role yang permission-nya subset dari milik sendiri; akun sendiri hanya lewat Profile
-- [ ] 10.2 Production tidak pernah dapat akun default; super-admin pertama lewat `admin:create` atau `ADMIN_EMAIL`/`ADMIN_PASSWORD`
+- [x] 10.2 Production tidak pernah dapat akun default; super-admin pertama lewat `admin:create` atau `ADMIN_EMAIL`/`ADMIN_PASSWORD`
 - [ ] 10.3 Ganti email wajib password saat ini
 - [ ] 10.4 Registrasi default mati
 - [ ] 10.5 Batas login per IP; audit `login-failed` dan `password-reset`
