@@ -3,8 +3,10 @@ package middleware
 import (
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/i18n"
 	"app/models"
+	"app/services"
 )
 
 // LocaleCookie remembers the language a visitor chose before logging in.
@@ -17,17 +19,16 @@ const LocaleCookie = "locale"
 type SetLocale struct{}
 
 func (SetLocale) Handle(r *web.Request, next web.Next) *web.Response {
-	languages, err := models.ActiveLanguages(r)
-	if err != nil {
+	if err := actions.RefreshTranslations(r); err != nil {
 		return web.Fail(err)
 	}
 
-	return next(r.WithContext(i18n.WithLocale(r.Context(), resolveLocale(r, languages))))
+	return next(r.WithContext(i18n.WithLocale(r.Context(), resolveLocale(r, services.From(r).Translator))))
 }
 
-func resolveLocale(r *web.Request, languages []models.Language) string {
+func resolveLocale(r *web.Request, translator *i18n.Translator) string {
 	active := map[string]bool{}
-	for _, language := range languages {
+	for _, language := range translator.Languages() {
 		active[language.Code] = true
 	}
 
@@ -45,11 +46,6 @@ func resolveLocale(r *web.Request, languages []models.Language) string {
 			return code
 		}
 	}
-	for _, language := range languages {
-		if language.IsDefault {
-			return language.Code
-		}
-	}
 
-	return models.FallbackLocale
+	return translator.Default()
 }

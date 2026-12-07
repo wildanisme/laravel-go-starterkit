@@ -1,19 +1,25 @@
-// Package i18n translates the application's English source text. Each
+// Package i18n translates the application's English source text. A
 // dictionary maps the English text, grouped by where it appears, to the
-// text in one language; text without an entry stays in English.
+// text in one language. The dictionaries in resources/lang ship with the
+// code; translations admins edit are laid over them, and text that neither
+// translates falls back to the default language, then stays in English.
 package i18n
 
 import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
+	"maps"
 	"regexp"
 	"sort"
 	"strings"
-	"sync"
+	"sync/atomic"
 	"unicode"
 	"unicode/utf8"
 )
+
+// SourceLocale is the language the application's text is written in.
+const SourceLocale = "en"
 
 const (
 	Validation = "validation"
@@ -23,11 +29,34 @@ const (
 // Dictionary maps a group, then English text, to its translation.
 type Dictionary map[string]map[string]string
 
-type Translator struct {
-	dictionaries map[string]Dictionary
+type Language struct {
+	Code    string `json:"code"`
+	Name    string `json:"name"`
+	Default bool   `json:"-"`
+}
 
-	mu        sync.Mutex
-	templates map[string][]template
+// Override is one translation stored in the database.
+type Override struct {
+	Locale string
+	Group  string
+	Source string
+	Value  string
+}
+
+type Translator struct {
+	files   map[string]Dictionary
+	current atomic.Pointer[snapshot]
+}
+
+// snapshot is everything a request reads, swapped whole on reload so a
+// request never sees half of an update.
+type snapshot struct {
+	version      string
+	loaded       bool
+	languages    []Language
+	defaultCode  string
+	dictionaries map[string]Dictionary
+	templates    map[string][]template
 }
 
 func Load(files fs.FS) (*Translator, error) {
@@ -36,7 +65,7 @@ func Load(files fs.FS) (*Translator, error) {
 		return nil, err
 	}
 
-	t := &Translator{dictionaries: map[string]Dictionary{}, templates: map[string][]template{}}
+	t := &Translator{files: map[string]Dictionary{}}
 	for _, name := range names {
 		data, err := fs.ReadFile(files, name)
 		if err != nil {
@@ -46,16 +75,49 @@ func Load(files fs.FS) (*Translator, error) {
 		if err := json.Unmarshal(data, &dictionary); err != nil {
 			return nil, fmt.Errorf("i18n: read %s: %w", name, err)
 		}
-		t.dictionaries[strings.TrimSuffix(name, ".json")] = dictionary
+		t.files[strings.TrimSuffix(name, ".json")] = dictionary
 	}
+	t.current.Store(t.build("", false, nil, nil))
 
 	return t, nil
 }
 
+// Reload lays overrides over the shipped dictionaries and records the
+// active languages, as of version.
+func (t *Translator) Reload(version string, languages []Language, overrides []Override) {
+	t.current.Store(t.build(version, true, languages, overrides))
+}
+
+// Version reports the version last loaded, and whether anything has been.
+func (t *Translator) Version() (string, bool) {
+	s := t.current.Load()
+
+	return s.version, s.loaded
+}
+
+// Languages lists the active languages, default first.
+func (t *Translator) Languages() []Language {
+	return t.current.Load().languages
+}
+
+// Default returns the default language's code, or SourceLocale when no
+// language is stored.
+func (t *Translator) Default() string {
+	return t.current.Load().defaultCode
+}
+
+// Shipped reports the dictionary for locale that ships with the code.
+func (t *Translator) Shipped(locale string) Dictionary {
+	return t.files[locale]
+}
+
 // Text returns text's translation in group, or text itself.
 func (t *Translator) Text(locale, group, text string) string {
-	if translated, ok := t.dictionaries[locale][group][text]; ok && translated != "" {
-		return translated
+	s := t.current.Load()
+	for _, code := range s.chain(locale) {
+		if translated := s.dictionaries[code][group][text]; translated != "" {
+			return translated
+		}
 	}
 
 	return text
@@ -66,37 +128,93 @@ func (t *Translator) Text(locale, group, text string) string {
 // the message came from, translates the values put into it, and renders the
 // translated template...
 func (t *Translator) Validation(locale, message string) string {
-	if translated := t.Text(locale, Validation, message); translated != message {
-		return translated
-	}
-
-	for _, tmpl := range t.templatesFor(locale) {
-		match := tmpl.pattern.FindStringSubmatch(message)
-		if match == nil {
-			continue
+	s := t.current.Load()
+	for _, code := range s.chain(locale) {
+		if translated := s.dictionaries[code][Validation][message]; translated != "" {
+			return translated
 		}
 
-		values := map[string]string{}
-		for i, name := range tmpl.placeholders {
-			if _, seen := values[name]; !seen {
-				values[name] = match[i+1]
+		for _, tmpl := range s.templates[code] {
+			match := tmpl.pattern.FindStringSubmatch(message)
+			if match == nil {
+				continue
 			}
+
+			values := map[string]string{}
+			for i, name := range tmpl.placeholders {
+				if _, seen := values[name]; !seen {
+					values[name] = match[i+1]
+				}
+			}
+
+			return render(tmpl.translation, func(name string) string {
+				value := values[strings.ToLower(name)]
+				switch strings.ToLower(name) {
+				case "attribute", "other":
+					value = t.Text(locale, Attributes, value)
+				}
+				if name == "Attribute" {
+					return capitalize(value)
+				}
+
+				return value
+			})
 		}
-
-		return render(tmpl.translation, func(name string) string {
-			value := values[strings.ToLower(name)]
-			if name == "attribute" || name == "other" || name == "Attribute" {
-				value = t.Text(locale, Attributes, value)
-			}
-			if name == "Attribute" {
-				return capitalize(value)
-			}
-
-			return value
-		})
 	}
 
 	return message
+}
+
+// chain lists the languages to look text up in. English never falls back
+// to the default language: the source text already is English.
+func (s *snapshot) chain(locale string) []string {
+	if locale == SourceLocale || locale == "" {
+		return nil
+	}
+	if s.defaultCode == locale || s.defaultCode == SourceLocale {
+		return []string{locale}
+	}
+
+	return []string{locale, s.defaultCode}
+}
+
+func (t *Translator) build(version string, loaded bool, languages []Language, overrides []Override) *snapshot {
+	s := &snapshot{
+		version:      version,
+		loaded:       loaded,
+		languages:    languages,
+		defaultCode:  SourceLocale,
+		dictionaries: map[string]Dictionary{},
+		templates:    map[string][]template{},
+	}
+	for _, language := range languages {
+		if language.Default {
+			s.defaultCode = language.Code
+		}
+	}
+
+	for locale, dictionary := range t.files {
+		merged := Dictionary{}
+		for group, entries := range dictionary {
+			merged[group] = maps.Clone(entries)
+		}
+		s.dictionaries[locale] = merged
+	}
+	for _, o := range overrides {
+		if s.dictionaries[o.Locale] == nil {
+			s.dictionaries[o.Locale] = Dictionary{}
+		}
+		if s.dictionaries[o.Locale][o.Group] == nil {
+			s.dictionaries[o.Locale][o.Group] = map[string]string{}
+		}
+		s.dictionaries[o.Locale][o.Group][o.Source] = o.Value
+	}
+
+	for locale, dictionary := range s.dictionaries {
+		s.templates[locale] = compile(dictionary[Validation])
+	}
+
+	return s
 }
 
 type template struct {
@@ -109,19 +227,12 @@ type template struct {
 
 var placeholder = regexp.MustCompile(`:([A-Za-z]+)`)
 
-// templatesFor compiles locale's validation templates once, most specific
-// first: "must be :size characters." beats "must be :size." because more of
-// it is fixed text.
-func (t *Translator) templatesFor(locale string) []template {
-	t.mu.Lock()
-	defer t.mu.Unlock()
-
-	if templates, ok := t.templates[locale]; ok {
-		return templates
-	}
-
+// compile turns validation templates into patterns, most specific first:
+// "must be :size characters." beats "must be :size." because more of it is
+// fixed text.
+func compile(entries map[string]string) []template {
 	var templates []template
-	for source, translation := range t.dictionaries[locale][Validation] {
+	for source, translation := range entries {
 		if !placeholder.MatchString(source) || translation == "" {
 			continue
 		}
@@ -152,8 +263,6 @@ func (t *Translator) templatesFor(locale string) []template {
 
 		return templates[i].source < templates[j].source
 	})
-
-	t.templates[locale] = templates
 
 	return templates
 }

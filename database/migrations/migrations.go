@@ -15,4 +15,5 @@ var All = []db.Migration{
 	{Name: "2026_12_06_170534_add_impersonator_id_to_audit_logs_table", Run: addImpersonatorIdToAuditLogsTable},
 	{Name: "2026_12_07_132408_create_languages_table", Run: createLanguagesTable},
 	{Name: "2026_12_07_132411_add_locale_to_users_table", Run: addLocaleToUsersTable},
+	{Name: "2026_12_07_132640_create_translations_table", Run: createTranslationsTable},
 }

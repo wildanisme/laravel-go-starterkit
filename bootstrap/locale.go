@@ -6,7 +6,6 @@ import (
 	"go.laravel.com/web"
 
 	"app/i18n"
-	"app/models"
 	"app/services"
 )
 
@@ -20,8 +19,8 @@ func translateErrors(r *web.Request, err error) *web.Response {
 		return nil
 	}
 
-	locale := i18n.Locale(r, models.FallbackLocale)
 	translator := services.From(r).Translator
+	locale := i18n.Locale(r, translator.Default())
 	for i := range invalid.Fields {
 		for j, message := range invalid.Fields[i].Messages {
 			invalid.Fields[i].Messages[j] = translator.Validation(locale, message)
@@ -29,24 +28,4 @@ func translateErrors(r *web.Request, err error) *web.Response {
 	}
 
 	return nil
-}
-
-type languageChoice struct {
-	Code string `json:"code"`
-	Name string `json:"name"`
-}
-
-// languageChoices lists what a language switcher offers, default first.
-func languageChoices(r *web.Request) ([]languageChoice, error) {
-	languages, err := models.ActiveLanguages(r)
-	if err != nil {
-		return nil, err
-	}
-
-	choices := []languageChoice{}
-	for _, language := range languages {
-		choices = append(choices, languageChoice{Code: language.Code, Name: language.Name})
-	}
-
-	return choices, nil
 }

@@ -93,10 +93,7 @@ func share(r *web.Request) (inertia.Props, error) {
 		return nil, err
 	}
 
-	languages, err := languageChoices(r)
-	if err != nil {
-		return nil, err
-	}
+	translator := services.From(r).Translator
 
 	return inertia.Props{
 		"name":              config.From(r).App.Name,
@@ -109,8 +106,8 @@ func share(r *web.Request) (inertia.Props, error) {
 		"navigation":        navigation,
 		"adminPath":         routes.AdminPrefix,
 		"features":          map[string]bool{"registration": services.From(r).Registration},
-		"locale":            i18n.Locale(r, models.FallbackLocale),
-		"languages":         languages,
+		"locale":            i18n.Locale(r, translator.Default()),
+		"languages":         nonNil(translator.Languages()),
 	}, nil
 }
 
@@ -133,9 +130,9 @@ func impersonatorOf(r *web.Request) (any, error) {
 	return map[string]any{"id": admin.ID, "name": admin.Name}, nil
 }
 
-func nonNil(values []string) []string {
+func nonNil[T any](values []T) []T {
 	if values == nil {
-		return []string{}
+		return []T{}
 	}
 
 	return values

@@ -36,10 +36,6 @@ func (l *Language) Updating(ctx context.Context, values db.Values) error {
 	return nil
 }
 
-// FallbackLocale is used when no language is stored yet, such as before
-// the languages seeder has run.
-const FallbackLocale = "en"
-
 // ActiveLanguages lists the languages people may choose, default first.
 func ActiveLanguages(ctx context.Context) ([]Language, error) {
 	return model.Query[Language]().

@@ -6,8 +6,11 @@ import (
 
 	"go.laravel.com/db"
 	"go.laravel.com/laraveltest"
+	"go.laravel.com/model"
 
+	"app/actions"
 	"app/database/factories"
+	"app/i18n"
 	"app/models"
 	"app/tests"
 )
@@ -67,4 +70,40 @@ func TestSwitchedOffLanguagesAreNeverUsed(t *testing.T) {
 
 func TestWithoutLanguagesTheAppFallsBackToEnglish(t *testing.T) {
 	tests.New(t).Get("/administrator/login").AssertOK().AssertProp("locale", "en")
+}
+
+func TestEditedTranslationsReachTheNextRequest(t *testing.T) {
+	client := withLanguages(t)
+	user := client.Create(factories.User)
+	ctx := client.Context()
+	form := url.Values{"name": {""}, "email": {user.Email}}
+
+	client.ActingAs(&user).WithHeader("Accept-Language", "id").Put("/administrator/profile", form).
+		AssertInvalidMessage("name", "Kolom nama wajib diisi.")
+
+	err := model.Create(ctx, &models.Translation{Locale: "id", GroupName: i18n.Validation, Source: "The :attribute field is required.", Value: ":Attribute belum diisi."})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := actions.TouchTranslations(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	client.ActingAs(&user).WithHeader("Accept-Language", "id").Put("/administrator/profile", form).
+		AssertInvalidMessage("name", "Nama belum diisi.")
+}
+
+func TestALanguageWithoutTranslationsYetBorrowsTheDefault(t *testing.T) {
+	client := withLanguages(t)
+	user := client.Create(factories.User)
+	if err := model.Create(client.Context(), &models.Language{Code: "jv", Name: "Basa Jawa", IsActive: true, SortOrder: 3}); err != nil {
+		t.Fatal(err)
+	}
+	if err := actions.TouchTranslations(client.Context()); err != nil {
+		t.Fatal(err)
+	}
+
+	client.ActingAs(&user).WithHeader("Accept-Language", "jv").
+		Put("/administrator/profile", url.Values{"name": {""}, "email": {user.Email}}).
+		AssertInvalidMessage("name", "Kolom nama wajib diisi.")
 }

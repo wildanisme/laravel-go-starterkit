@@ -126,3 +126,35 @@ func TestPreferredReadsTheBaseLanguagesInOrder(t *testing.T) {
 		t.Fatalf("got %v", got)
 	}
 }
+
+func TestEditedTranslationsWinOverTheShippedOnes(t *testing.T) {
+	translator := translator(t)
+	translator.Reload("v1", []i18n.Language{{Code: "id", Default: true}, {Code: "en"}}, []i18n.Override{
+		{Locale: "id", Group: i18n.Validation, Source: "The :attribute field is required.", Value: ":Attribute harus diisi."},
+		{Locale: "id", Group: i18n.Attributes, Source: "name", Value: "nama lengkap"},
+	})
+
+	if got := translator.Validation("id", "The name field is required."); got != "Nama lengkap harus diisi." {
+		t.Fatalf("got %q", got)
+	}
+	if got := translator.Validation("id", "The email field must be a valid email address."); got != "Kolom email harus berupa alamat email yang valid." {
+		t.Fatalf("shipped translations should still apply, got %q", got)
+	}
+}
+
+func TestMissingTextFallsBackToTheDefaultLanguageButNeverForEnglish(t *testing.T) {
+	translator := translator(t)
+	translator.Reload("v1", []i18n.Language{{Code: "id", Default: true}, {Code: "en"}, {Code: "jv"}}, []i18n.Override{
+		{Locale: "jv", Group: i18n.Attributes, Source: "name", Value: "jeneng"},
+	})
+
+	if got := translator.Validation("jv", "The name field is required."); got != "Kolom jeneng wajib diisi." {
+		t.Fatalf("jv should borrow the Indonesian template, got %q", got)
+	}
+	if got := translator.Validation("en", "The name field is required."); got != "The name field is required." {
+		t.Fatalf("English must stay English, got %q", got)
+	}
+	if translator.Default() != "id" {
+		t.Fatalf("default is %q", translator.Default())
+	}
+}
