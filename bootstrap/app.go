@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/db/postgres"
+	"go.laravel.com/head"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/web"
@@ -98,8 +99,15 @@ func share(r *web.Request) (inertia.Props, error) {
 	locale := i18n.Locale(r, translator.Default())
 	version, _ := translator.Version()
 
+	site, err := actions.SiteIdentity(r)
+	if err != nil {
+		return nil, err
+	}
+	head.Merge(r, site.Head())
+
 	return inertia.Props{
-		"name":              config.From(r).App.Name,
+		"name":              site.Name,
+		"site":              site,
 		"status":            r.Session().Get("status"),
 		"auth.user":         models.CurrentUser(r),
 		"auth.roles":        nonNil(access.Roles),

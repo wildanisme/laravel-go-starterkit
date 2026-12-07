@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light">
 <meta name="supported-color-schemes" content="light">
-<title>{{config.App.Name}}</title>
+<title>{{block "site" .}}{{config.App.Name}}{{end}}</title>
 {{mso `<noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>`}}
 <style>
 body { margin: 0; padding: 0; background-color: #ffffff; }

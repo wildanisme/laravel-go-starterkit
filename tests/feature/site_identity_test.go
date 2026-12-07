@@ -1,0 +1,58 @@
+package feature_test
+
+import (
+	"net/url"
+	"strings"
+	"testing"
+
+	"go.laravel.com/laraveltest"
+	"go.laravel.com/mail"
+	"go.laravel.com/mailtest"
+
+	"app/database/factories"
+	"app/mails"
+	"app/tests"
+)
+
+func TestThePanelGoesByTheSitesName(t *testing.T) {
+	client := tests.New(t, laraveltest.FakeDisk("public"))
+	client.Seed("languages")
+	admin := superAdmin(t, client)
+
+	client.ActingAs(&admin).Put("/administrator/site-settings/general", url.Values{
+		"name": {"JDIH Kabupaten"}, "name_translations[en]": {"Regency Legal Archive"},
+	})
+	client.ActingAs(&admin).Upload("/administrator/site-settings/identity", url.Values{"brand_color": {"#1d4ed8"}}, pngFile(t, "favicon"))
+
+	client.Get("/administrator/login").
+		AssertProp("site.name", "JDIH Kabupaten").
+		AssertProp("site.brand_color", "#1d4ed8").
+		AssertSee("Masuk · JDIH Kabupaten").
+		AssertSee(`rel="icon"`).
+		AssertSee(`name="theme-color" content="#1d4ed8"`)
+
+	client.WithCookie("locale", "en").Get("/administrator/login").AssertSee("Log in · Regency Legal Archive")
+}
+
+func TestEmailsGoByTheSitesName(t *testing.T) {
+	client := withLanguages(t)
+	admin := superAdmin(t, client)
+	client.ActingAs(&admin).Put("/administrator/site-settings/general", url.Values{"name": {"JDIH Kabupaten"}})
+
+	emails := mailtest.New(client)
+	user := client.Create(factories.User)
+	message, err := mails.NewResetPassword(client.Context(), &user, "https://example.com/reset")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := mail.To(&user).Send(client.Context(), message); err != nil {
+		t.Fatal(err)
+	}
+
+	html := emails.Sent[mails.ResetPassword]()[0].HTML
+	for _, want := range []string{"<title>JDIH Kabupaten</title>", "akun JDIH Kabupaten", "© JDIH Kabupaten"} {
+		if !strings.Contains(html, want) {
+			t.Errorf("email lacks %q", want)
+		}
+	}
+}

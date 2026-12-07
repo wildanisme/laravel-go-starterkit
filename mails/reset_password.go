@@ -3,9 +3,9 @@ package mails
 import (
 	"context"
 
-	"go.laravel.com/config"
 	"go.laravel.com/mail"
 
+	"app/actions"
 	"app/i18n"
 	"app/models"
 )
@@ -17,6 +17,7 @@ const resetMinutes = 60
 // mail is built on the queue worker, after the request that sent it.
 type ResetPassword struct {
 	Lang    string
+	Site    string
 	URL     string
 	Subject string
 	Intro   string
@@ -31,10 +32,15 @@ func NewResetPassword(ctx context.Context, user *models.User, link string) (Rese
 	if err != nil {
 		return ResetPassword{}, err
 	}
-	app := i18n.Args{"app": config.From(ctx).App.Name}
+	site, err := actions.SiteIdentity(ctx)
+	if err != nil {
+		return ResetPassword{}, err
+	}
+	app := i18n.Args{"app": site.Name}
 
 	return ResetPassword{
 		Lang:    i18n.Locale(ctx, i18n.SourceLocale),
+		Site:    site.Name,
 		URL:     link,
 		Subject: i18n.T(ctx, "Reset your password"),
 		Intro:   i18n.T(ctx, "We received a request to reset the password for your :app account. Use the button below to choose a new password.", app),

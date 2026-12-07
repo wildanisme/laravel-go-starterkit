@@ -4,12 +4,26 @@ import { computed } from 'vue';
 
 import type { SharedProps } from '@/types';
 
-const name = computed(() => usePage<SharedProps>().props.name);
+const site = computed(() => usePage<SharedProps>().props.site);
 </script>
 
 <template>
     <span class="inline-flex min-w-0 items-center gap-2.5 font-medium tracking-display">
-        <span class="grid size-7 shrink-0 place-items-center rounded-pill bg-ink text-paper">
+        <template v-if="site.logo">
+            <img
+                :src="site.logo"
+                alt=""
+                class="h-7 w-auto max-w-32 shrink-0 object-contain"
+                :class="{ 'dark:hidden': site.logo_dark }"
+            />
+            <img
+                v-if="site.logo_dark"
+                :src="site.logo_dark"
+                alt=""
+                class="hidden h-7 w-auto max-w-32 shrink-0 object-contain dark:block"
+            />
+        </template>
+        <span v-else class="grid size-7 shrink-0 place-items-center rounded-pill bg-ink text-paper">
             <svg
                 viewBox="0 0 24 24"
                 class="size-4"
@@ -22,6 +36,6 @@ const name = computed(() => usePage<SharedProps>().props.name);
                 <path d="M10 9h9" stroke-linecap="round" />
             </svg>
         </span>
-        <span class="truncate rail:sr-only">{{ name }}</span>
+        <span class="truncate rail:sr-only">{{ site.name }}</span>
     </span>
 </template>

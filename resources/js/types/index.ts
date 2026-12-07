@@ -9,8 +9,18 @@ export interface User {
     deleted_at: string | null;
 }
 
+export interface Site {
+    name: string;
+    tagline: string;
+    logo: string;
+    logo_dark: string;
+    favicon: string;
+    brand_color: string;
+}
+
 export interface SharedProps {
     name: string;
+    site: Site;
     status: string | null;
     auth: {
         user: User | null;
