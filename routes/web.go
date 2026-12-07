@@ -28,6 +28,7 @@ import (
 	"app/handlers/roles"
 	"app/handlers/sessions"
 	"app/handlers/sitesettings"
+	"app/handlers/socialsettings"
 	"app/handlers/storagesettings"
 	"app/handlers/translationexports"
 	"app/handlers/translationimports"
@@ -97,6 +98,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Put("/site-settings/general", generalsettings.Update).Name("site-settings.general.update").Middleware(appmiddleware.Can("site-settings.general"))
 			route.Get("/site-settings/identity", identitysettings.Edit).Name("site-settings.identity.edit").Middleware(appmiddleware.Can("site-settings.view"))
 			route.Post("/site-settings/identity", identitysettings.Update).Name("site-settings.identity.update").Middleware(appmiddleware.Can("site-settings.identity"))
+			route.Get("/site-settings/social", socialsettings.Edit).Name("site-settings.social.edit").Middleware(appmiddleware.Can("site-settings.view"))
+			route.Put("/site-settings/social", socialsettings.Update).Name("site-settings.social.update").Middleware(appmiddleware.Can("site-settings.social"))
 			route.Get("/site-settings/storage", storagesettings.Edit).Name("site-settings.storage.edit").Middleware(appmiddleware.Can("site-settings.view"))
 			route.Put("/site-settings/storage", storagesettings.Update).Name("site-settings.storage.update").Middleware(appmiddleware.Can("site-settings.storage"))
 			route.Delete("/site-settings/storage", storagesettings.Destroy).Name("site-settings.storage.destroy").Middleware(appmiddleware.Can("site-settings.storage"))
