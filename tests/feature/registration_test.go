@@ -12,6 +12,10 @@ import (
 	"app/tests"
 )
 
+func withRegistration(t *testing.T) *laraveltest.Client {
+	return tests.New(t, laraveltest.Env(map[string]string{"REGISTRATION_ENABLED": "true"}))
+}
+
 func signUp(email string) url.Values {
 	return url.Values{
 		"name":                  {"Taylor Otwell"},
@@ -22,13 +26,13 @@ func signUp(email string) url.Values {
 }
 
 func TestTheRegistrationPageRenders(t *testing.T) {
-	client := tests.New(t)
+	client := withRegistration(t)
 
 	client.Get("/administrator/register").AssertOK().AssertInertia("auth/Register")
 }
 
 func TestNewUsersCanRegisterAndGetTheDefaultRole(t *testing.T) {
-	client := tests.New(t)
+	client := withRegistration(t)
 	role := client.Create(factories.Role, func(role *models.Role) { role.Name = models.DefaultRole })
 
 	client.Post("/administrator/register", signUp("Taylor@Example.com")).
@@ -45,14 +49,14 @@ func TestNewUsersCanRegisterAndGetTheDefaultRole(t *testing.T) {
 }
 
 func TestRegistrationRequiresAUniqueEmail(t *testing.T) {
-	client := tests.New(t)
+	client := withRegistration(t)
 	existing := client.Create(factories.User)
 
 	client.Post("/administrator/register", signUp(existing.Email)).AssertInvalid("email").AssertGuest()
 }
 
 func TestRegistrationRequiresAConfirmedPassword(t *testing.T) {
-	client := tests.New(t)
+	client := withRegistration(t)
 	form := signUp("new@example.com")
 	form.Set("password_confirmation", "something-else")
 
@@ -60,7 +64,7 @@ func TestRegistrationRequiresAConfirmedPassword(t *testing.T) {
 }
 
 func TestRegistrationIsThrottled(t *testing.T) {
-	client := tests.New(t)
+	client := withRegistration(t)
 
 	for range 5 {
 		client.Post("/administrator/register", url.Values{})
@@ -79,10 +83,4 @@ func TestRegistrationCanBeTurnedOff(t *testing.T) {
 	}).AssertNotFound()
 	client.AssertDatabaseMissing("users", map[string]any{"email": "closed@example.com"})
 	client.Get("/administrator/login").AssertOK().AssertProp("features.registration", false)
-}
-
-func TestRegistrationIsOnByDefault(t *testing.T) {
-	client := tests.New(t)
-
-	client.Get("/administrator/login").AssertOK().AssertProp("features.registration", true)
 }

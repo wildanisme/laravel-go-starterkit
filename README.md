@@ -61,7 +61,7 @@ You can use `laravel <command>` instead of `go run . <command>` if the `laravel`
 
 | Variable | Default | Effect |
 | --- | --- | --- |
-| `REGISTRATION_ENABLED` | `true` | When `false`, `/administrator/register` answers 404 and the sign-up links disappear; admins still add users from the Users page. |
+| `REGISTRATION_ENABLED` | `false` | When `true`, visitors may sign up at `/administrator/register` and get the default role. Off, that page answers 404 and the sign-up links disappear; admins add users from the Users page. |
 
 The admin path itself is `routes.AdminPrefix` in `routes/web.go`. Menu paths are stored relative to it (`/users`, not `/administrator/users`), so changing the prefix needs no data migration.
 
