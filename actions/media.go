@@ -101,3 +101,16 @@ func webpDimensions(r io.Reader) (*int, *int) {
 
 	return &width, &height
 }
+
+// MediaURLs fills in each file's URL, which expires for a private bucket.
+func MediaURLs(ctx context.Context, media []models.Media) error {
+	for i := range media {
+		url, err := FileURL(ctx, media[i].Disk, media[i].Path)
+		if err != nil {
+			return err
+		}
+		media[i].URL = url
+	}
+
+	return nil
+}

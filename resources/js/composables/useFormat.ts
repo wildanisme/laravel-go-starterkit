@@ -19,3 +19,22 @@ export function eventTone(event: string): 'neutral' | 'success' | 'info' | 'dang
 
     return 'neutral';
 }
+
+// formatBytes writes a file size the way people read it, in the
+// application's language: 840 KB, 2.4 MB.
+export function formatBytes(bytes: number, locale: string): string {
+    const units = ['byte', 'kilobyte', 'megabyte', 'gigabyte'];
+    let value = bytes;
+    let unit = 0;
+    while (value >= 1024 && unit < units.length - 1) {
+        value /= 1024;
+        unit++;
+    }
+
+    return new Intl.NumberFormat(locale, {
+        style: 'unit',
+        unit: units[unit],
+        unitDisplay: 'short',
+        maximumFractionDigits: unit === 0 ? 0 : 1,
+    }).format(value);
+}

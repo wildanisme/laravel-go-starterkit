@@ -1,8 +1,11 @@
 package feature_test
 
 import (
+	"fmt"
+	"net/url"
 	"testing"
 
+	"go.laravel.com/db"
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/model"
 	"go.laravel.com/webtest"
@@ -71,4 +74,42 @@ func TestWebpSizesAreRead(t *testing.T) {
 	if media.Width == nil || *media.Width != 1 || *media.Height != 1 {
 		t.Errorf("read %v x %v", media.Width, media.Height)
 	}
+}
+
+func TestTheLibraryIsBrowsedDescribedAndPruned(t *testing.T) {
+	client := tests.New(t, laraveltest.FakeDisk("public"))
+	client.Seed("languages", "menus")
+	admin := superAdmin(t, client)
+
+	client.ActingAs(&admin).From("/administrator/media").
+		Upload("/administrator/media", nil, pngFile(t, "files[0]"),
+			webtest.File{Field: "files[1]", Name: "perda.pdf", Content: []byte("%PDF-1.4\n%%EOF")}).
+		AssertFlash("toast", "2 file diunggah.")
+
+	client.ActingAs(&admin).Get("/administrator/media").AssertOK().
+		AssertInertia("media/Index").
+		AssertProp("media.total", 2).
+		AssertProp("media.data.0.name", "perda.pdf")
+	client.ActingAs(&admin).Get("/administrator/media?type=image").AssertProp("media.total", 1)
+	client.ActingAs(&admin).Get("/administrator/media?type=document&search=PERDA").AssertProp("media.total", 1)
+
+	image, err := model.Query[models.Media]().WhereLike("mime_type", "image/%", true).First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&admin).Get("/administrator/media?type=image").AssertProp("media.data.0.url", "http://example.com/storage/"+image.Path)
+
+	path := fmt.Sprint("/administrator/media/", image.ID)
+	client.ActingAs(&admin).From("/administrator/media").Put(path, url.Values{
+		"alt": {"Logo kabupaten"}, "alt_translations[en]": {"The regency's crest"},
+	}).AssertRedirect("/administrator/media")
+	client.AssertDatabaseHas("media", db.Values{"id": image.ID, "alt": "Logo kabupaten", "alt_translations->en": "The regency's crest"})
+
+	client.ActingAs(&admin).From("/administrator/media").Delete(path).AssertRedirect("/administrator/media")
+	client.AssertDatabaseMissing("media", db.Values{"id": image.ID})
+	client.Disk("public").AssertMissing(image.Path)
+
+	viewer := userWithPermissions(t, client, "media.view")
+	client.ActingAs(&viewer).Get("/administrator/media").AssertOK()
+	client.ActingAs(&viewer).Delete("/administrator/media/1").AssertForbidden()
 }

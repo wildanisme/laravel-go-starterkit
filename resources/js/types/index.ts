@@ -180,3 +180,19 @@ export interface PublicLink {
     external: boolean;
     children: PublicLink[];
 }
+
+export interface Media {
+    id: number;
+    disk: string;
+    path: string;
+    name: string;
+    mime_type: string;
+    size: number;
+    width: number | null;
+    height: number | null;
+    alt: string;
+    alt_translations: Record<string, string>;
+    url: string;
+    created_at: string;
+    creator?: User | null;
+}
