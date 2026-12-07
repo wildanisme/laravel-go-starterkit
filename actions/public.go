@@ -5,7 +5,11 @@ import (
 	"slices"
 
 	"go.laravel.com/inertia"
+	"go.laravel.com/model"
 
+	"app/i18n"
+	"app/models"
+	"app/services"
 	"app/settings"
 )
 
@@ -37,7 +41,13 @@ func PublicPage(ctx context.Context, props inertia.Props) (inertia.Props, error)
 		return slices.Index(settings.Networks, a.Network) - slices.Index(settings.Networks, b.Network)
 	})
 
+	menu, err := PublicMenu(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	page := inertia.Props{
+		"public.menu":        menu,
 		"public.description": general.DescriptionTranslations.In(ctx, general.Description),
 		"public.contact":     map[string]string{"email": general.Email, "phone": general.Phone, "address": general.Address},
 		"public.social":      links,
@@ -47,4 +57,52 @@ func PublicPage(ctx context.Context, props inertia.Props) (inertia.Props, error)
 	}
 
 	return page, nil
+}
+
+// PublicLink is a public menu item ready to show: labelled in the page's
+// language, and pointing at the page in that language.
+type PublicLink struct {
+	Label    string       `json:"label"`
+	URL      string       `json:"url"`
+	External bool         `json:"external"`
+	Children []PublicLink `json:"children"`
+}
+
+// PublicMenu is the public site's navigation: active items, in order, with
+// the items under each. An item under an inactive one is hidden with it.
+func PublicMenu(ctx context.Context) ([]PublicLink, error) {
+	items, err := model.Query[models.PublicMenuItem]().WhereEq("is_active", true).OrderBy("sort_order").OrderBy("id").Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	translator := services.From(ctx).Translator
+	locale := i18n.Locale(ctx, translator.Default())
+	toLink := func(item models.PublicMenuItem) PublicLink {
+		url := item.URL
+		if !item.External() {
+			url = i18n.PublicPath(translator.Default(), locale, url)
+		}
+
+		return PublicLink{Label: item.LabelTranslations.V.In(ctx, item.Label), URL: url, External: item.External(), Children: []PublicLink{}}
+	}
+
+	menu := []PublicLink{}
+	position := map[int64]int{}
+	for _, item := range items {
+		if item.ParentID == nil {
+			position[item.ID] = len(menu)
+			menu = append(menu, toLink(item))
+		}
+	}
+	for _, item := range items {
+		if item.ParentID == nil {
+			continue
+		}
+		if at, ok := position[*item.ParentID]; ok {
+			menu[at].Children = append(menu[at].Children, toLink(item))
+		}
+	}
+
+	return menu, nil
 }

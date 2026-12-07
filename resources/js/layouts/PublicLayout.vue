@@ -5,6 +5,7 @@ import { computed } from 'vue';
 
 import AppLogo from '@/components/AppLogo.vue';
 import PublicLanguages from '@/components/public/PublicLanguages.vue';
+import PublicNav from '@/components/public/PublicNav.vue';
 import { useI18n } from '@/composables/useI18n';
 import { usePublicUrl } from '@/composables/usePublicUrl';
 import type { PublicProps, SharedProps } from '@/types';
@@ -54,10 +55,10 @@ const brandTheme = useBrand();
                 >
                     <AppLogo />
                 </Link>
-                <nav :aria-label="t('Main')" class="ml-auto flex items-center gap-1 text-sm">
-                    <slot name="nav" />
-                </nav>
-                <PublicLanguages />
+                <div class="ml-auto flex items-center gap-2">
+                    <PublicNav />
+                    <PublicLanguages />
+                </div>
             </div>
         </header>
 

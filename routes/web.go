@@ -25,6 +25,7 @@ import (
 	"app/handlers/passwords"
 	"app/handlers/permissions"
 	"app/handlers/profile"
+	"app/handlers/publicmenu"
 	"app/handlers/registrations"
 	"app/handlers/roles"
 	"app/handlers/sessions"
@@ -104,6 +105,12 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Post("/site-settings/identity", identitysettings.Update).Name("site-settings.identity.update").Middleware(appmiddleware.Can("site-settings.identity"))
 			route.Get("/site-settings/social", socialsettings.Edit).Name("site-settings.social.edit").Middleware(appmiddleware.Can("site-settings.view"))
 			route.Put("/site-settings/social", socialsettings.Update).Name("site-settings.social.update").Middleware(appmiddleware.Can("site-settings.social"))
+			route.Get("/public-menu", publicmenu.Index).Name("public-menu.index").Middleware(appmiddleware.Can("public-menu.view"))
+			route.Get("/public-menu/create", publicmenu.Create).Name("public-menu.create").Middleware(appmiddleware.Can("public-menu.create"))
+			route.Post("/public-menu", publicmenu.Store).Name("public-menu.store").Middleware(appmiddleware.Can("public-menu.create"))
+			route.Get("/public-menu/{item}/edit", publicmenu.Edit).Name("public-menu.edit").Middleware(appmiddleware.Can("public-menu.update"))
+			route.Put("/public-menu/{item}", publicmenu.Update).Name("public-menu.update").Middleware(appmiddleware.Can("public-menu.update"))
+			route.Delete("/public-menu/{item}", publicmenu.Destroy).Name("public-menu.destroy").Middleware(appmiddleware.Can("public-menu.delete"))
 			route.Get("/site-settings/storage", storagesettings.Edit).Name("site-settings.storage.edit").Middleware(appmiddleware.Can("site-settings.view"))
 			route.Put("/site-settings/storage", storagesettings.Update).Name("site-settings.storage.update").Middleware(appmiddleware.Can("site-settings.storage"))
 			route.Delete("/site-settings/storage", storagesettings.Destroy).Name("site-settings.storage.destroy").Middleware(appmiddleware.Can("site-settings.storage"))

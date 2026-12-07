@@ -40,6 +40,7 @@ export interface PublicProps {
         description: string;
         contact: { email: string; phone: string; address: string };
         social: { network: string; url: string }[];
+        menu: PublicLink[];
     };
 }
 
@@ -161,4 +162,21 @@ export interface Language {
     is_default: boolean;
     is_active: boolean;
     sort_order: number;
+}
+
+export interface PublicMenuItem {
+    id: number;
+    parent_id: number | null;
+    label: string;
+    label_translations: Record<string, string>;
+    url: string;
+    sort_order: number;
+    is_active: boolean;
+}
+
+export interface PublicLink {
+    label: string;
+    url: string;
+    external: boolean;
+    children: PublicLink[];
 }

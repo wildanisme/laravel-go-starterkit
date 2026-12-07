@@ -34,6 +34,9 @@ var defaultMenus = []menuSeed{
 		{key: "menus", title: "Menus", titles: i18n.Translations{"id": "Menu"}, icon: "ListTree", path: "/menus", actions: trashable},
 		{key: "permissions", title: "Permissions", titles: i18n.Translations{"id": "Izin"}, icon: "Lock", path: "/permissions", actions: crud},
 	}},
+	{key: "website", title: "Website", titles: i18n.Translations{"id": "Situs web"}, icon: "Monitor", children: []menuSeed{
+		{key: "public-menu", title: "Public menu", titles: i18n.Translations{"id": "Menu publik"}, icon: "PanelTop", path: "/public-menu", actions: crud},
+	}},
 	{key: "settings", title: "Settings", titles: i18n.Translations{"id": "Pengaturan"}, icon: "Settings", children: []menuSeed{
 		// Each site settings section has its own permission to change it;
 		// view shows them all, read-only where that permission is missing.
