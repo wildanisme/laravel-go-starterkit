@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"fmt"
 	"sync"
+	"time"
 
 	"go.laravel.com/config"
 	"go.laravel.com/crypt"
@@ -108,6 +109,40 @@ func CheckBucket(ctx context.Context, disk *storage.Disk) error {
 	}
 	if string(got) != string(want) {
 		return fmt.Errorf("the file read back differs from the one written")
+	}
+
+	return disk.Delete(ctx, path)
+}
+
+// FileURL links to a file on the named disk: a direct link, or one that
+// expires when the file sits in a private bucket.
+func FileURL(ctx context.Context, diskName, path string) (string, error) {
+	disk, err := Disk(ctx, diskName)
+	if err != nil {
+		return "", err
+	}
+	if diskName == BucketDisk {
+		current, err := Settings[settings.Storage](ctx)
+		if err != nil {
+			return "", err
+		}
+		if current.Private {
+			return disk.TemporaryURL(ctx, path, time.Hour)
+		}
+	}
+
+	return disk.URL(ctx, path)
+}
+
+// DeleteFile removes a file that is no longer used, by the name of the disk
+// recorded with it. A file already gone is not an error.
+func DeleteFile(ctx context.Context, diskName, path string) error {
+	if path == "" {
+		return nil
+	}
+	disk, err := Disk(ctx, diskName)
+	if err != nil {
+		return err
 	}
 
 	return disk.Delete(ctx, path)

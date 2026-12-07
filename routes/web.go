@@ -12,6 +12,7 @@ import (
 	"app/handlers/auditlogs"
 	"app/handlers/dashboard"
 	"app/handlers/generalsettings"
+	"app/handlers/identitysettings"
 	"app/handlers/impersonations"
 	"app/handlers/languages"
 	"app/handlers/locale"
@@ -94,6 +95,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Get("/site-settings", sitesettings.Index).Name("site-settings.index").Middleware(appmiddleware.Can("site-settings.view"))
 			route.Get("/site-settings/general", generalsettings.Edit).Name("site-settings.general.edit").Middleware(appmiddleware.Can("site-settings.view"))
 			route.Put("/site-settings/general", generalsettings.Update).Name("site-settings.general.update").Middleware(appmiddleware.Can("site-settings.general"))
+			route.Get("/site-settings/identity", identitysettings.Edit).Name("site-settings.identity.edit").Middleware(appmiddleware.Can("site-settings.view"))
+			route.Post("/site-settings/identity", identitysettings.Update).Name("site-settings.identity.update").Middleware(appmiddleware.Can("site-settings.identity"))
 			route.Get("/site-settings/storage", storagesettings.Edit).Name("site-settings.storage.edit").Middleware(appmiddleware.Can("site-settings.view"))
 			route.Put("/site-settings/storage", storagesettings.Update).Name("site-settings.storage.update").Middleware(appmiddleware.Can("site-settings.storage"))
 			route.Delete("/site-settings/storage", storagesettings.Destroy).Name("site-settings.storage.destroy").Middleware(appmiddleware.Can("site-settings.storage"))
