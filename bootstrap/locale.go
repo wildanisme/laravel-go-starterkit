@@ -2,10 +2,11 @@ package bootstrap
 
 import (
 	"errors"
-	"strings"
 
 	"go.laravel.com/web"
 
+	"app/i18n"
+	"app/models"
 	"app/services"
 )
 
@@ -19,7 +20,7 @@ func translateErrors(r *web.Request, err error) *web.Response {
 		return nil
 	}
 
-	locale := requestLocale(r)
+	locale := i18n.Locale(r, models.FallbackLocale)
 	translator := services.From(r).Translator
 	for i := range invalid.Fields {
 		for j, message := range invalid.Fields[i].Messages {
@@ -30,10 +31,22 @@ func translateErrors(r *web.Request, err error) *web.Response {
 	return nil
 }
 
-// requestLocale is a stand-in until locales are resolved properly (11.2).
-func requestLocale(r *web.Request) string {
-	tag, _, _ := strings.Cut(r.Header.Get("Accept-Language"), ",")
-	base, _, _ := strings.Cut(strings.TrimSpace(tag), "-")
+type languageChoice struct {
+	Code string `json:"code"`
+	Name string `json:"name"`
+}
 
-	return strings.ToLower(base)
+// languageChoices lists what a language switcher offers, default first.
+func languageChoices(r *web.Request) ([]languageChoice, error) {
+	languages, err := models.ActiveLanguages(r)
+	if err != nil {
+		return nil, err
+	}
+
+	choices := []languageChoice{}
+	for _, language := range languages {
+		choices = append(choices, languageChoice{Code: language.Code, Name: language.Name})
+	}
+
+	return choices, nil
 }

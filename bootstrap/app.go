@@ -16,6 +16,7 @@ import (
 	"app/database/migrations"
 	"app/database/schema"
 	"app/database/seeders"
+	"app/i18n"
 	"app/jobs"
 	"app/listeners"
 	appmiddleware "app/middleware"
@@ -48,6 +49,7 @@ func Options() laravel.Options {
 			m.Global.Prepend(appmiddleware.SecurityHeaders{HSTS: cfg.App.Env == config.Production})
 			m.Web.Append(audit.Capture{})
 			m.Web.Append(auth.Session[models.User]{})
+			m.Web.Append(appmiddleware.SetLocale{})
 
 			m.Web.Append(inertia.Middleware{
 				Share:          share,
@@ -91,6 +93,11 @@ func share(r *web.Request) (inertia.Props, error) {
 		return nil, err
 	}
 
+	languages, err := languageChoices(r)
+	if err != nil {
+		return nil, err
+	}
+
 	return inertia.Props{
 		"name":              config.From(r).App.Name,
 		"status":            r.Session().Get("status"),
@@ -102,6 +109,8 @@ func share(r *web.Request) (inertia.Props, error) {
 		"navigation":        navigation,
 		"adminPath":         routes.AdminPrefix,
 		"features":          map[string]bool{"registration": services.From(r).Registration},
+		"locale":            i18n.Locale(r, models.FallbackLocale),
+		"languages":         languages,
 	}, nil
 }
 

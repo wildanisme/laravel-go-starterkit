@@ -6,6 +6,9 @@ import { createInertiaApp, router } from '@inertiajs/vue3';
 import { pushFlash } from '@/composables/useToasts';
 
 router.on('flash', (event) => pushFlash(event.detail.flash as Record<string, unknown>));
+router.on('navigate', (event) => {
+    document.documentElement.lang = String(event.detail.page.props.locale ?? 'en');
+});
 
 void createInertiaApp({
     serverHead: true,

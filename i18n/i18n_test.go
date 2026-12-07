@@ -119,3 +119,10 @@ func TestUnknownTextAndLanguagesStayInEnglish(t *testing.T) {
 		t.Errorf("got %q", got)
 	}
 }
+
+func TestPreferredReadsTheBaseLanguagesInOrder(t *testing.T) {
+	got := i18n.Preferred("id-ID,id;q=0.9, en-US;q=0.8,*;q=0.1")
+	if !slices.Equal(got, []string{"id", "en"}) {
+		t.Fatalf("got %v", got)
+	}
+}

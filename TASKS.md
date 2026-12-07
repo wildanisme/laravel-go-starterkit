@@ -19,8 +19,8 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 8 | Redesain (Hallmark · Console) | 10 | 10 |
 | 9 | Impersonate (khusus super-admin) | 5 | 5 |
 | 10 | Secure by design | 8 | 8 |
-| 11 | i18n (multi-bahasa) | 12 | 1 |
-| **Total** | | **120** | **109 (91%)** |
+| 11 | i18n (multi-bahasa) | 12 | 2 |
+| **Total** | | **120** | **110 (92%)** |
 
 ---
 
@@ -188,7 +188,7 @@ Permission tetap wajib terikat ke menu halaman (yang punya path); grup tidak pun
 ## Fase 11 — i18n (multi-bahasa)
 
 - [x] 11.1 Spike: pesan validasi framework diterjemahkan di hook `Errors.Render`, dijaga test kelengkapan terhadap kamus framework
-- [ ] 11.2 Tabel bahasa dan penentuan locale (user, cookie, default)
+- [x] 11.2 Tabel bahasa dan penentuan locale (user, cookie, default)
 - [ ] 11.3 Translator berlapis: database → file → default → teks asli, dengan cache ber-versi
 - [ ] 11.4 Kamus frontend dari endpoint ber-versi; teks Vue dipindah ke kamus
 - [ ] 11.5 Pesan validasi kustom, label field, dan pesan server lain memakai kamus

@@ -22,6 +22,8 @@ export interface SharedProps {
     navigation: NavItem[];
     adminPath: string;
     features: { registration: boolean };
+    locale: string;
+    languages: { code: string; name: string }[];
     [key: string]: unknown;
 }
 

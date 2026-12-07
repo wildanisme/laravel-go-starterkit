@@ -17,6 +17,7 @@ type User struct {
 	Password        string     `json:"-"`
 	RememberToken   *string    `json:"-"`
 	IsActive        *bool      `json:"is_active" db:",default"`
+	Locale          *string    `json:"locale"`
 	CreatedBy       *int64     `json:"created_by"`
 	UpdatedBy       *int64     `json:"updated_by"`
 	DeletedBy       *int64     `json:"deleted_by"`
