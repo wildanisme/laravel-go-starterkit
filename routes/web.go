@@ -12,6 +12,7 @@ import (
 	"app/handlers/auditlogs"
 	"app/handlers/dashboard"
 	"app/handlers/impersonations"
+	"app/handlers/languages"
 	"app/handlers/locale"
 	"app/handlers/menupositions"
 	"app/handlers/menus"
@@ -83,6 +84,13 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 			route.Post("/users/{user}/impersonation", impersonations.Store).Name("impersonations.store")
 			route.Delete("/impersonation", impersonations.Destroy).Name("impersonations.destroy")
+
+			route.Get("/languages", languages.Index).Name("languages.index").Middleware(appmiddleware.Can("languages.view"))
+			route.Get("/languages/create", languages.Create).Name("languages.create").Middleware(appmiddleware.Can("languages.create"))
+			route.Post("/languages", languages.Store).Name("languages.store").Middleware(appmiddleware.Can("languages.create"))
+			route.Get("/languages/{language}/edit", languages.Edit).Name("languages.edit").Middleware(appmiddleware.Can("languages.update"))
+			route.Put("/languages/{language}", languages.Update).Name("languages.update").Middleware(appmiddleware.Can("languages.update"))
+			route.Delete("/languages/{language}", languages.Destroy).Name("languages.destroy").Middleware(appmiddleware.Can("languages.delete"))
 
 			route.Get("/roles", roles.Index).Name("roles.index").Middleware(appmiddleware.Can("roles.view"))
 			route.Get("/roles/create", roles.Create).Name("roles.create").Middleware(appmiddleware.Can("roles.create"))

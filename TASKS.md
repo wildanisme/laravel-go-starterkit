@@ -19,8 +19,8 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 8 | Redesain (Hallmark · Console) | 10 | 10 |
 | 9 | Impersonate (khusus super-admin) | 5 | 5 |
 | 10 | Secure by design | 8 | 8 |
-| 11 | i18n (multi-bahasa) | 12 | 8 |
-| **Total** | | **120** | **116 (96%)** |
+| 11 | i18n (multi-bahasa) | 12 | 9 |
+| **Total** | | **120** | **117 (97%)** |
 
 ---
 
@@ -195,7 +195,7 @@ Permission tetap wajib terikat ke menu halaman (yang punya path); grup tidak pun
 - [x] 11.6 Switcher bahasa di header admin dan Profile (`users.locale`)
 - [x] 11.7 Email dalam bahasa penerima
 - [x] 11.8 Field terjemahan (`Translatable`, JSONB) — pertama untuk label menu
-- [ ] 11.9 Kelola bahasa: tambah, aktifkan, default, urutan
+- [x] 11.9 Kelola bahasa: tambah, aktifkan, default, urutan
 - [ ] 11.10 Editor terjemahan: per grup, filter belum diterjemahkan, validasi placeholder
 - [ ] 11.11 Ekspor/impor JSON terjemahan
 - [ ] 11.12 Dokumentasi

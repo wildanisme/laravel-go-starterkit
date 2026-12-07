@@ -118,3 +118,12 @@ export interface Option {
     value: string | number;
     label: string;
 }
+
+export interface Language {
+    id: number;
+    code: string;
+    name: string;
+    is_default: boolean;
+    is_active: boolean;
+    sort_order: number;
+}

@@ -34,6 +34,9 @@ var defaultMenus = []menuSeed{
 		{key: "menus", title: "Menus", titles: i18n.Translations{"id": "Menu"}, icon: "ListTree", path: "/menus", actions: trashable},
 		{key: "permissions", title: "Permissions", titles: i18n.Translations{"id": "Izin"}, icon: "Lock", path: "/permissions", actions: crud},
 	}},
+	{key: "settings", title: "Settings", titles: i18n.Translations{"id": "Pengaturan"}, icon: "Settings", children: []menuSeed{
+		{key: "languages", title: "Languages", titles: i18n.Translations{"id": "Bahasa"}, icon: "Languages", path: "/languages", actions: crud},
+	}},
 	{key: "audit-logs", title: "Audit Logs", titles: i18n.Translations{"id": "Log Audit"}, icon: "History", path: "/audit-logs", actions: []string{"view"}},
 }
 

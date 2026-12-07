@@ -93,8 +93,8 @@ func TestRenderedMessagesAreTranslated(t *testing.T) {
 	cases := map[string]string{
 		"The email address field is required.":                                                "Kolom alamat email wajib diisi.",
 		"The name field must not be greater than 255 characters.":                             "Kolom nama tidak boleh lebih dari 255 karakter.",
-		"The code field must be 5 characters.":                                                "Kolom code harus terdiri dari 5 karakter.",
-		"The code field must be 5.":                                                           "Kolom code harus bernilai 5.",
+		"The code field must be 5 characters.":                                                "Kolom kode harus terdiri dari 5 karakter.",
+		"The code field must be 5.":                                                           "Kolom kode harus bernilai 5.",
 		"The email has already been taken.":                                                   "Email sudah digunakan.",
 		"The password field confirmation does not match.":                                     "Konfirmasi kolom kata sandi tidak cocok.",
 		"The password is incorrect.":                                                          "Kata sandi salah.",
