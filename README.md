@@ -4,7 +4,7 @@ An admin starter kit built on [Laravel for Go](https://laravel.com/go/docs), wit
 
 ## Features
 
-- **Admin under `/administrator`**: the panel and its sign-in pages live at `/administrator/...` (`/administrator` itself opens the dashboard); the public welcome page stays at `/`.
+- **Admin under `/administrator`**: the panel and its sign-in pages live at `/administrator/...` (`/administrator` itself opens the dashboard); the public site lives at `/`.
 - **Authentication**: login with remember me, registration (off unless switched on), forgot and reset password, and rate limiting on every sensitive form; login is limited per account (5 a minute) and per IP address (20 a minute). Inactive or trashed accounts cannot log in.
 - **Menu-bound permissions**: every permission belongs to a page menu and is named `<menu-key>.<action>`, such as `users.view` or `users.soft-delete`. Deactivating or trashing a menu (or its group) revokes its permissions everywhere.
 - **Groups and pages**: a menu is either a *group* (no path, holds pages, owns no permissions) or a *page* (has a path, owns permissions). A group shows in the sidebar, and counts as selected in the role matrix, whenever at least one of its pages does.
@@ -17,6 +17,7 @@ An admin starter kit built on [Laravel for Go](https://laravel.com/go/docs), wit
 - **Blameable**: `created_by`, `updated_by`, and `deleted_by` are filled automatically from the logged-in user (during an impersonation, the impersonated user; the audit log carries the super-admin).
 - **Profile**: edit name and email, change password, log out other devices, delete your own account, and switch between light, dark, and system themes.
 - **Languages**: the panel ships in Indonesian (the default) and English. Visitors switch from the header or the sign-in pages, users from their profile too, and admins add languages, edit any translation, and export or import them as JSON. Emails go out in the recipient's language. See [Languages and translations](#languages-and-translations).
+- **Public site**: a server-rendered front page with the site's header, navigation, and footer; each language at its own address (`/`, `/en`); a navigation menu admins build; canonical, hreflang, and Open Graph tags; `robots.txt` and `sitemap.xml`; and a 404 page in the site's layout. See [Public site](#public-site).
 - **Site settings**: the site's name, tagline, description and contact details (per language), its logos, favicon and brand colour, its social accounts, and where uploads are stored: on the server, or in any S3-compatible bucket. Each section has its own permission. See [Site settings](#site-settings).
 - **Console theme**: a restrained admin look (Host Grotesk text, Atkinson Hyperlegible Mono for values the system wrote such as permission names, paths, timestamps and IPs) with a light "paper" and dark "graphite" colourway. All colours and fonts are tokens in `resources/css/tokens.css`.
 
@@ -219,6 +220,40 @@ A section with secrets implements `settings.Redactor` to hide them from the audi
 
 After pulling these changes into an existing database, run `go run . migrate` and `go run . db:seed menus`.
 
+## Public site
+
+Everything outside `/administrator` is the public site, built with `layouts/PublicLayout.vue`: the site's logo and name, its navigation and language links, and a footer with its description, contact details, and social accounts. `pages/public/Home.vue` is a starting point for each project's front page.
+
+**Languages.** The default language is at `/`, every other active language under `/<code>`: `/en`, `/en/about`. The address alone decides, never the visitor's cookie or browser, so a link shows everyone the same page and each language can be indexed. `/<default>/...` redirects permanently to the unprefixed address, and a prefix that isn't an active language is a missing page. `middleware.LocalePrefix` takes the prefix off before routing, so **register each public page once**, inside the `PublicLocale` group in `routes/web.go`, and it answers in every language:
+
+```go
+route.Middleware(appmiddleware.PublicLocale{}).Group(func(route *routing.Router) {
+	route.Get("/", home.Show).Name("home")
+	route.Get("/about", about.Show).Name("about") // also /en/about
+})
+```
+
+A public handler passes its props through `actions.PublicPage(r, props)`, which adds what the layout shows. In Vue, `usePublicUrl()('/about')` gives the link in the current language, and `PublicMenu` items do so on their own.
+
+**Navigation.** **Website → Public menu** holds the header's links: a label per language, a path on the site (which follows the page's language) or an `https://` address elsewhere (opened in a new tab), one level of nesting, an order, and whether it shows. It takes the `public-menu.view`, `.create`, `.update`, and `.delete` permissions.
+
+**Brand colour.** The colour from Identity is worked into an accent for each theme by `brand.From`: the hue stays, and the lightness moves only as far as needed to reach WCAG AA (4.5:1) against that theme's page, with the text on it chosen to read the same. It applies to the panel too.
+
+**Search engines.** Every public page names its canonical address, its copies in each language (`hreflang`, plus `x-default`), and the site's description and logo for link previews; a handler may `head.Merge` its own title and description over them. `/robots.txt` keeps crawlers out of the panel and points at `/sitemap.xml`, or turns them all away outside production. The sitemap lists the front page and every page the public menu links to, in every language; add a project's own pages, such as each published document, in `actions.SitemapPaths`.
+
+**Server-side rendering.** Public pages are rendered on the server when `INERTIA_SSR=true`, so visitors and crawlers get the full page before any script runs; the panel always renders in the browser. Build the SSR bundle and run its server beside the app:
+
+```bash
+npm run build:ssr
+node bootstrap/ssr/app.js   # keep it running, like the app itself
+```
+
+If the SSR server is down, pages fall back to rendering in the browser. A page component used on the public site must not touch `window` or `document` while it renders; do that in `onMounted`.
+
+A missing public page, `public/NotFound.vue`, keeps the site's layout and asks search engines not to index it; missing panel pages keep the panel's error page.
+
+After pulling these changes into an existing database, run `go run . migrate` and `go run . db:seed menus`.
+
 ## Project layout
 
 | Path | Contents |
@@ -226,6 +261,7 @@ After pulling these changes into an existing database, run `go run . migrate` an
 | `actions/` | Domain operations shared by handlers and seeders: `CreateUser`, `SaveRole`, `CreatePermission`, `EnsureMenuPermissions`, `MoveMenu`, `Navigation`, `StartImpersonating`/`StopImpersonating`, soft delete and restore, `Settings`/`SaveSettings`, `MediaDisk`/`FileURL`, and `SiteIdentity` |
 | `audit/` | `audit.Record` and the middleware that captures IP address and user agent |
 | `handlers/` | One package per resource. Restore and permanent delete live in the `trashed*` packages, menu reordering in `menupositions`, starting or stopping an impersonation in `impersonations`, switching language in `locale`, translation files in `translationexports` and `translationimports`, and each site settings section in `<section>settings` |
+| `brand/` | Turns the brand colour into readable light and dark accents |
 | `settings/` | The site settings sections (`General`, `Identity`, `Social`, `Storage`) and the cached store they're read from |
 | `i18n/` | The translator (shipped dictionaries with edits laid over them), `T`, `Translations`, and the tests that keep the dictionaries complete |
 | `mails/` | Emails, each written in its recipient's language |
@@ -247,7 +283,8 @@ Set these before the first request reaches the server:
 | `APP_ENV` | `production` | Turns on host checking, HSTS, and keeps the development accounts out of `db:seed`. |
 | `APP_DEBUG` | `false` | Error pages stop showing stack traces and configuration. |
 | `APP_KEY` | from `go run . key:generate --show` | Encrypts sessions and cookies; keep it secret and stable. |
-| `APP_URL` | `https://admin.example.com` | Only this host (and its subdomains) is answered; reset links are built from it. |
+| `APP_URL` | `https://www.example.com` | Only this host (and its subdomains) is answered; reset links, canonical addresses, and the sitemap are built from it. |
+| `INERTIA_SSR` | `true` | Public pages are rendered on the server, for visitors and search engines; run `node bootstrap/ssr/app.js` beside the app. |
 | `SESSION_SECURE_COOKIE` | `true` | The session cookie is sent over HTTPS only. |
 | `SESSION_ENCRYPT` | `true` | Session data is encrypted where it's stored. |
 | `TRUSTED_PROXIES` | your load balancer's IPs or networks | Without it, every request seems to come from the proxy, so the login limit and the audit log can't tell visitors apart. Use `*` only when a single proxy you don't know the address of sits in front. |
@@ -260,7 +297,7 @@ Then:
 go run . migrate --force
 go run . db:seed --force       # menus and roles, plus the ADMIN_EMAIL super-admin if set
 go run . admin:create          # or create the first super-admin by hand
-npm ci && npm run build
+npm ci && npm run build:ssr  # client assets and the SSR bundle
 ```
 
 Serve the app over HTTPS only: production responses send `Strict-Transport-Security`, which tells browsers to refuse plain HTTP for a year.
