@@ -13,6 +13,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/i18n"
 	"app/models"
 	"app/services"
 )
@@ -36,7 +37,7 @@ func Create(r *web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)
 	}
 
-	head.Merge(r, head.Head{Title: "Register"})
+	head.Merge(r, head.Head{Title: i18n.T(r, "Register")})
 
 	return inertia.Render("auth/Register")
 }

@@ -24,10 +24,16 @@ const SourceLocale = "en"
 
 const (
 	// UI holds the text the frontend shows.
-	UI         = "ui"
+	UI = "ui"
+	// Messages holds the text the server sends: toasts, page titles, and
+	// the errors handlers report themselves.
+	Messages   = "messages"
 	Validation = "validation"
 	Attributes = "attributes"
 )
+
+// Groups lists every group, in the order the translation editor shows them.
+var Groups = []string{UI, Messages, Validation, Attributes}
 
 // Dictionary maps a group, then English text, to its translation.
 type Dictionary map[string]map[string]string
@@ -182,7 +188,9 @@ func (t *Translator) Validation(locale, message string) string {
 		}
 	}
 
-	return message
+	// A rule's own message, set with Message, is written by the application
+	// and kept with the other server text.
+	return t.Text(locale, Messages, message)
 }
 
 // chain lists the languages to look text up in. English never falls back

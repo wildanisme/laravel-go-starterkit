@@ -6,6 +6,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/i18n"
 	"app/models"
 )
 
@@ -19,7 +20,7 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Menu restored.")
+	inertia.Flash(r, "toast", i18n.T(r, "Menu restored."))
 
 	return web.Back()
 }
@@ -35,14 +36,14 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if hasChildren {
-		return web.Invalid("menu", "Delete or move this menu's children before deleting it permanently.")
+		return web.Invalid("menu", i18n.T(r, "Delete or move this menu's children before deleting it permanently."))
 	}
 
 	if err := model.Delete(r, &menu); err != nil {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Menu permanently deleted.")
+	inertia.Flash(r, "toast", i18n.T(r, "Menu permanently deleted."))
 
 	return web.Back()
 }

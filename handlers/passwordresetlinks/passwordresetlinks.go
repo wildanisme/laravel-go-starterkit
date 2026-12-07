@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/i18n"
 	"app/models"
 )
 
@@ -20,7 +21,7 @@ func (f *ForgotPassword) Rules() validation.Rules {
 }
 
 func Create(r *web.Request) *web.Response {
-	head.Merge(r, head.Head{Title: "Forgot password"})
+	head.Merge(r, head.Head{Title: i18n.T(r, "Forgot password")})
 
 	return inertia.Render("auth/ForgotPassword")
 }
@@ -35,7 +36,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "status", "If that email has an account, we've sent it a password reset link.")
+	inertia.Flash(r, "status", i18n.T(r, "If that email has an account, we've sent it a password reset link."))
 
 	return web.Back()
 }

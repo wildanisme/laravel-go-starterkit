@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/audit"
+	"app/i18n"
 	"app/models"
 )
 
@@ -36,7 +37,7 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "You're logged out on your other devices.")
+	inertia.Flash(r, "toast", i18n.T(r, "You're logged out on your other devices."))
 
 	return web.Back()
 }

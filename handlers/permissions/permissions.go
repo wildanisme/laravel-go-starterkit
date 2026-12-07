@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/i18n"
 	"app/models"
 )
 
@@ -78,7 +79,7 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	head.Merge(r, head.Head{Title: "Permissions"})
+	head.Merge(r, head.Head{Title: i18n.T(r, "Permissions")})
 
 	return inertia.Render("permissions/Index", inertia.Props{
 		"permissions": permissions.WithQueryString().OnEachSide(1),
@@ -97,7 +98,7 @@ func Create(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	head.Merge(r, head.Head{Title: "New permission"})
+	head.Merge(r, head.Head{Title: i18n.T(r, "New permission")})
 
 	return inertia.Render("permissions/Create", inertia.Props{"menus": menus, "menuId": filters.Menu})
 }
@@ -117,14 +118,14 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if taken {
-		return web.Invalid("action", "The "+menu.Title+" menu already has this permission.")
+		return web.Invalid("action", i18n.T(r, "The :menu menu already has this permission.", i18n.Args{"menu": menu.Title}))
 	}
 
 	if _, err := actions.CreatePermission(r, &menu, form.Action, form.Label); err != nil {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Permission created.")
+	inertia.Flash(r, "toast", i18n.T(r, "Permission created."))
 
 	return web.RedirectRoute("permissions.index")
 }
@@ -135,7 +136,7 @@ func Edit(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	head.Merge(r, head.Head{Title: "Edit " + permission.Name})
+	head.Merge(r, head.Head{Title: i18n.T(r, "Edit :name", i18n.Args{"name": permission.Name})})
 
 	return inertia.Render("permissions/Edit", inertia.Props{"permission": permission})
 }
@@ -155,7 +156,7 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Permission updated.")
+	inertia.Flash(r, "toast", i18n.T(r, "Permission updated."))
 
 	return web.RedirectRoute("permissions.index")
 }
@@ -170,7 +171,7 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Permission deleted and removed from every role.")
+	inertia.Flash(r, "toast", i18n.T(r, "Permission deleted and removed from every role."))
 
 	return web.Back()
 }

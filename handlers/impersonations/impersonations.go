@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/i18n"
 	"app/models"
 )
 
@@ -29,7 +30,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "You're now signed in as "+target.Name+".")
+	inertia.Flash(r, "toast", i18n.T(r, "You're now signed in as :name.", i18n.Args{"name": target.Name}))
 
 	return web.RedirectRoute("dashboard")
 }
@@ -47,7 +48,7 @@ func Destroy(r *web.Request) *web.Response {
 		return web.RedirectRoute("login")
 	}
 
-	inertia.Flash(r, "toast", "You're back in your own account.")
+	inertia.Flash(r, "toast", i18n.T(r, "You're back in your own account."))
 
 	return web.RedirectRoute("users.index")
 }

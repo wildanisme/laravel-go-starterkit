@@ -114,3 +114,38 @@ func TestPagesCarryTheDictionaryForTheirLanguage(t *testing.T) {
 	client.Get("/administrator/login").AssertOK().AssertProp("translations.Log in", "Masuk")
 	client.WithCookie("locale", "en").Get("/administrator/login").AssertOK().AssertPropMissing("translations.Log in")
 }
+
+func TestServerMessagesComeBackInTheRequestsLanguage(t *testing.T) {
+	client := withLanguages(t)
+	user := client.Create(factories.User)
+
+	client.Post("/administrator/login", url.Values{"email": {user.Email}, "password": {"wrong-password"}}).
+		AssertInvalidMessage("email", "Email atau kata sandi tidak cocok dengan data kami.")
+
+	client.ActingAs(&user).From("/administrator/profile").
+		Put("/administrator/profile", url.Values{"name": {"Budi"}, "email": {user.Email}}).
+		AssertFlash("toast", "Profil diperbarui.")
+
+	client.WithCookie("locale", "en").ActingAs(&user).From("/administrator/profile").
+		Put("/administrator/profile", url.Values{"name": {"Budi"}, "email": {user.Email}}).
+		AssertFlash("toast", "Profile updated.")
+}
+
+func TestPageTitlesAreTranslated(t *testing.T) {
+	client := withLanguages(t)
+
+	client.Get("/administrator/login").AssertOK().AssertSee("Masuk · Laravel")
+}
+
+func TestRuleMessagesAndFieldLabelsAreTranslated(t *testing.T) {
+	client := withLanguages(t)
+	admin := superAdmin(t, client)
+
+	client.ActingAs(&admin).Post("/administrator/roles", url.Values{"name": {"Not A Slug"}, "label": {"Editors"}}).
+		AssertInvalidMessage("name", "Gunakan huruf kecil, angka, dan tanda hubung saja.")
+
+	client.ActingAs(&admin).Post("/administrator/users", url.Values{
+		"name": {"Budi"}, "email": {"budi@example.com"}, "password": {"a-long-password-1"},
+		"password_confirmation": {"a-long-password-1"}, "role_ids[]": {"99999"},
+	}).AssertInvalidMessage("role_ids.0", "Peran yang dipilih tidak valid.")
+}

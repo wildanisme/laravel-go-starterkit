@@ -1,7 +1,6 @@
 package auditlogs
 
 import (
-	"fmt"
 	"time"
 
 	"go.laravel.com/db"
@@ -12,6 +11,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/i18n"
 	"app/models"
 )
 
@@ -67,7 +67,7 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	head.Merge(r, head.Head{Title: "Audit logs"})
+	head.Merge(r, head.Head{Title: i18n.T(r, "Audit logs")})
 
 	return inertia.Render("audit-logs/Index", inertia.Props{
 		"logs":    logs.WithQueryString().OnEachSide(1),
@@ -82,7 +82,7 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	head.Merge(r, head.Head{Title: fmt.Sprintf("Audit log #%d", log.ID)})
+	head.Merge(r, head.Head{Title: i18n.T(r, "Audit log #:id", i18n.Args{"id": log.ID})})
 
 	return inertia.Render("audit-logs/Show", inertia.Props{"log": log})
 }

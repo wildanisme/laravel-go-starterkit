@@ -7,6 +7,8 @@ import (
 	"go.laravel.com/auth"
 	"go.laravel.com/db"
 	"go.laravel.com/mail"
+
+	"app/i18n"
 )
 
 type User struct {
@@ -60,7 +62,7 @@ func (u *User) Updating(ctx context.Context, values db.Values) error {
 func ManageUser(target *User) auth.Ability[User] {
 	return func(ctx context.Context, user *User) error {
 		if target.ID == user.ID {
-			return auth.Deny("Change your own account from your profile.")
+			return auth.Deny(i18n.T(ctx, "Change your own account from your profile."))
 		}
 
 		access, err := AccessFor(ctx, user.ID)
@@ -76,7 +78,7 @@ func ManageUser(target *User) auth.Ability[User] {
 			return err
 		}
 		if targetAccess.IsSuperAdmin() {
-			return auth.Deny("Only super admins can change a super admin account.")
+			return auth.Deny(i18n.T(ctx, "Only super admins can change a super admin account."))
 		}
 
 		held, err := GrantedPermissions(ctx, user.ID)
@@ -88,7 +90,7 @@ func ManageUser(target *User) auth.Ability[User] {
 			return err
 		}
 		if !Covers(held, wanted) {
-			return auth.Deny("You can only manage accounts whose access you also have.")
+			return auth.Deny(i18n.T(ctx, "You can only manage accounts whose access you also have."))
 		}
 
 		return nil
@@ -105,13 +107,13 @@ func Impersonate(target *User) auth.Ability[User] {
 			return err
 		}
 		if !access.IsSuperAdmin() {
-			return auth.Deny("Only super admins can impersonate users.")
+			return auth.Deny(i18n.T(ctx, "Only super admins can impersonate users."))
 		}
 		if target.ID == user.ID {
-			return auth.Deny("You can't impersonate yourself.")
+			return auth.Deny(i18n.T(ctx, "You can't impersonate yourself."))
 		}
 		if !target.Active() {
-			return auth.Deny("Inactive users can't be impersonated.")
+			return auth.Deny(i18n.T(ctx, "Inactive users can't be impersonated."))
 		}
 
 		targetAccess, err := AccessFor(ctx, target.ID)
@@ -119,7 +121,7 @@ func Impersonate(target *User) auth.Ability[User] {
 			return err
 		}
 		if targetAccess.IsSuperAdmin() {
-			return auth.Deny("Super admins can't be impersonated.")
+			return auth.Deny(i18n.T(ctx, "Super admins can't be impersonated."))
 		}
 
 		return nil

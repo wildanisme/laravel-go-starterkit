@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/audit"
+	"app/i18n"
 	"app/models"
 )
 
@@ -35,12 +36,12 @@ func Create(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if user == nil {
-		head.Merge(r, head.Head{Title: "Link expired"})
+		head.Merge(r, head.Head{Title: i18n.T(r, "Link expired")})
 
 		return inertia.Render("auth/ResetLinkExpired")
 	}
 
-	head.Merge(r, head.Head{Title: "Reset password"})
+	head.Merge(r, head.Head{Title: i18n.T(r, "Reset password")})
 
 	return inertia.Render("auth/ResetPassword", inertia.Props{"token": token, "email": email})
 }
@@ -61,7 +62,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "status", "Your password has been reset. You can log in now.")
+	inertia.Flash(r, "status", i18n.T(r, "Your password has been reset. You can log in now."))
 
 	return web.RedirectRoute("login")
 }

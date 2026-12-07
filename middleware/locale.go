@@ -16,8 +16,9 @@ const LocaleCookie = "locale"
 
 // SetLocale picks the language each request is shown in: the logged-in
 // user's choice, then the visitor's cookie (the other way round while
-// impersonating), then their browser's languages, then the default. Only active languages count, so switching one off
-// moves its users to the next choice rather than to a half-shown page.
+// impersonating), then their browser's languages, then the default. Only
+// active languages count, so switching one off moves its users to the next
+// choice rather than to a half-shown page.
 type SetLocale struct{}
 
 func (SetLocale) Handle(r *web.Request, next web.Next) *web.Response {
@@ -25,7 +26,9 @@ func (SetLocale) Handle(r *web.Request, next web.Next) *web.Response {
 		return web.Fail(err)
 	}
 
-	return next(r.WithContext(i18n.WithLocale(r.Context(), resolveLocale(r, services.From(r).Translator))))
+	translator := services.From(r).Translator
+
+	return next(r.WithContext(i18n.With(r.Context(), translator, resolveLocale(r, translator))))
 }
 
 func resolveLocale(r *web.Request, translator *i18n.Translator) string {

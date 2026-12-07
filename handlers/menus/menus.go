@@ -12,6 +12,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/i18n"
 	"app/models"
 )
 
@@ -57,7 +58,7 @@ func (f *MenuForm) Rules() validation.Rules {
 	}
 
 	return validation.For(f,
-		rule.Field(&f.ParentID, parent),
+		rule.Field(&f.ParentID, parent).Label("parent menu"),
 		rule.Field(&f.Key, key...),
 		rule.Field(&f.Title, rule.Required, rule.Max(100)),
 		rule.Field(&f.Icon, rule.Max(50), rule.Regex(`^[A-Z][A-Za-z0-9]*$`).Message("Pick an icon from the list.")),
@@ -92,7 +93,7 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	head.Merge(r, head.Head{Title: "Menus"})
+	head.Merge(r, head.Head{Title: i18n.T(r, "Menus")})
 
 	return inertia.Render("menus/Index", inertia.Props{"menus": nonNil(menus), "filters": filters})
 }
@@ -103,7 +104,7 @@ func Create(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	head.Merge(r, head.Head{Title: "New menu"})
+	head.Merge(r, head.Head{Title: i18n.T(r, "New menu")})
 
 	return inertia.Render("menus/Create", inertia.Props{"parents": parents})
 }
@@ -137,7 +138,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Menu created.")
+	inertia.Flash(r, "toast", i18n.T(r, "Menu created."))
 
 	return web.RedirectRoute("menus.index")
 }
@@ -152,7 +153,7 @@ func Edit(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	head.Merge(r, head.Head{Title: "Edit " + menu.Title})
+	head.Merge(r, head.Head{Title: i18n.T(r, "Edit :name", i18n.Args{"name": menu.Title})})
 
 	return inertia.Render("menus/Edit", inertia.Props{"menu": menu, "parents": parents})
 }
@@ -168,7 +169,7 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if menu.Key == managementMenu && !form.IsActive {
-		return web.Invalid("is_active", "The Menus menu must stay active, or no one could manage menus.")
+		return web.Invalid("is_active", i18n.T(r, "The Menus menu must stay active, or no one could manage menus."))
 	}
 	if res := guardShape(r, &menu, &form); res != nil {
 		return res
@@ -178,7 +179,7 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Menu updated.")
+	inertia.Flash(r, "toast", i18n.T(r, "Menu updated."))
 
 	return web.RedirectRoute("menus.index")
 }
@@ -189,14 +190,14 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if menu.Key == managementMenu {
-		return web.Invalid("menu", "The Menus menu cannot be moved to trash, or no one could manage menus.")
+		return web.Invalid("menu", i18n.T(r, "The Menus menu cannot be moved to trash, or no one could manage menus."))
 	}
 
 	if err := actions.SoftDelete(r, &menu); err != nil {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Menu moved to trash.")
+	inertia.Flash(r, "toast", i18n.T(r, "Menu moved to trash."))
 
 	return web.Back()
 }
@@ -209,7 +210,7 @@ func guardShape(r *web.Request, menu *models.Menu, form *MenuForm) *web.Response
 		return web.Fail(err)
 	}
 	if hasChildren && blankToNil(form.Path) != nil {
-		return web.Invalid("path", "This menu is a group for other menus, so it cannot have a path.")
+		return web.Invalid("path", i18n.T(r, "This menu is a group for other menus, so it cannot have a path."))
 	}
 
 	if blankToNil(form.Path) == nil {
@@ -218,7 +219,7 @@ func guardShape(r *web.Request, menu *models.Menu, form *MenuForm) *web.Response
 			return web.Fail(err)
 		}
 		if hasPermissions {
-			return web.Invalid("path", "Delete this menu's permissions before turning it into a group.")
+			return web.Invalid("path", i18n.T(r, "Delete this menu's permissions before turning it into a group."))
 		}
 	}
 

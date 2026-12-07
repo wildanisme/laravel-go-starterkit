@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/i18n"
 	"app/models"
 )
 
@@ -20,7 +21,7 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "User restored.")
+	inertia.Flash(r, "toast", i18n.T(r, "User restored."))
 
 	return web.Back()
 }
@@ -35,7 +36,7 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "User permanently deleted.")
+	inertia.Flash(r, "toast", i18n.T(r, "User permanently deleted."))
 
 	return web.Back()
 }

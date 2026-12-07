@@ -2,14 +2,26 @@ package i18n
 
 import (
 	"context"
+	"fmt"
 	"slices"
 	"strings"
 )
 
 type localeKey struct{}
 
+type translatorKey struct{}
+
+// Args fills the :name placeholders of a translated text.
+type Args map[string]any
+
 func WithLocale(ctx context.Context, locale string) context.Context {
 	return context.WithValue(ctx, localeKey{}, locale)
+}
+
+// With makes T speak locale for everything that runs with ctx, such as a
+// request after the locale middleware or a job mailing one recipient.
+func With(ctx context.Context, translator *Translator, locale string) context.Context {
+	return WithLocale(context.WithValue(ctx, translatorKey{}, translator), locale)
 }
 
 // Locale returns the language ctx's request is shown in, or fallback when
@@ -20,6 +32,35 @@ func Locale(ctx context.Context, fallback string) string {
 	}
 
 	return fallback
+}
+
+// T translates a text the server sends in ctx's language, then fills its
+// placeholders. Without a translator in ctx, as in a console command, the
+// English text is used as written.
+func T(ctx context.Context, text string, args ...Args) string {
+	if translator, ok := ctx.Value(translatorKey{}).(*Translator); ok {
+		text = translator.Text(Locale(ctx, translator.Default()), Messages, text)
+	}
+
+	return Fill(text, args...)
+}
+
+// Fill puts args into text's :name placeholders, leaving unknown ones as
+// they are, the same way the frontend's t() does.
+func Fill(text string, args ...Args) string {
+	if len(args) == 0 {
+		return text
+	}
+
+	return render(text, func(name string) string {
+		for _, set := range args {
+			if value, ok := set[name]; ok {
+				return toString(value)
+			}
+		}
+
+		return ":" + name
+	})
 }
 
 // Preferred lists the base languages of an Accept-Language header, most
@@ -37,4 +78,12 @@ func Preferred(header string) []string {
 	}
 
 	return codes
+}
+
+func toString(value any) string {
+	if s, ok := value.(string); ok {
+		return s
+	}
+
+	return fmt.Sprint(value)
 }

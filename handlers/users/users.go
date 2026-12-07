@@ -14,6 +14,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/i18n"
 	"app/models"
 )
 
@@ -55,7 +56,7 @@ func (f *UserForm) Rules() validation.Rules {
 		rule.Field(&f.Name, rule.Required, rule.Max(255)),
 		rule.Field(&f.Email, rule.Required, rule.Email, rule.Max(255), unique),
 		rule.Field(&f.Password, password...),
-		rule.Field(&f.RoleIDs, rule.Max(20), rule.Each(rule.Distinct, model.Exists[models.Role]())),
+		rule.Field(&f.RoleIDs, rule.Max(20), rule.Each(rule.Distinct, model.Exists[models.Role]()).Label("role")).Label("roles"),
 	)
 }
 
@@ -106,7 +107,7 @@ func Index(r *web.Request) *web.Response {
 		}
 	}
 
-	head.Merge(r, head.Head{Title: "Users"})
+	head.Merge(r, head.Head{Title: i18n.T(r, "Users")})
 
 	return inertia.Render("users/Index", inertia.Props{
 		"users":      users.WithQueryString().OnEachSide(1),
@@ -122,7 +123,7 @@ func Create(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	head.Merge(r, head.Head{Title: "New user"})
+	head.Merge(r, head.Head{Title: i18n.T(r, "New user")})
 
 	return inertia.Render("users/Create", inertia.Props{"roles": roles})
 }
@@ -146,7 +147,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "User created.")
+	inertia.Flash(r, "toast", i18n.T(r, "User created."))
 
 	return web.RedirectRoute("users.index")
 }
@@ -164,7 +165,7 @@ func Edit(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	head.Merge(r, head.Head{Title: "Edit " + user.Name})
+	head.Merge(r, head.Head{Title: i18n.T(r, "Edit :name", i18n.Args{"name": user.Name})})
 
 	return inertia.Render("users/Edit", inertia.Props{"user": user, "roles": roles})
 }
@@ -182,7 +183,8 @@ func Update(r *web.Request) *web.Response {
 	if res := guardRoles(r, form.RoleIDs, &user); res != nil {
 		return res
 	}
-	if res := guardSelf(r, &user, !form.IsActive, "is_active", "deactivate"); res != nil {
+	if res := guardSelf(r, &user, !form.IsActive, "is_active",
+		i18n.T(r, "You cannot deactivate your own account."), i18n.T(r, "You cannot deactivate the last super admin.")); res != nil {
 		return res
 	}
 
@@ -199,7 +201,7 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "User updated.")
+	inertia.Flash(r, "toast", i18n.T(r, "User updated."))
 
 	return web.RedirectRoute("users.index")
 }
@@ -209,7 +211,8 @@ func Destroy(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if res := guardSelf(r, &user, true, "user", "delete"); res != nil {
+	if res := guardSelf(r, &user, true, "user",
+		i18n.T(r, "You cannot delete your own account."), i18n.T(r, "You cannot delete the last super admin.")); res != nil {
 		return res
 	}
 
@@ -217,7 +220,7 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "User moved to trash.")
+	inertia.Flash(r, "toast", i18n.T(r, "User moved to trash."))
 
 	return web.Back()
 }
@@ -285,7 +288,7 @@ func guardRoles(r *web.Request, roleIDs []int64, user *models.User) *web.Respons
 			return web.Fail(err)
 		}
 		if !covered {
-			return web.Invalid("role_ids", "You can only give roles whose permissions you also have.")
+			return web.Invalid("role_ids", i18n.T(r, "You can only give roles whose permissions you also have."))
 		}
 	}
 
@@ -299,7 +302,7 @@ func guardRoles(r *web.Request, roleIDs []int64, user *models.User) *web.Respons
 
 	granting := slices.Contains(roleIDs, superAdmin.ID)
 	if granting && !access.IsSuperAdmin() {
-		return web.Invalid("role_ids", "Only super admins can grant the super admin role.")
+		return web.Invalid("role_ids", i18n.T(r, "Only super admins can grant the super admin role."))
 	}
 	if user == nil || granting {
 		return nil
@@ -310,18 +313,20 @@ func guardRoles(r *web.Request, roleIDs []int64, user *models.User) *web.Respons
 		return web.Fail(err)
 	}
 	if last {
-		return web.Invalid("role_ids", "The last super admin must keep the super admin role.")
+		return web.Invalid("role_ids", i18n.T(r, "The last super admin must keep the super admin role."))
 	}
 
 	return nil
 }
 
-func guardSelf(r *web.Request, user *models.User, removing bool, field, verb string) *web.Response {
+// guardSelf takes its messages already translated, since each caller
+// words the action its own way.
+func guardSelf(r *web.Request, user *models.User, removing bool, field, ownMessage, lastMessage string) *web.Response {
 	if !removing {
 		return nil
 	}
 	if user.ID == models.CurrentUser(r).ID {
-		return web.Invalid(field, "You cannot "+verb+" your own account.")
+		return web.Invalid(field, ownMessage)
 	}
 
 	last, err := actions.IsLastSuperAdmin(r, user)
@@ -329,7 +334,7 @@ func guardSelf(r *web.Request, user *models.User, removing bool, field, verb str
 		return web.Fail(err)
 	}
 	if last {
-		return web.Invalid(field, "You cannot "+verb+" the last super admin.")
+		return web.Invalid(field, lastMessage)
 	}
 
 	return nil

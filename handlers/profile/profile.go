@@ -13,6 +13,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/i18n"
 	"app/models"
 )
 
@@ -48,7 +49,7 @@ func (f *DeleteAccount) Rules() validation.Rules {
 }
 
 func Edit(r *web.Request) *web.Response {
-	head.Merge(r, head.Head{Title: "Profile"})
+	head.Merge(r, head.Head{Title: i18n.T(r, "Profile")})
 
 	return inertia.Render("profile/Edit", nil)
 }
@@ -65,7 +66,7 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Profile updated.")
+	inertia.Flash(r, "toast", i18n.T(r, "Profile updated."))
 
 	return web.Back()
 }
@@ -81,7 +82,7 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if last {
-		return web.Invalid("password", "You are the last super admin. Make someone else a super admin first.")
+		return web.Invalid("password", i18n.T(r, "You are the last super admin. Make someone else a super admin first."))
 	}
 
 	if err := actions.SoftDelete(r, user); err != nil {

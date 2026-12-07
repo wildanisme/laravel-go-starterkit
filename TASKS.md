@@ -19,8 +19,8 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 8 | Redesain (Hallmark · Console) | 10 | 10 |
 | 9 | Impersonate (khusus super-admin) | 5 | 5 |
 | 10 | Secure by design | 8 | 8 |
-| 11 | i18n (multi-bahasa) | 12 | 5 |
-| **Total** | | **120** | **113 (94%)** |
+| 11 | i18n (multi-bahasa) | 12 | 6 |
+| **Total** | | **120** | **114 (95%)** |
 
 ---
 
@@ -191,7 +191,7 @@ Permission tetap wajib terikat ke menu halaman (yang punya path); grup tidak pun
 - [x] 11.2 Tabel bahasa dan penentuan locale (user, cookie, default)
 - [x] 11.3 Translator berlapis: database → file → default → teks asli, dengan cache ber-versi
 - [x] 11.4 Kamus frontend dari endpoint ber-versi; teks Vue dipindah ke kamus
-- [ ] 11.5 Pesan validasi kustom, label field, dan pesan server lain memakai kamus
+- [x] 11.5 Pesan validasi kustom, label field, dan pesan server lain memakai kamus
 - [x] 11.6 Switcher bahasa di header admin dan Profile (`users.locale`)
 - [ ] 11.7 Email dalam bahasa penerima
 - [ ] 11.8 Field terjemahan (`Translatable`, JSONB) — pertama untuk label menu
@@ -199,3 +199,19 @@ Permission tetap wajib terikat ke menu halaman (yang punya path); grup tidak pun
 - [ ] 11.10 Editor terjemahan: per grup, filter belum diterjemahkan, validasi placeholder
 - [ ] 11.11 Ekspor/impor JSON terjemahan
 - [ ] 11.12 Dokumentasi
+
+---
+
+## Rencana berikutnya (belum dipecah jadi task)
+
+- **Fase 12 — Pengaturan situs & identitas**, permission per bagian. Termasuk bagian **Penyimpanan** (lihat Fase 14).
+- **Fase 13 — Kerangka situs publik**: layout, tema dari warna brand, menu publik, SEO, sitemap, SSR, prefix `/en/...` dan `hreflang`.
+- **Fase 14 — Media library**, dengan penyimpanan yang bisa diatur dari panel:
+  - Pengaturan S3-compatible (tidak harus AWS: MinIO, Cloudflare R2, DigitalOcean Spaces, Wasabi, dst.): endpoint, region, bucket, access key, secret key, path-style, URL publik opsional.
+  - Secret key disimpan terenkripsi dengan `APP_KEY`, tidak pernah dikirim balik ke browser (form hanya menampilkan "tersimpan").
+  - Saat disimpan, koneksi diuji (tulis, baca, hapus objek uji). Gagal → tidak disimpan, pesan error dari provider ditampilkan.
+  - Ada kredensial S3 yang valid dan aktif → upload baru ke S3. Tidak ada → ke disk lokal (`storage/app/public`).
+  - Setiap media mencatat disk-nya, jadi file lama tetap terbaca setelah pindah ke S3 atau kembali ke lokal.
+  - S3 bermasalah saat upload → upload gagal dengan pesan jelas, tidak diam-diam jatuh ke lokal (supaya file tidak tercecer di dua tempat).
+  - Bucket privat didukung: file disajikan lewat temporary URL bertanda tangan.
+  - Perintah `media:move --to=s3|local` untuk memindahkan file yang sudah ada, dicatat di audit log.

@@ -13,6 +13,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/i18n"
 	"app/models"
 )
 
@@ -37,7 +38,7 @@ func (f *RoleForm) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Name, rule.Required, rule.Max(50), rule.Regex(`^[a-z0-9]+(-[a-z0-9]+)*$`).Message("Use lowercase letters, numbers, and dashes only."), unique),
 		rule.Field(&f.Label, rule.Required, rule.Max(100)),
-		rule.Field(&f.PermissionIDs, rule.Max(500), rule.Each(rule.Distinct, model.Exists[models.Permission]())),
+		rule.Field(&f.PermissionIDs, rule.Max(500), rule.Each(rule.Distinct, model.Exists[models.Permission]()).Label("permission")).Label("permissions"),
 	)
 }
 
@@ -63,7 +64,7 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	head.Merge(r, head.Head{Title: "Roles"})
+	head.Merge(r, head.Head{Title: i18n.T(r, "Roles")})
 
 	return inertia.Render("roles/Index", inertia.Props{
 		"roles":   roles.WithQueryString().OnEachSide(1),
@@ -78,7 +79,7 @@ func Create(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	head.Merge(r, head.Head{Title: "New role"})
+	head.Merge(r, head.Head{Title: i18n.T(r, "New role")})
 
 	return inertia.Render("roles/Create", inertia.Props{"menus": menus})
 }
@@ -98,7 +99,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Role created.")
+	inertia.Flash(r, "toast", i18n.T(r, "Role created."))
 
 	return web.RedirectRoute("roles.index")
 }
@@ -117,7 +118,7 @@ func Edit(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	head.Merge(r, head.Head{Title: "Edit " + role.Label})
+	head.Merge(r, head.Head{Title: i18n.T(r, "Edit :name", i18n.Args{"name": role.Label})})
 
 	return inertia.Render("roles/Edit", inertia.Props{
 		"role":          role,
@@ -137,7 +138,7 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if role.Name == models.DefaultRole && form.Name != role.Name {
-		return web.Invalid("name", "New users get this role, so its name cannot change.")
+		return web.Invalid("name", i18n.T(r, "New users get this role, so its name cannot change."))
 	}
 	if res := guardPermissions(r, form.PermissionIDs); res != nil {
 		return res
@@ -148,7 +149,7 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Role updated.")
+	inertia.Flash(r, "toast", i18n.T(r, "Role updated."))
 
 	return web.RedirectRoute("roles.index")
 }
@@ -159,7 +160,7 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if role.Name == models.DefaultRole {
-		return web.Invalid("role", "New users get this role, so it cannot be deleted.")
+		return web.Invalid("role", i18n.T(r, "New users get this role, so it cannot be deleted."))
 	}
 
 	inUse, err := model.Related[models.User](&role, "users").Exists(r)
@@ -167,14 +168,14 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if inUse {
-		return web.Invalid("role", "Remove this role from its users before deleting it.")
+		return web.Invalid("role", i18n.T(r, "Remove this role from its users before deleting it."))
 	}
 
 	if err := model.Delete(r, &role); err != nil {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Role deleted.")
+	inertia.Flash(r, "toast", i18n.T(r, "Role deleted."))
 
 	return web.Back()
 }
@@ -185,7 +186,7 @@ func find(r *web.Request) (models.Role, error) {
 		return role, err
 	}
 	if role.Name == models.SuperAdminRole {
-		return role, auth.Deny("The super admin role always has every permission and cannot be changed.")
+		return role, auth.Deny(i18n.T(r, "The super admin role always has every permission and cannot be changed."))
 	}
 
 	return role, nil
@@ -208,7 +209,7 @@ func guardPermissions(r *web.Request, permissionIDs []int64) *web.Response {
 	}
 	for _, name := range names {
 		if !slices.Contains(access.Permissions, name) {
-			return web.Invalid("permission_ids", "You can only grant permissions you have yourself ("+name+").")
+			return web.Invalid("permission_ids", i18n.T(r, "You can only grant permissions you have yourself (:name).", i18n.Args{"name": name}))
 		}
 	}
 

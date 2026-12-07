@@ -37,7 +37,7 @@ func Update(r *web.Request) *web.Response {
 
 	languages := services.From(r).Translator.Languages()
 	if !slices.ContainsFunc(languages, func(l i18n.Language) bool { return l.Code == form.Locale }) {
-		return web.Invalid("locale", "Choose one of the available languages.")
+		return web.Invalid("locale", i18n.T(r, "Choose one of the available languages."))
 	}
 
 	_, impersonating := models.Impersonator(r)

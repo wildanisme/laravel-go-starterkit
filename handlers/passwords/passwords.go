@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/audit"
+	"app/i18n"
 	"app/models"
 )
 
@@ -39,7 +40,7 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Password updated. Your other devices were logged out.")
+	inertia.Flash(r, "toast", i18n.T(r, "Password updated. Your other devices were logged out."))
 
 	return web.Back()
 }

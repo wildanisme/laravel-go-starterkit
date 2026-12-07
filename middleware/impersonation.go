@@ -4,6 +4,7 @@ import (
 	"go.laravel.com/auth"
 	"go.laravel.com/web"
 
+	"app/i18n"
 	"app/models"
 )
 
@@ -14,7 +15,7 @@ type NotImpersonating struct{}
 
 func (NotImpersonating) Handle(r *web.Request, next web.Next) *web.Response {
 	if _, ok := models.Impersonator(r); ok {
-		return web.Fail(auth.Deny("Only the account owner can do this. Stop impersonating first."))
+		return web.Fail(auth.Deny(i18n.T(r, "Only the account owner can do this. Stop impersonating first.")))
 	}
 
 	return next(r)

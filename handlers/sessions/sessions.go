@@ -13,6 +13,7 @@ import (
 
 	"app/actions"
 	"app/audit"
+	"app/i18n"
 	"app/models"
 )
 
@@ -37,7 +38,7 @@ func (f *Login) Rules() validation.Rules {
 }
 
 func Create(r *web.Request) *web.Response {
-	head.Merge(r, head.Head{Title: "Log in"})
+	head.Merge(r, head.Head{Title: i18n.T(r, "Log in")})
 
 	return inertia.Render("auth/Login")
 }
@@ -74,14 +75,14 @@ func Store(r *web.Request) *web.Response {
 			return web.Fail(err)
 		}
 
-		return web.Invalid("email", "These credentials do not match our records.")
+		return web.Invalid("email", i18n.T(r, "These credentials do not match our records."))
 	}
 	if !user.Active() {
 		if err := recordFailure(r, form.Email, &user.ID, "deactivated"); err != nil {
 			return web.Fail(err)
 		}
 
-		return web.Invalid("email", "This account has been deactivated.")
+		return web.Invalid("email", i18n.T(r, "This account has been deactivated."))
 	}
 
 	_ = rate.Clear(r, key)
