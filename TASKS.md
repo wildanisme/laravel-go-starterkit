@@ -20,10 +20,10 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 9 | Impersonate (khusus super-admin) | 5 | 5 |
 | 10 | Secure by design | 8 | 8 |
 | 11 | i18n (multi-bahasa) | 12 | 12 |
-| 12 | Pengaturan situs & identitas | 8 | 2 |
+| 12 | Pengaturan situs & identitas | 8 | 3 |
 | 13 | Kerangka situs publik | 8 | 0 |
 | 14 | Media library | 7 | 0 |
-| **Total** | | **143** | **122 (85%)** |
+| **Total** | | **143** | **123 (86%)** |
 
 ---
 
@@ -209,7 +209,7 @@ Permission tetap wajib terikat ke menu halaman (yang punya path); grup tidak pun
 
 - [x] 12.1 Penyimpanan pengaturan: tabel `settings` (per bagian, JSONB, blame, audit), struct bertipe per bagian, cache ber-versi seperti terjemahan
 - [x] 12.2 Halaman Pengaturan Situs di grup Pengaturan, satu tab per bagian, permission `site-settings.<bagian>`
-- [ ] 12.3 Bagian Umum: nama situs, tagline, deskripsi (bisa diterjemahkan), kontak (email, telepon, alamat)
+- [x] 12.3 Bagian Umum: nama situs, tagline, deskripsi (bisa diterjemahkan), kontak (email, telepon, alamat)
 - [ ] 12.4 Bagian Penyimpanan: S3-compatible (endpoint, region, bucket, key, secret terenkripsi, path-style, URL publik), uji koneksi saat simpan; disk media memilih S3 atau lokal
 - [ ] 12.5 Bagian Identitas: logo terang/gelap, favicon, warna brand; diunggah ke disk media
 - [ ] 12.6 Bagian Media sosial: tautan profil

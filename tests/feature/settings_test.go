@@ -56,3 +56,26 @@ func TestEachSettingsSectionNeedsItsOwnPermission(t *testing.T) {
 	stranger := userWithPermissions(t, client, "dashboard.view")
 	client.ActingAs(&stranger).Get("/administrator/site-settings/general").AssertForbidden()
 }
+
+func TestTheGeneralSectionKeepsTheSitesNameAndContact(t *testing.T) {
+	client := withLanguages(t)
+	admin := superAdmin(t, client)
+
+	client.ActingAs(&admin).Put("/administrator/site-settings/general", url.Values{
+		"name": {"JDIH Kabupaten"}, "name_translations[en]": {"Regency Legal Documentation"}, "name_translations[fr]": {"Ignored"},
+		"tagline": {"Hukum untuk semua"}, "description": {"Dokumen hukum daerah."},
+		"email": {"jdih@example.go.id"}, "phone": {"+62 21 555"}, "address": {"Jl. Merdeka 1"},
+	}).AssertRedirect("/administrator/site-settings/general")
+
+	general, err := actions.Settings[settings.General](client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if general.Name != "JDIH Kabupaten" || general.NameTranslations["en"] != "Regency Legal Documentation" ||
+		general.NameTranslations["fr"] != "" || general.Email != "jdih@example.go.id" {
+		t.Errorf("saved %+v", general)
+	}
+
+	client.ActingAs(&admin).Put("/administrator/site-settings/general", url.Values{"name": {""}, "email": {"not-an-email"}}).
+		AssertInvalid("name", "email")
+}
