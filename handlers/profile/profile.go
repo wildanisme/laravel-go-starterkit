@@ -1,6 +1,8 @@
 package profile
 
 import (
+	"strings"
+
 	"go.laravel.com/auth"
 	"go.laravel.com/db"
 	"go.laravel.com/head"
@@ -15,8 +17,9 @@ import (
 )
 
 type ProfileForm struct {
-	Name  string `json:"name"`
-	Email string `json:"email" transform:"lowercase"`
+	Name            string `json:"name"`
+	Email           string `json:"email" transform:"lowercase"`
+	CurrentPassword string `json:"current_password"`
 
 	user *models.User
 }
@@ -25,7 +28,15 @@ func (f *ProfileForm) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Name, rule.Required, rule.Max(255)),
 		rule.Field(&f.Email, rule.Required, rule.Email, rule.Max(255), model.Unique[models.User]().Ignore(f.user)),
+		// A new email can receive password reset links, so changing it takes
+		// the password: a borrowed session must not be able to take over the
+		// account...
+		rule.Field(&f.CurrentPassword, rule.When(f.changesEmail(), rule.Required, auth.CurrentPassword)),
 	)
+}
+
+func (f *ProfileForm) changesEmail() bool {
+	return !strings.EqualFold(strings.TrimSpace(f.Email), f.user.Email)
 }
 
 type DeleteAccount struct {

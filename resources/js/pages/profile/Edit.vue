@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { admin } from '@/composables/useAdmin';
 import { useForm, usePage } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 import AppearanceToggle from '@/components/AppearanceToggle.vue';
 import Button from '@/components/ui/Button.vue';
@@ -15,7 +15,14 @@ import type { SharedProps } from '@/types';
 const user = usePage<SharedProps>().props.auth.user!;
 const impersonating = Boolean(usePage<SharedProps>().props.auth.impersonator);
 
-const profile = useForm({ name: user.name, email: user.email });
+const profile = useForm({ name: user.name, email: user.email, current_password: '' });
+const changingEmail = computed(() => profile.email.trim().toLowerCase() !== user.email.toLowerCase());
+
+function updateProfile() {
+    profile
+        .transform((data) => (changingEmail.value ? data : { ...data, current_password: '' }))
+        .put(admin('/profile'), { preserveScroll: true, onFinish: () => profile.reset('current_password') });
+}
 
 const password = useForm({ current_password: '', password: '', password_confirmation: '' });
 function updatePassword() {
@@ -51,10 +58,7 @@ function deleteAccount() {
     <AppLayout title="Profile">
         <div class="grid max-w-5xl gap-6">
             <Card title="Profile information" description="Your name and the email address you log in with.">
-                <form
-                    class="grid max-w-md gap-4"
-                    @submit.prevent="profile.put(admin('/profile'), { preserveScroll: true })"
-                >
+                <form class="grid max-w-md gap-4" @submit.prevent="updateProfile">
                     <Field label="Name" for="name" :error="profile.errors.name">
                         <Input
                             id="name"
@@ -72,6 +76,22 @@ function deleteAccount() {
                             required
                             autocomplete="username"
                             :invalid="!!profile.errors.email"
+                        />
+                    </Field>
+                    <Field
+                        v-if="changingEmail"
+                        label="Current password"
+                        for="profile_current_password"
+                        :error="profile.errors.current_password"
+                    >
+                        <template #hint><span class="text-xs text-muted">Needed to change your email</span></template>
+                        <Input
+                            id="profile_current_password"
+                            v-model="profile.current_password"
+                            type="password"
+                            required
+                            autocomplete="current-password"
+                            :invalid="!!profile.errors.current_password"
                         />
                     </Field>
                     <div>

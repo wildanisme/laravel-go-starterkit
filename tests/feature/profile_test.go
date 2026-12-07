@@ -31,10 +31,34 @@ func TestUsersCanUpdateTheirProfile(t *testing.T) {
 	user := client.Create(factories.User)
 
 	client.ActingAs(&user).From("/administrator/profile").
-		Put("/administrator/profile", url.Values{"name": {"New Name"}, "email": {"New@Example.com"}}).
+		Put("/administrator/profile", url.Values{"name": {"New Name"}, "email": {"New@Example.com"}, "current_password": {"password"}}).
 		AssertRedirectBack()
 
 	client.AssertDatabaseHas("users", db.Values{"id": user.ID, "name": "New Name", "email": "new@example.com"})
+}
+
+func TestChangingTheEmailTakesTheCurrentPassword(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+
+	client.ActingAs(&user).Put("/administrator/profile", url.Values{"name": {user.Name}, "email": {"taken-over@example.com"}}).
+		AssertInvalid("current_password")
+	client.ActingAs(&user).Put("/administrator/profile", url.Values{
+		"name": {user.Name}, "email": {"taken-over@example.com"}, "current_password": {"wrong-password"},
+	}).AssertInvalid("current_password")
+
+	client.AssertDatabaseHas("users", db.Values{"id": user.ID, "email": user.Email})
+}
+
+func TestChangingOnlyTheNameNeedsNoPassword(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+
+	client.ActingAs(&user).From("/administrator/profile").
+		Put("/administrator/profile", url.Values{"name": {"Just A Name"}, "email": {user.Email}}).
+		AssertRedirectBack()
+
+	client.AssertDatabaseHas("users", db.Values{"id": user.ID, "name": "Just A Name"})
 }
 
 func TestProfileEmailsMustBeUnique(t *testing.T) {
