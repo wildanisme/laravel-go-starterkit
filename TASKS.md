@@ -22,8 +22,8 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 11 | i18n (multi-bahasa) | 12 | 12 |
 | 12 | Pengaturan situs & identitas | 8 | 8 |
 | 13 | Kerangka situs publik | 8 | 8 |
-| 14 | Media library | 7 | 5 |
-| **Total** | | **143** | **141 (98%)** |
+| 14 | Media library | 7 | 6 |
+| **Total** | | **143** | **142 (99%)** |
 
 ---
 
@@ -238,5 +238,5 @@ Permission tetap wajib terikat ke menu halaman (yang punya path); grup tidak pun
 - [x] 14.3 Halaman Media: grid, cari, saring tipe, panel detail (alt per bahasa, salin URL), hapus beserta filenya
 - [x] 14.4 URL file: URL publik, atau temporary URL bertanda tangan untuk bucket privat
 - [x] 14.5 Komponen pemilih media; logo dan favicon dipilih dari media library
-- [ ] 14.6 Perintah `media:move --to=s3|local` untuk memindahkan file lama, dicatat di audit log
+- [x] 14.6 Perintah `media:move --to=s3|local` untuk memindahkan file lama, dicatat di audit log
 - [ ] 14.7 Dokumentasi

@@ -12,11 +12,13 @@ import (
 	"time"
 
 	"go.laravel.com/config"
+	"go.laravel.com/db"
 
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
 	"app/models"
+	"app/settings"
 )
 
 // MediaTypes are the files the media library takes. SVG and HTML are left
@@ -119,4 +121,62 @@ func MediaURLs(ctx context.Context, media []models.Media) error {
 	}
 
 	return nil
+}
+
+// MoveMedia copies a file to the disk named to, points its record there,
+// and then removes the original, so the file is reachable at every step.
+// Settings that use the file, such as the site's logo, follow it.
+func MoveMedia(ctx context.Context, media *models.Media, to string) error {
+	if media.Disk == to {
+		return nil
+	}
+	from, err := Disk(ctx, media.Disk)
+	if err != nil {
+		return err
+	}
+	target, err := Disk(ctx, to)
+	if err != nil {
+		return err
+	}
+
+	file, err := from.ReadStream(ctx, media.Path)
+	if err != nil {
+		return err
+	}
+	err = target.WriteStream(ctx, media.Path, file)
+	file.Close()
+	if err != nil {
+		return err
+	}
+
+	if err := model.Update(ctx, media, db.Values{"disk": to}); err != nil {
+		_ = target.Delete(ctx, media.Path)
+
+		return err
+	}
+	if err := followMovedFile(ctx, media); err != nil {
+		return err
+	}
+
+	return from.Delete(ctx, media.Path)
+}
+
+// followMovedFile points the identity settings at a file's new disk.
+func followMovedFile(ctx context.Context, media *models.Media) error {
+	identity, err := Settings[settings.Identity](ctx)
+	if err != nil {
+		return err
+	}
+
+	changed := false
+	for _, file := range []*settings.File{&identity.Logo, &identity.LogoDark, &identity.Favicon} {
+		if file.MediaID == media.ID && file.Disk != media.Disk {
+			file.Disk, changed = media.Disk, true
+		}
+	}
+	if !changed {
+		return nil
+	}
+
+	return SaveSettings(ctx, identity)
 }
