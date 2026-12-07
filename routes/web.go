@@ -11,6 +11,7 @@ import (
 
 	"app/handlers/auditlogs"
 	"app/handlers/dashboard"
+	"app/handlers/generalsettings"
 	"app/handlers/impersonations"
 	"app/handlers/languages"
 	"app/handlers/locale"
@@ -25,6 +26,7 @@ import (
 	"app/handlers/registrations"
 	"app/handlers/roles"
 	"app/handlers/sessions"
+	"app/handlers/sitesettings"
 	"app/handlers/translationexports"
 	"app/handlers/translationimports"
 	"app/handlers/translations"
@@ -87,6 +89,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 			route.Post("/users/{user}/impersonation", impersonations.Store).Name("impersonations.store")
 			route.Delete("/impersonation", impersonations.Destroy).Name("impersonations.destroy")
+
+			route.Get("/site-settings", sitesettings.Index).Name("site-settings.index").Middleware(appmiddleware.Can("site-settings.view"))
+			route.Get("/site-settings/general", generalsettings.Edit).Name("site-settings.general.edit").Middleware(appmiddleware.Can("site-settings.view"))
+			route.Put("/site-settings/general", generalsettings.Update).Name("site-settings.general.update").Middleware(appmiddleware.Can("site-settings.general"))
 
 			route.Get("/languages", languages.Index).Name("languages.index").Middleware(appmiddleware.Can("languages.view"))
 			route.Get("/languages/create", languages.Create).Name("languages.create").Middleware(appmiddleware.Can("languages.create"))

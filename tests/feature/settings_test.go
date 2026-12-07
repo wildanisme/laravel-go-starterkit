@@ -1,6 +1,7 @@
 package feature_test
 
 import (
+	"net/url"
 	"testing"
 
 	"go.laravel.com/db"
@@ -37,4 +38,21 @@ func TestSavedSettingsAreReadBackAndAudited(t *testing.T) {
 		t.Errorf("read back %+v", saved)
 	}
 	client.AssertDatabaseHas("audit_logs", db.Values{"auditable_type": "settings.general", "event": "updated"})
+}
+
+func TestEachSettingsSectionNeedsItsOwnPermission(t *testing.T) {
+	client := tests.New(t)
+	viewer := userWithPermissions(t, client, "site-settings.view")
+	editor := userWithPermissions(t, client, "site-settings.view", "site-settings.general")
+
+	client.ActingAs(&viewer).Get("/administrator/site-settings").AssertRedirect("/administrator/site-settings/general")
+	client.ActingAs(&viewer).Get("/administrator/site-settings/general").AssertOK()
+	client.ActingAs(&viewer).Put("/administrator/site-settings/general", url.Values{"name": {"Mine"}}).AssertForbidden()
+
+	client.ActingAs(&editor).Put("/administrator/site-settings/general", url.Values{"name": {"JDIH"}}).
+		AssertRedirect("/administrator/site-settings/general")
+	client.ActingAs(&viewer).Get("/administrator/site-settings/general").AssertProp("general.name", "JDIH")
+
+	stranger := userWithPermissions(t, client, "dashboard.view")
+	client.ActingAs(&stranger).Get("/administrator/site-settings/general").AssertForbidden()
 }

@@ -35,6 +35,10 @@ var defaultMenus = []menuSeed{
 		{key: "permissions", title: "Permissions", titles: i18n.Translations{"id": "Izin"}, icon: "Lock", path: "/permissions", actions: crud},
 	}},
 	{key: "settings", title: "Settings", titles: i18n.Translations{"id": "Pengaturan"}, icon: "Settings", children: []menuSeed{
+		// Each site settings section has its own permission to change it;
+		// view shows them all, read-only where that permission is missing.
+		{key: "site-settings", title: "Site settings", titles: i18n.Translations{"id": "Pengaturan situs"}, icon: "Wrench", path: "/site-settings",
+			actions: []string{"view", "general", "identity", "social", "storage"}},
 		{key: "languages", title: "Languages", titles: i18n.Translations{"id": "Bahasa"}, icon: "Languages", path: "/languages", actions: crud},
 		{key: "translations", title: "Translations", titles: i18n.Translations{"id": "Terjemahan"}, icon: "Globe", path: "/translations", actions: []string{"view", "update"}},
 	}},
