@@ -16,7 +16,12 @@ import (
 	"app/models"
 )
 
-var loginLimit = rate.PerMinute(5)
+var (
+	loginLimit = rate.PerMinute(5)
+	// ipLimit stops one address from trying a few passwords on each of many
+	// accounts, which the per-account limit alone lets through...
+	ipLimit = rate.PerMinute(20)
+)
 
 type Login struct {
 	Email    string `json:"email" transform:"lowercase"`
@@ -44,12 +49,18 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	key := "login:" + form.Email + "|" + r.IP()
-	if _, err := rate.Check(r, key, loginLimit); err != nil {
-		if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {
-			return web.Fail(tooMany.On("email", "Too many login attempts. Please try again later."))
-		}
+	ipKey := "login-ip:" + r.IP()
+	for _, check := range []struct {
+		key   string
+		limit rate.Limit
+	}{{key, loginLimit}, {ipKey, ipLimit}} {
+		if _, err := rate.Check(r, check.key, check.limit); err != nil {
+			if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {
+				return web.Fail(tooMany.On("email", "Too many login attempts. Please try again later."))
+			}
 
-		return web.Fail(err)
+			return web.Fail(err)
+		}
 	}
 
 	user, err := auth.Validate[models.User](r, form.Email, form.Password)
@@ -58,10 +69,18 @@ func Store(r *web.Request) *web.Response {
 	}
 	if user == nil {
 		_ = rate.Hit(r, key, loginLimit)
+		_ = rate.Hit(r, ipKey, ipLimit)
+		if err := recordFailure(r, form.Email, nil, "wrong-credentials"); err != nil {
+			return web.Fail(err)
+		}
 
 		return web.Invalid("email", "These credentials do not match our records.")
 	}
 	if !user.Active() {
+		if err := recordFailure(r, form.Email, &user.ID, "deactivated"); err != nil {
+			return web.Fail(err)
+		}
+
 		return web.Invalid("email", "This account has been deactivated.")
 	}
 
@@ -82,6 +101,17 @@ func Store(r *web.Request) *web.Response {
 // Destroy logs out. While impersonating it first hands the session back to
 // the super-admin, so it is their logout that is recorded and their
 // remember-me cookies that are revoked, never the impersonated user's...
+// recordFailure keeps the attempted email but never the password, so the
+// log shows who was targeted without storing what was guessed...
+func recordFailure(r *web.Request, email string, userID *int64, reason string) error {
+	return audit.Record(r, audit.Entry{
+		Event: "login-failed",
+		Type:  "users",
+		ID:    userID,
+		New:   map[string]any{"email": email, "reason": reason},
+	})
+}
+
 func Destroy(r *web.Request) *web.Response {
 	user := models.CurrentUser(r)
 	if _, ok := models.Impersonator(r); ok {

@@ -1,6 +1,7 @@
 package feature_test
 
 import (
+	"fmt"
 	"net/url"
 	"strings"
 	"testing"
@@ -10,6 +11,7 @@ import (
 
 	"app/actions"
 	"app/database/factories"
+	"app/models"
 	"app/tests"
 )
 
@@ -131,4 +133,36 @@ func TestDeactivatingAUserSignsThemOut(t *testing.T) {
 	}
 
 	client.Get("/administrator/dashboard").AssertRedirect("/administrator/login")
+}
+
+func TestOneAddressCannotSprayPasswordsAcrossAccounts(t *testing.T) {
+	client := tests.New(t)
+	victim := client.Create(factories.User)
+
+	for i := range 20 {
+		email := strings.Replace("spray-N@example.com", "N", string(rune('a'+i)), 1)
+		client.Post("/administrator/login", url.Values{"email": {email}, "password": {"guess"}}).AssertInvalid("email")
+	}
+
+	client.Post("/administrator/login", url.Values{"email": {victim.Email}, "password": {"password"}}).
+		AssertInvalid("email").
+		AssertGuest()
+}
+
+func TestFailedLoginsAreAuditedWithoutThePassword(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+
+	client.Post("/administrator/login", url.Values{"email": {user.Email}, "password": {"secret-guess"}}).AssertInvalid("email")
+
+	log, err := model.Query[models.AuditLog]().WhereEq("event", "login-failed").First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if log.NewValues == nil || log.NewValues.V["email"] != user.Email {
+		t.Fatalf("login-failed should name the email, got %+v", log.NewValues)
+	}
+	if strings.Contains(fmt.Sprint(log.NewValues.V), "secret-guess") {
+		t.Fatal("the guessed password must never be stored")
+	}
 }

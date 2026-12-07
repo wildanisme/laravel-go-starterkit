@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/audit"
 	"app/models"
 )
 
@@ -50,7 +51,13 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if _, err := auth.ResetPassword[models.User](r, form.Email, form.Token, form.Password); err != nil {
+	user, err := auth.ResetPassword[models.User](r, form.Email, form.Token, form.Password)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	err = audit.Record(r, audit.Entry{Event: "password-reset", Type: "users", ID: &user.ID, UserID: &user.ID})
+	if err != nil {
 		return web.Fail(err)
 	}
 

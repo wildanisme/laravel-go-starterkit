@@ -1,6 +1,7 @@
 package feature_test
 
 import (
+	"go.laravel.com/db"
 	"net/url"
 	"strings"
 	"testing"
@@ -94,6 +95,7 @@ func TestUsersCanResetTheirPassword(t *testing.T) {
 		"password":              {"brand-new-password"},
 		"password_confirmation": {"brand-new-password"},
 	}).AssertRedirect("/administrator/login")
+	client.AssertDatabaseHas("audit_logs", db.Values{"event": "password-reset", "auditable_id": user.ID, "user_id": user.ID})
 
 	client.Post("/administrator/login", url.Values{"email": {user.Email}, "password": {"brand-new-password"}}).
 		AssertRedirect("/administrator/dashboard")

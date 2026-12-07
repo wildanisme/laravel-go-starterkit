@@ -6,7 +6,7 @@ export function formatDateTime(value: string): string {
 
 export function eventTone(event: string): 'neutral' | 'success' | 'info' | 'danger' {
     if (['created', 'restored', 'login'].includes(event)) return 'success';
-    if (['deleted', 'trashed'].includes(event)) return 'danger';
+    if (['deleted', 'trashed', 'login-failed'].includes(event)) return 'danger';
     if (event.endsWith('-synced') || event === 'updated') return 'info';
 
     return 'neutral';

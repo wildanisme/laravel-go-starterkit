@@ -179,7 +179,7 @@ Permission tetap wajib terikat ke menu halaman (yang punya path); grup tidak pun
 - [x] 10.2 Production tidak pernah dapat akun default; super-admin pertama lewat `admin:create` atau `ADMIN_EMAIL`/`ADMIN_PASSWORD`
 - [x] 10.3 Ganti email wajib password saat ini
 - [x] 10.4 Registrasi default mati
-- [ ] 10.5 Batas login per IP; audit `login-failed` dan `password-reset`
+- [x] 10.5 Batas login per IP; audit `login-failed` dan `password-reset`
 - [ ] 10.6 Font di-host sendiri; header keamanan dan CSP
 - [ ] 10.7 Trusted proxy dan panduan konfigurasi production
 - [ ] 10.8 Hapus `vgpu`; halaman Welcome statis
