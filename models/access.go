@@ -80,3 +80,38 @@ func HasPermission(name string) auth.Ability[User] {
 		return auth.Allow(access.Can(name))
 	}
 }
+
+// GrantedPermissions lists every permission a user's roles grant, whether
+// or not its menu is active right now, so a menu switched off for a while
+// can't hide a privilege from the checks that stop escalation...
+func GrantedPermissions(ctx context.Context, userID int64) ([]string, error) {
+	return db.Table("permissions").
+		Join("permission_role", "permission_role.permission_id", "=", "permissions.id").
+		Join("role_user", "role_user.role_id", "=", "permission_role.role_id").
+		WhereEq("role_user.user_id", userID).
+		Distinct().
+		Pluck[string](ctx, "permissions.name")
+}
+
+func RolePermissions(ctx context.Context, roleIDs []int64) ([]string, error) {
+	if len(roleIDs) == 0 {
+		return nil, nil
+	}
+
+	return db.Table("permissions").
+		Join("permission_role", "permission_role.permission_id", "=", "permissions.id").
+		WhereIn("permission_role.role_id", roleIDs).
+		Distinct().
+		Pluck[string](ctx, "permissions.name")
+}
+
+// Covers reports whether held includes every permission in wanted.
+func Covers(held, wanted []string) bool {
+	for _, name := range wanted {
+		if !slices.Contains(held, name) {
+			return false
+		}
+	}
+
+	return true
+}

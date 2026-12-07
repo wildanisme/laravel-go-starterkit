@@ -20,6 +20,7 @@ const props = defineProps<{
     users: Paginated<UserWithRoles>;
     roles: Role[];
     filters: { search: string; role: number; status: string; trashed: boolean };
+    manageable: number[];
 }>();
 
 const can = useCan();
@@ -170,7 +171,7 @@ function tabClass(active: boolean): string {
                 <div class="flex justify-end gap-1">
                     <template v-if="row.deleted_at">
                         <Button
-                            v-if="can('users.restore')"
+                            v-if="can('users.restore') && props.manageable.includes(row.id)"
                             variant="ghost"
                             size="sm"
                             @click="pending = { user: row, action: 'restore' }"
@@ -179,7 +180,7 @@ function tabClass(active: boolean): string {
                             Restore
                         </Button>
                         <Button
-                            v-if="can('users.delete')"
+                            v-if="can('users.delete') && props.manageable.includes(row.id)"
                             variant="ghost"
                             size="sm"
                             class="text-bad"
@@ -200,7 +201,7 @@ function tabClass(active: boolean): string {
                             Impersonate
                         </Button>
                         <Button
-                            v-if="can('users.update')"
+                            v-if="can('users.update') && props.manageable.includes(row.id)"
                             variant="ghost"
                             size="sm"
                             :href="admin(`/users/${row.id}/edit`)"
@@ -209,7 +210,7 @@ function tabClass(active: boolean): string {
                             Edit
                         </Button>
                         <Button
-                            v-if="can('users.soft-delete')"
+                            v-if="can('users.soft-delete') && props.manageable.includes(row.id)"
                             variant="ghost"
                             size="sm"
                             class="text-bad"

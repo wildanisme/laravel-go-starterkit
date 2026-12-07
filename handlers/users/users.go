@@ -95,12 +95,24 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	manageable := []int64{}
+	for _, user := range users.Items() {
+		allowed, err := auth.Can(r, models.ManageUser(&user))
+		if err != nil {
+			return web.Fail(err)
+		}
+		if allowed {
+			manageable = append(manageable, user.ID)
+		}
+	}
+
 	head.Merge(r, head.Head{Title: "Users"})
 
 	return inertia.Render("users/Index", inertia.Props{
-		"users":   users.WithQueryString().OnEachSide(1),
-		"roles":   roles,
-		"filters": filters,
+		"users":      users.WithQueryString().OnEachSide(1),
+		"roles":      roles,
+		"filters":    filters,
+		"manageable": manageable,
 	})
 }
 
@@ -219,23 +231,64 @@ func find(r *web.Request) (models.User, error) {
 	return user, auth.Authorize(r, models.ManageUser(&user))
 }
 
-// assignableRoles hides the super-admin role from admins who aren't super
-// admins themselves, since they may not grant it...
+// assignableRoles lists the roles the current user may give: every role for
+// a super-admin, otherwise only roles whose permissions they hold too...
 func assignableRoles(r *web.Request) ([]models.Role, error) {
 	access, err := models.CurrentAccess(r)
 	if err != nil {
 		return nil, err
 	}
 
-	query := model.Query[models.Role]().OrderBy("label")
-	if !access.IsSuperAdmin() {
-		query = query.WhereNe("name", models.SuperAdminRole)
+	roles, err := model.Query[models.Role]().OrderBy("label").Get(r)
+	if err != nil || access.IsSuperAdmin() {
+		return roles, err
 	}
 
-	return query.Get(r)
+	var assignable []models.Role
+	for _, role := range roles {
+		if role.Name == models.SuperAdminRole {
+			continue
+		}
+		covered, err := coversRoles(r, []int64{role.ID})
+		if err != nil {
+			return nil, err
+		}
+		if covered {
+			assignable = append(assignable, role)
+		}
+	}
+
+	return assignable, nil
+}
+
+func coversRoles(r *web.Request, roleIDs []int64) (bool, error) {
+	held, err := models.GrantedPermissions(r, models.CurrentUser(r).ID)
+	if err != nil {
+		return false, err
+	}
+	wanted, err := models.RolePermissions(r, roleIDs)
+	if err != nil {
+		return false, err
+	}
+
+	return models.Covers(held, wanted), nil
 }
 
 func guardRoles(r *web.Request, roleIDs []int64, user *models.User) *web.Response {
+	access, err := models.CurrentAccess(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !access.IsSuperAdmin() {
+		covered, err := coversRoles(r, roleIDs)
+		if err != nil {
+			return web.Fail(err)
+		}
+		if !covered {
+			return web.Invalid("role_ids", "You can only give roles whose permissions you also have.")
+		}
+	}
+
 	superAdmin, err := model.Query[models.Role]().WhereEq("name", models.SuperAdminRole).First(r)
 	if db.IsNotFound(err) {
 		return nil
@@ -245,17 +298,13 @@ func guardRoles(r *web.Request, roleIDs []int64, user *models.User) *web.Respons
 	}
 
 	granting := slices.Contains(roleIDs, superAdmin.ID)
-	access, err := models.CurrentAccess(r)
-	if err != nil {
-		return web.Fail(err)
-	}
 	if granting && !access.IsSuperAdmin() {
 		return web.Invalid("role_ids", "Only super admins can grant the super admin role.")
 	}
-
 	if user == nil || granting {
 		return nil
 	}
+
 	last, err := actions.IsLastSuperAdmin(r, user)
 	if err != nil {
 		return web.Fail(err)

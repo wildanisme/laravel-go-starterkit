@@ -18,7 +18,8 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 7 | Menu & Permission terpisah | 6 | 6 |
 | 8 | Redesain (Hallmark · Console) | 10 | 10 |
 | 9 | Impersonate (khusus super-admin) | 5 | 5 |
-| **Total** | | **100** | **100 (100%)** |
+| 10 | Secure by design | 8 | 0 |
+| **Total** | | **108** | **100 (93%)** |
 
 ---
 
@@ -171,3 +172,14 @@ Permission tetap wajib terikat ke menu halaman (yang punya path); grup tidak pun
 - [x] 9.3 Selama impersonate: blokir ganti password, logout perangkat lain, hapus akun; logout mengembalikan dan mengeluarkan super-admin
 - [x] 9.4 UI: tombol Impersonate di Users, banner dengan tombol Stop, "atas nama" di Audit Log
 - [x] 9.5 README
+
+## Fase 10 — Secure by design
+
+- [x] 10.1 Manajemen user tanpa eskalasi: hanya kelola user dan beri role yang permission-nya subset dari milik sendiri; akun sendiri hanya lewat Profile
+- [ ] 10.2 Production tidak pernah dapat akun default; super-admin pertama lewat `admin:create` atau `ADMIN_EMAIL`/`ADMIN_PASSWORD`
+- [ ] 10.3 Ganti email wajib password saat ini
+- [ ] 10.4 Registrasi default mati
+- [ ] 10.5 Batas login per IP; audit `login-failed` dan `password-reset`
+- [ ] 10.6 Font di-host sendiri; header keamanan dan CSP
+- [ ] 10.7 Trusted proxy dan panduan konfigurasi production
+- [ ] 10.8 Hapus `vgpu`; halaman Welcome statis

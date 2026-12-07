@@ -51,23 +51,43 @@ func (u *User) Updating(ctx context.Context, values db.Values) error {
 	return nil
 }
 
-// ManageUser lets only super-admins change super-admin accounts...
+// ManageUser lets a user manage another account only when their own roles
+// grant everything the other account's roles do, so editing a user's email,
+// password or roles can never reach further than the editor already can.
+// Super-admin accounts stay with super-admins, and your own account is
+// changed from your profile, where the current password is asked for...
 func ManageUser(target *User) auth.Ability[User] {
 	return func(ctx context.Context, user *User) error {
-		targetAccess, err := AccessFor(ctx, target.ID)
-		if err != nil {
-			return err
-		}
-		if !targetAccess.IsSuperAdmin() {
-			return nil
+		if target.ID == user.ID {
+			return auth.Deny("Change your own account from your profile.")
 		}
 
 		access, err := AccessFor(ctx, user.ID)
 		if err != nil {
 			return err
 		}
-		if !access.IsSuperAdmin() {
+		if access.IsSuperAdmin() {
+			return nil
+		}
+
+		targetAccess, err := AccessFor(ctx, target.ID)
+		if err != nil {
+			return err
+		}
+		if targetAccess.IsSuperAdmin() {
 			return auth.Deny("Only super admins can change a super admin account.")
+		}
+
+		held, err := GrantedPermissions(ctx, user.ID)
+		if err != nil {
+			return err
+		}
+		wanted, err := GrantedPermissions(ctx, target.ID)
+		if err != nil {
+			return err
+		}
+		if !Covers(held, wanted) {
+			return auth.Deny("You can only manage accounts whose access you also have.")
 		}
 
 		return nil

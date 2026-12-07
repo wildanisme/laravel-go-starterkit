@@ -151,22 +151,22 @@ func TestAdminsCannotEditSuperAdmins(t *testing.T) {
 	client.ActingAs(&editor).Get(fmt.Sprintf("/administrator/users/%d/edit", target.ID)).AssertForbidden()
 }
 
-func TestUsersCannotDeactivateThemselves(t *testing.T) {
+func TestUsersCannotEditThemselvesFromTheUsersPage(t *testing.T) {
 	client := tests.New(t)
 	editor := userWithPermissions(t, client, "users.update")
 
 	form := userForm(editor.Name, editor.Email)
 	form.Set("is_active", "false")
 	form.Del("password")
-	client.ActingAs(&editor).Put(fmt.Sprintf("/administrator/users/%d", editor.ID), form).AssertInvalid("is_active")
+	client.ActingAs(&editor).Put(fmt.Sprintf("/administrator/users/%d", editor.ID), form).AssertForbidden()
 }
 
-func TestTheLastSuperAdminKeepsTheRole(t *testing.T) {
+func TestSuperAdminsChangeTheirOwnAccountFromTheProfile(t *testing.T) {
 	client := tests.New(t)
 	admin := superAdmin(t, client)
 	form := userForm(admin.Name, admin.Email)
 	form.Del("password")
-	client.ActingAs(&admin).Put(fmt.Sprintf("/administrator/users/%d", admin.ID), form).AssertInvalid("role_ids")
+	client.ActingAs(&admin).Put(fmt.Sprintf("/administrator/users/%d", admin.ID), form).AssertForbidden()
 }
 
 func TestUsersCanBeTrashedRestoredAndDeleted(t *testing.T) {
@@ -192,7 +192,7 @@ func TestUsersCannotTrashThemselves(t *testing.T) {
 	client := tests.New(t)
 	manager := userWithPermissions(t, client, "users.soft-delete")
 
-	client.ActingAs(&manager).Delete(fmt.Sprintf("/administrator/users/%d", manager.ID)).AssertInvalid("user")
+	client.ActingAs(&manager).Delete(fmt.Sprintf("/administrator/users/%d", manager.ID)).AssertForbidden()
 }
 
 func TestTrashedUsersCannotBeEdited(t *testing.T) {
