@@ -16,6 +16,7 @@ An admin starter kit built on [Laravel for Go](https://laravel.com/go/docs), wit
 - **Security headers**: every response carries a Content-Security-Policy that runs only scripts with that response's nonce (`middleware/security.go`), plus `Referrer-Policy`, `Permissions-Policy`, and, in production, `Strict-Transport-Security`. Fonts are bundled from `@fontsource-variable`, so pages load nothing from other origins. A script you add to `resources/views/app.html` needs `nonce="{{cspNonce}}"`.
 - **Blameable**: `created_by`, `updated_by`, and `deleted_by` are filled automatically from the logged-in user (during an impersonation, the impersonated user; the audit log carries the super-admin).
 - **Profile**: edit name and email, change password, log out other devices, delete your own account, and switch between light, dark, and system themes.
+- **Languages**: the panel ships in Indonesian (the default) and English. Visitors switch from the header or the sign-in pages, users from their profile too, and admins add languages, edit any translation, and export or import them as JSON. Emails go out in the recipient's language. See [Languages and translations](#languages-and-translations).
 - **Console theme**: a restrained admin look (Host Grotesk text, Atkinson Hyperlegible Mono for values the system wrote such as permission names, paths, timestamps and IPs) with a light "paper" and dark "graphite" colourway. All colours and fonts are tokens in `resources/css/tokens.css`.
 
 ## Requirements
@@ -161,18 +162,47 @@ audited[models.Report]("reports"),
 
 For events that aren't model changes, call `audit.Record(ctx, audit.Entry{Event: "exported", Type: "reports", ID: &report.ID})`.
 
+## Languages and translations
+
+Text is written in English in the code and looked up, as is, in the dictionaries in `resources/lang/<code>.json`. Each dictionary has four groups:
+
+| Group | Holds | Written as |
+| --- | --- | --- |
+| `ui` | Text the Vue pages show | `t('Save')`, `t('Welcome back, :name', { name })` |
+| `messages` | Toasts, page titles, errors handlers report, emails, a rule's own `Message` | `i18n.T(r, "User created.")`, `i18n.T(r, "Edit :name", i18n.Args{"name": user.Name})` |
+| `validation` | The framework's validation messages, translated on their way out | nothing to write |
+| `attributes` | Field names inside validation messages | the field's name, or its `.Label("roles")` |
+
+`go test ./i18n` fails when a `t('...')`, `i18n.T(ctx, "...")`, `.Message("...")`, or `.Label("...")` has no Indonesian translation, or when a translation is no longer used, so add both sides in the same change. Write whole sentences with placeholders rather than gluing pieces together, since word order differs between languages.
+
+**Which language a request uses**: the logged-in user's choice, then the `locale` cookie the switcher sets (the other way round while impersonating, so a super-admin keeps their own language), then the browser's `Accept-Language`, then the default. Only active languages count. Emails use the recipient's saved choice or the default, never the sender's: build them with `mails.For(ctx, user)` and translate when queuing.
+
+**From the panel** (Settings):
+
+- **Languages** adds, orders, switches on and off, and deletes languages. One is always the default and stays active; it moves by making another language the default.
+- **Translations** edits any text per language and group, with filters for missing and edited ones. An edit replaces the shipped text until it's reset, must keep the source's placeholders, is audited, and reaches every server on its next request. **Export JSON** downloads a language in the dictionary format; **Import JSON** reads one back, skipping texts the application doesn't have or whose placeholders don't match.
+
+To ship a new language with the code, export it after translating it in the panel and save the file as `resources/lang/<code>.json`.
+
+**Content an admin writes** is translated beside its column: add a JSONB `<field>_translations` column with `db.JSON[i18n.Translations]`, collect the form's inputs with `i18n.Collect`, and show it with `translations.V.In(ctx, field)`, which falls back to the column itself. Menu titles work this way (`models.Menu.Localize`), and the `TranslationFields` component renders one input per active language. Localize only what a page displays, never a model an edit form will send back.
+
+After pulling these changes into an existing database, run `go run . migrate` and `go run . db:seed`.
+
 ## Project layout
 
 | Path | Contents |
 | --- | --- |
 | `actions/` | Domain operations shared by handlers and seeders: `CreateUser`, `SaveRole`, `CreatePermission`, `EnsureMenuPermissions`, `MoveMenu`, `Navigation`, `StartImpersonating`/`StopImpersonating`, soft delete and restore |
 | `audit/` | `audit.Record` and the middleware that captures IP address and user agent |
-| `handlers/` | One package per resource. Restore and permanent delete live in the `trashed*` packages, menu reordering in `menupositions`, and starting or stopping an impersonation in `impersonations` |
+| `handlers/` | One package per resource. Restore and permanent delete live in the `trashed*` packages, menu reordering in `menupositions`, starting or stopping an impersonation in `impersonations`, switching language in `locale`, and translation files in `translationexports` and `translationimports` |
+| `i18n/` | The translator (shipped dictionaries with edits laid over them), `T`, `Translations`, and the tests that keep the dictionaries complete |
+| `mails/` | Emails, each written in its recipient's language |
 | `middleware/` | `Can`, which guards routes by permission, and `NotImpersonating`, which keeps owner-only account actions out of an impersonated session |
 | `models/` | Models, blameable hooks, soft delete scopes, and `Access` (roles and permissions, cached per request) |
 | `listeners/` | Audit listeners for model events |
-| `database/` | Migrations, seeders (`menus`, `roles`, `users`, `demo`), and factories |
-| `resources/js/` | Pages, layouts, UI components, and the `useCan`, `useToasts`, `useAppearance`, `useSidebar`, and `admin()` (prefixes admin paths) composables |
+| `database/` | Migrations, seeders (`languages`, `menus`, `roles`, `users`, `demo`), and factories |
+| `resources/js/` | Pages, layouts, UI components, and the `useI18n` (`t`), `useCan`, `useToasts`, `useAppearance`, `useSidebar`, and `admin()` (prefixes admin paths) composables |
+| `resources/lang/` | The shipped dictionaries, one JSON file per language |
 | `resources/css/` | `tokens.css` (Console theme tokens, both colourways), `base.css`, and `app.css` |
 | `tests/feature/` | HTTP feature tests |
 
