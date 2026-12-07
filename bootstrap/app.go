@@ -55,8 +55,9 @@ func Options() laravel.Options {
 				EncryptHistory: true,
 			})
 		},
-		Users: []laravel.UserProvider{laravel.Users[models.User](models.Users{})},
-		Views: resources.Views,
+		Errors: web.Errors{Render: translateErrors},
+		Users:  []laravel.UserProvider{laravel.Users[models.User](models.Users{})},
+		Views:  resources.Views,
 
 		Drivers:    []db.Driver{postgres.Driver},
 		Migrations: migrations.All,

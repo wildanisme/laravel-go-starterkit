@@ -1,6 +1,8 @@
 package services
 
 import (
+	"app/i18n"
+	"app/resources"
 	"context"
 
 	laravel "go.laravel.com"
@@ -17,6 +19,8 @@ type Services struct {
 	// the defaults admin:create offers, so an unattended deploy can create
 	// one without the well-known development account...
 	FirstAdmin FirstAdmin
+
+	Translator *i18n.Translator
 }
 
 type FirstAdmin struct {
@@ -26,7 +30,15 @@ type FirstAdmin struct {
 }
 
 func New(env *config.Env, app *laravel.App) Services {
+	// The dictionaries are embedded in the binary, so a broken one is a build
+	// mistake that the i18n tests catch, not something to recover from...
+	translator, err := i18n.Load(resources.Lang)
+	if err != nil {
+		panic(err)
+	}
+
 	return Services{
+		Translator:   translator,
 		Registration: env.Bool("REGISTRATION_ENABLED", false),
 		FirstAdmin: FirstAdmin{
 			Name:     env.String("ADMIN_NAME", "Administrator"),

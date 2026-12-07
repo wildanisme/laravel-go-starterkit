@@ -5,7 +5,11 @@ import (
 	"io/fs"
 )
 
-//go:embed views
+//go:embed views lang
 var files embed.FS
 
-var Views, _ = fs.Sub(files, "views")
+var (
+	Views, _ = fs.Sub(files, "views")
+	// Lang holds one JSON dictionary per language code, such as id.json.
+	Lang, _ = fs.Sub(files, "lang")
+)

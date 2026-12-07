@@ -19,7 +19,8 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 8 | Redesain (Hallmark · Console) | 10 | 10 |
 | 9 | Impersonate (khusus super-admin) | 5 | 5 |
 | 10 | Secure by design | 8 | 8 |
-| **Total** | | **108** | **108 (100%)** |
+| 11 | i18n (multi-bahasa) | 12 | 1 |
+| **Total** | | **120** | **109 (91%)** |
 
 ---
 
@@ -183,3 +184,18 @@ Permission tetap wajib terikat ke menu halaman (yang punya path); grup tidak pun
 - [x] 10.6 Font di-host sendiri; header keamanan dan CSP
 - [x] 10.7 Trusted proxy dan panduan konfigurasi production
 - [x] 10.8 Hapus `vgpu`; halaman Welcome statis
+
+## Fase 11 — i18n (multi-bahasa)
+
+- [x] 11.1 Spike: pesan validasi framework diterjemahkan di hook `Errors.Render`, dijaga test kelengkapan terhadap kamus framework
+- [ ] 11.2 Tabel bahasa dan penentuan locale (user, cookie, default)
+- [ ] 11.3 Translator berlapis: database → file → default → teks asli, dengan cache ber-versi
+- [ ] 11.4 Kamus frontend dari endpoint ber-versi; teks Vue dipindah ke kamus
+- [ ] 11.5 Pesan validasi kustom, label field, dan pesan server lain memakai kamus
+- [ ] 11.6 Switcher bahasa di header admin dan Profile (`users.locale`)
+- [ ] 11.7 Email dalam bahasa penerima
+- [ ] 11.8 Field terjemahan (`Translatable`, JSONB) — pertama untuk label menu
+- [ ] 11.9 Kelola bahasa: tambah, aktifkan, default, urutan
+- [ ] 11.10 Editor terjemahan: per grup, filter belum diterjemahkan, validasi placeholder
+- [ ] 11.11 Ekspor/impor JSON terjemahan
+- [ ] 11.12 Dokumentasi
