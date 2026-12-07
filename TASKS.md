@@ -22,8 +22,8 @@ Setiap fase ditutup dengan: `go vet ./...`, `go test ./...`, `npm run types:chec
 | 11 | i18n (multi-bahasa) | 12 | 12 |
 | 12 | Pengaturan situs & identitas | 8 | 8 |
 | 13 | Kerangka situs publik | 8 | 8 |
-| 14 | Media library | 7 | 0 |
-| **Total** | | **143** | **136 (95%)** |
+| 14 | Media library | 7 | 1 |
+| **Total** | | **143** | **137 (95%)** |
 
 ---
 
@@ -233,7 +233,7 @@ Permission tetap wajib terikat ke menu halaman (yang punya path); grup tidak pun
 
 ## Fase 14 — Media library
 
-- [ ] 14.1 Tabel `media` (disk, path, nama, tipe, ukuran, dimensi, teks alt bisa diterjemahkan, pengunggah) dan model
+- [x] 14.1 Tabel `media` (disk, path, nama, tipe, ukuran, dimensi, teks alt bisa diterjemahkan, pengunggah) dan model
 - [ ] 14.2 Unggah media (banyak sekaligus), validasi tipe & ukuran, ke disk media aktif (S3 atau lokal)
 - [ ] 14.3 Halaman Media: grid, cari, saring tipe, panel detail (alt per bahasa, salin URL), hapus beserta filenya
 - [ ] 14.4 URL file: URL publik, atau temporary URL bertanda tangan untuk bucket privat
