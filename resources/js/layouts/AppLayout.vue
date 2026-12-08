@@ -64,7 +64,7 @@ const brandTheme = useBrand();
                 <Link
                     :href="admin('/dashboard')"
                     :aria-label="t('Dashboard')"
-                    class="min-w-0 rounded-pill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                    class="flex max-w-full min-w-0 rounded-pill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
                     <AppLogo />
                 </Link>
@@ -78,7 +78,7 @@ const brandTheme = useBrand();
             class="m-0 h-dvh max-h-none w-72 max-w-[85vw] border-r border-rule bg-paper-2 p-0 text-ink backdrop:bg-paper-3/75 nav:hidden"
             @click.self="closeDrawer"
         >
-            <div class="flex h-14 items-center justify-between px-4">
+            <div class="flex h-14 items-center justify-between gap-3 px-4">
                 <AppLogo />
                 <button type="button" :class="iconButton" :aria-label="t('Close menu')" @click="closeDrawer">
                     <X class="size-5" aria-hidden="true" />

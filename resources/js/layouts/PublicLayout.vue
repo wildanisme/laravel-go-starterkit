@@ -51,7 +51,7 @@ const brandTheme = useBrand();
             <div class="mx-auto flex h-16 w-full max-w-6xl items-center gap-6 px-4 sm:px-6">
                 <Link
                     :href="url('/')"
-                    class="min-w-0 rounded-chip focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+                    class="flex max-w-[60%] min-w-0 rounded-chip focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
                 >
                     <AppLogo />
                 </Link>

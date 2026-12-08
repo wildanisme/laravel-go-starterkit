@@ -24,11 +24,11 @@ const brandTheme = useBrand();
 
 <template>
     <div class="flex min-h-screen flex-col bg-paper" :class="brandTheme.class" :style="brandTheme.style">
-        <header class="flex h-14 items-center justify-between border-b border-rule px-4 sm:px-6">
+        <header class="flex h-14 items-center justify-between gap-4 border-b border-rule px-4 sm:px-6">
             <Link
                 href="/"
                 :aria-label="t('Home')"
-                class="rounded-pill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                class="flex max-w-[60%] min-w-0 rounded-pill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
                 <AppLogo />
             </Link>
